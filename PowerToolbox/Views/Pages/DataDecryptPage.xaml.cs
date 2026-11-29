@@ -674,7 +674,7 @@ namespace PowerToolbox.Views.Pages
 
         #endregion 第三部分：构造函数
 
-        #region 第四部分：父类虚方法重写
+        #region 第四部分：挂载事件处理
 
         /// <summary>
         /// 设置拖动的数据的可视表示形式
@@ -1660,7 +1660,7 @@ namespace PowerToolbox.Views.Pages
             ViewLocalFile(decryptedLocalFile);
         }
 
-        #endregion 第四部分：父类虚方法重写
+        #endregion 第四部分：挂载事件处理
 
         #region 第五部分：数据操作与业务逻辑
 
