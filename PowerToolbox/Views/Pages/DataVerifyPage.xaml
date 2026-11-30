@@ -59,8 +59,6 @@
                 Margin="0,5,0,3"
                 AllowDrop="True"
                 Background="Transparent"
-                BorderBrush="{ThemeResource TextFillColorSecondaryBrush}"
-                BorderThickness="1"
                 CornerRadius="{StaticResource ControlCornerRadius}"
                 DragEnter="{x:Bind OnDataDragOver}"
                 Drop="{x:Bind OnDataDrop}"
@@ -107,6 +105,15 @@
                         </ToolTipService.ToolTip>
                     </TextBlock>
                 </StackPanel>
+
+                <Rectangle
+                    Canvas.ZIndex="0"
+                    Fill="Transparent"
+                    RadiusX="4"
+                    RadiusY="4"
+                    Stroke="{ThemeResource TextFillColorSecondaryBrush}"
+                    StrokeDashArray="5,2"
+                    StrokeThickness="1" />
             </Grid>
 
             <!--  数据校验内容  -->
