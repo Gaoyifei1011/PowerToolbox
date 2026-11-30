@@ -402,7 +402,7 @@ namespace PowerToolbox.Views.Pages
         /// <summary>
         /// 网格控件选中项发生改变时的事件
         /// </summary>
-        private void OnSelectionChanged(object sender, SelectionChangedEventArgs args)
+        private async void OnSelectionChanged(object sender, SelectionChangedEventArgs args)
         {
             IsItemSelected = IconExtractGridView.SelectedItems.Count > 0;
             if (IconExtractGridView.SelectedItem is IconModel iconItem)
@@ -427,7 +427,7 @@ namespace PowerToolbox.Views.Pages
                 {
                     try
                     {
-                        if (GetFileAssociateFixSizeIcon(filePath, SelectedFileAssociateSize.Size) is Icon icon)
+                        if (await GetFileAssociateFixSizeIconAsync(filePath, SelectedFileAssociateSize.Size) is Icon icon)
                         {
                             UpdateDisplayIcon(icon);
                         }
@@ -506,7 +506,7 @@ namespace PowerToolbox.Views.Pages
         /// <summary>
         /// 文件关联图标尺寸选项选中项发生变化后触发的事件
         /// </summary>
-        private void OnFileAssociateSizeSelectionChanged(object sender, SelectionChangedEventArgs args)
+        private async void OnFileAssociateSizeSelectionChanged(object sender, SelectionChangedEventArgs args)
         {
             if (sender is Microsoft.UI.Xaml.Controls.ComboBox comboBox && !Equals(SelectedFileAssociateSize, comboBox.SelectedItem))
             {
@@ -516,7 +516,7 @@ namespace PowerToolbox.Views.Pages
                 {
                     try
                     {
-                        if (GetFileAssociateFixSizeIcon(filePath, SelectedFileAssociateSize.Size) is Icon icon)
+                        if (await GetFileAssociateFixSizeIconAsync(filePath, SelectedFileAssociateSize.Size) is Icon icon)
                         {
                             UpdateDisplayIcon(icon);
                         }
@@ -643,14 +643,14 @@ namespace PowerToolbox.Views.Pages
                         // 提取 Ico 图标文件
                         if (Equals(SelectedIconFormat, IconFormatCollection[0]))
                         {
-                            saveFailedCount = SaveFileAssociateIcoImage(openFolderDialog.SelectedPath, new(FileAssociateIconGridView.SelectedItems), selectedItemCollection);
+                            saveFailedCount = await SaveFileAssociateIcoImageAsync(openFolderDialog.SelectedPath, new(FileAssociateIconGridView.SelectedItems), selectedItemCollection);
                         }
                         // 提取 Png 图标文件
                         else if (SelectedIconFormat.Equals(IconFormatCollection[1]))
                         {
                             if (SelectedFileAssociateSize is not null)
                             {
-                                saveFailedCount = SaveFileAssociatePngImage(openFolderDialog.SelectedPath, SelectedFileAssociateSize.Size, selectedItemCollection);
+                                saveFailedCount = await SaveFileAssociatePngImageAsnyc(openFolderDialog.SelectedPath, SelectedFileAssociateSize.Size, selectedItemCollection);
                             }
                         }
                     }
@@ -713,14 +713,14 @@ namespace PowerToolbox.Views.Pages
                         // 提取 Ico 图标文件
                         if (Equals(SelectedIconFormat, IconFormatCollection[0]))
                         {
-                            saveFailedCount = SaveFileAssociateIcoImage(openFolderDialog.SelectedPath, new(FileAssociateIconGridView.SelectedItems), iconCollection);
+                            saveFailedCount = await SaveFileAssociateIcoImageAsync(openFolderDialog.SelectedPath, new(FileAssociateIconGridView.SelectedItems), iconCollection);
                         }
                         // 提取 Png 图标文件
                         else if (SelectedIconFormat.Equals(IconFormatCollection[1]))
                         {
                             if (SelectedFileAssociateSize is not null)
                             {
-                                saveFailedCount = SaveFileAssociatePngImage(openFolderDialog.SelectedPath, SelectedFileAssociateSize.Size, iconCollection);
+                                saveFailedCount = await SaveFileAssociatePngImageAsnyc(openFolderDialog.SelectedPath, SelectedFileAssociateSize.Size, iconCollection);
                             }
                         }
                     }
@@ -836,7 +836,7 @@ namespace PowerToolbox.Views.Pages
                 UpdateAnimatedVisualState(true);
                 filePath = iconFilePath;
 
-                if (GetFileAssociateIcon(filePath) is IconModel iconItem)
+                if (await GetFileAssociateIconAsync(filePath) is IconModel iconItem)
                 {
                     try
                     {
@@ -920,7 +920,7 @@ namespace PowerToolbox.Views.Pages
         /// <summary>
         /// 获取文件关联的所有图标列表
         /// </summary>
-        private IconModel GetFileAssociateIcon(string filePath)
+        private async Task<IconModel> GetFileAssociateIconAsync(string filePath)
         {
             if (string.IsNullOrEmpty(filePath))
             {
@@ -929,7 +929,7 @@ namespace PowerToolbox.Views.Pages
 
             try
             {
-                Icon icon = GetFileAssociateFixSizeIcon(filePath, 48);
+                Icon icon = await GetFileAssociateFixSizeIconAsync(filePath, 48);
                 if (icon is not null)
                 {
                     MemoryStream memoryStream = new();
@@ -945,7 +945,7 @@ namespace PowerToolbox.Views.Pages
             }
             catch (Exception e)
             {
-                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(IconExtractPage), nameof(GetFileAssociateIcon), 1, e);
+                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(IconExtractPage), nameof(GetFileAssociateIconAsync), 1, e);
                 return null;
             }
         }
@@ -971,13 +971,13 @@ namespace PowerToolbox.Views.Pages
         /// <summary>
         /// 获取文件关联的图标列表
         /// </summary>
-        private ReadOnlyCollection<Bitmap> GetFileAssociateIcoCollection(ReadOnlyCollection<object> iconSizeCollection, string filePath)
+        private async Task<ReadOnlyCollection<Bitmap>> GetFileAssociateIcoCollectionAsync(ReadOnlyCollection<object> iconSizeCollection, string filePath)
         {
             List<Bitmap> icoList = [];
 
             foreach (object iconSizeItem in iconSizeCollection)
             {
-                if (iconSizeItem is IconSizeModel iconSize && GetFileAssociateFixSizeIcon(filePath, iconSize.Size) is Icon icon)
+                if (iconSizeItem is IconSizeModel iconSize && await GetFileAssociateFixSizeIconAsync(filePath, iconSize.Size) is Icon icon)
                 {
                     icoList.Add(icon.ToBitmap());
                 }
@@ -1013,7 +1013,7 @@ namespace PowerToolbox.Views.Pages
         /// <summary>
         /// 获取文件关联图标固定大小资源
         /// </summary>
-        private Icon GetFileAssociateFixSizeIcon(string filePath, int size)
+        private async Task<Icon> GetFileAssociateFixSizeIconAsync(string filePath, int size)
         {
             if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
             {
@@ -1040,12 +1040,17 @@ namespace PowerToolbox.Views.Pages
                     shil = SHIL.SHIL_JUMBO;
                 }
 
-                Shell32Library.SHGetFileInfo(filePath, 0, out SHFILEINFO shellInfo, (uint)Marshal.SizeOf<SHFILEINFO>(), SHGFI.SHGFI_SYSICONINDEX);
+                SHFILEINFO shellInfo = await Task.Run(() =>
+                {
+                    Shell32Library.SHGetFileInfo(filePath, 0, out SHFILEINFO shellInfo, (uint)Marshal.SizeOf<SHFILEINFO>(), SHGFI.SHGFI_SYSICONINDEX);
+                    return shellInfo;
+                });
+                // 必须运行在 UI 线程上
                 return Shell32Library.SHGetImageList(shil, typeof(IImageList).GUID, out IImageList imageList) is 0 && imageList.GetIcon(shellInfo.iIcon, 0, out nint hIcon) is 0 ? Icon.FromHandle(hIcon) : null;
             }
             catch (Exception e)
             {
-                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(IconExtractPage), nameof(GetFileAssociateFixSizeIcon), 1, e);
+                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(IconExtractPage), nameof(GetFileAssociateFixSizeIconAsync), 1, e);
                 return null;
             }
         }
@@ -1194,7 +1199,7 @@ namespace PowerToolbox.Views.Pages
         /// <summary>
         /// 保存文件关联的 ICO 图片格式
         /// </summary>
-        private int SaveFileAssociateIcoImage(string folderPath, ReadOnlyCollection<object> selectedIconSizeCollection, ReadOnlyCollection<object> selectedItemCollection)
+        private async Task<int> SaveFileAssociateIcoImageAsync(string folderPath, ReadOnlyCollection<object> selectedIconSizeCollection, ReadOnlyCollection<object> selectedItemCollection)
         {
             if (string.IsNullOrEmpty(folderPath) || selectedIconSizeCollection is null || selectedIconSizeCollection.Count is 0 || selectedItemCollection is null || selectedItemCollection.Count is 0)
             {
@@ -1207,7 +1212,7 @@ namespace PowerToolbox.Views.Pages
             {
                 if (selectedItem is IconModel iconItem)
                 {
-                    ReadOnlyCollection<Bitmap> fileAssociateIcoCollection = GetFileAssociateIcoCollection(selectedIconSizeCollection, filePath);
+                    ReadOnlyCollection<Bitmap> fileAssociateIcoCollection = await GetFileAssociateIcoCollectionAsync(selectedIconSizeCollection, filePath);
                     if (!(fileAssociateIcoCollection.Count > 0 && SaveIcon(Path.Combine(folderPath, string.Format("{0} - {1}.ico", Path.GetFileName(filePath), Convert.ToInt32(iconItem.DisplayIndex))), fileAssociateIcoCollection) is true))
                     {
                         saveFailedCount++;
@@ -1220,7 +1225,7 @@ namespace PowerToolbox.Views.Pages
         /// <summary>
         /// 保存文件关联的 PNG 图片格式
         /// </summary>
-        private int SaveFileAssociatePngImage(string folderPath, int fileAssociateSize, ReadOnlyCollection<object> selectedItemCollection)
+        private async Task<int> SaveFileAssociatePngImageAsnyc(string folderPath, int fileAssociateSize, ReadOnlyCollection<object> selectedItemCollection)
         {
             if (string.IsNullOrEmpty(folderPath) || selectedItemCollection is null || selectedItemCollection.Count is 0)
             {
@@ -1235,8 +1240,7 @@ namespace PowerToolbox.Views.Pages
                 {
                     try
                     {
-                        // 必须运行在 UI 线程上
-                        if (GetFileAssociateFixSizeIcon(filePath, fileAssociateSize) is Icon icon)
+                        if (await GetFileAssociateFixSizeIconAsync(filePath, fileAssociateSize) is Icon icon)
                         {
                             icon.ToBitmap().Save(Path.Combine(folderPath, string.Format("{0} - {1} - {2}.png", Path.GetFileName(filePath), Convert.ToInt32(iconItem.DisplayIndex), fileAssociateSize)), ImageFormat.Png);
                             icon.Dispose();
@@ -1245,7 +1249,7 @@ namespace PowerToolbox.Views.Pages
                     catch (Exception e)
                     {
                         saveFailedCount++;
-                        LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(IconExtractPage), nameof(SaveFileAssociatePngImage), 1, e);
+                        LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(IconExtractPage), nameof(SaveFileAssociatePngImageAsnyc), 1, e);
                     }
                 }
             }
