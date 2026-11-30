@@ -313,7 +313,7 @@
                                     <Run Text="{x:Bind rootservice:ResourceService.FileUnlockResource.GetString('FileFolderProcessing')}" />
                                     <Run Text="{x:Bind sys:Convert.ToString(FileUnlockFinishedCount), Mode=OneWay}" />
                                     <Run Text="/" />
-                                    <Run Text="{x:Bind sys:Convert.ToString(SubFileList.Count)}" />
+                                    <Run Text="{x:Bind sys:Convert.ToString(SubFileCollection.Count)}" />
 
                                     <ToolTipService.ToolTip>
                                         <ToolTip Placement="Mouse">
@@ -321,7 +321,7 @@
                                                 <Run Text="{x:Bind rootservice:ResourceService.FileUnlockResource.GetString('FileFolderProcessing')}" />
                                                 <Run Text="{x:Bind sys:Convert.ToString(FileUnlockFinishedCount), Mode=OneWay}" />
                                                 <Run Text="/" />
-                                                <Run Text="{x:Bind sys:Convert.ToString(SubFileList.Count)}" />
+                                                <Run Text="{x:Bind sys:Convert.ToString(SubFileCollection.Count)}" />
                                             </TextBlock>
                                         </ToolTip>
                                     </ToolTipService.ToolTip>

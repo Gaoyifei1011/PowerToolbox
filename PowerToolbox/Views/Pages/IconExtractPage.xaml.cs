@@ -6,7 +6,6 @@ using PowerToolbox.Extensions.DataType.Classes;
 using PowerToolbox.Extensions.DataType.Enums;
 using PowerToolbox.Models;
 using PowerToolbox.Services.Root;
-using PowerToolbox.Views.NotificationTips;
 using PowerToolbox.Views.Windows;
 using PowerToolbox.WindowsAPI.ComTypes;
 using PowerToolbox.WindowsAPI.PInvoke.Shell32;
@@ -836,9 +835,8 @@ namespace PowerToolbox.Views.Pages
                 IconExtractResultKind = IconExtractResultKind.Parsing;
                 UpdateAnimatedVisualState(true);
                 filePath = iconFilePath;
-                (int iconTotalNum, ReadOnlyCollection<IconModel> iconCollection) = GetFileAssociateIconCollection(filePath);
 
-                if (iconCollection.Count > 0)
+                if (GetFileAssociateIcon(filePath) is IconModel iconItem)
                 {
                     try
                     {
@@ -846,15 +844,10 @@ namespace PowerToolbox.Views.Pages
                         NoResources = string.Format(NoResourcesString, Path.GetFileName(filePath));
                         ImageSource = null;
                         IsImageEmpty = true;
-
-                        foreach (IconModel iconItem in iconCollection)
-                        {
-                            BitmapImage bitmapImage = new();
-                            bitmapImage.SetSource(iconItem.IconMemoryStream.AsRandomAccessStream());
-                            IconCollection.Add(new() { DisplayIndex = iconItem.DisplayIndex, IconImage = bitmapImage });
-                            iconItem.IconMemoryStream.Dispose();
-                        }
-
+                        BitmapImage bitmapImage = new();
+                        bitmapImage.SetSource(iconItem.IconMemoryStream.AsRandomAccessStream());
+                        IconCollection.Add(new() { DisplayIndex = iconItem.DisplayIndex, IconImage = bitmapImage });
+                        iconItem.IconMemoryStream.Dispose();
                         IconExtractResultKind = IconExtractResultKind.HasResult;
                         UpdateAnimatedVisualState(false);
                     }
@@ -927,15 +920,12 @@ namespace PowerToolbox.Views.Pages
         /// <summary>
         /// 获取文件关联的所有图标列表
         /// </summary>
-        private (int iconNum, ReadOnlyCollection<IconModel>) GetFileAssociateIconCollection(string filePath)
+        private IconModel GetFileAssociateIcon(string filePath)
         {
             if (string.IsNullOrEmpty(filePath))
             {
                 return default;
             }
-
-            List<IconModel> fileAssociateIconList = [];
-            int iconTotalNum = 0;
 
             try
             {
@@ -945,15 +935,19 @@ namespace PowerToolbox.Views.Pages
                     MemoryStream memoryStream = new();
                     icon.ToBitmap().Save(memoryStream, ImageFormat.Png);
                     memoryStream.Seek(0, SeekOrigin.Begin);
-                    fileAssociateIconList.Add(new() { DisplayIndex = "0", IconMemoryStream = memoryStream, });
                     icon.Dispose();
+                    return new() { DisplayIndex = "0", IconMemoryStream = memoryStream };
+                }
+                else
+                {
+                    return null;
                 }
             }
             catch (Exception e)
             {
-                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(IconExtractPage), nameof(GetFileAssociateIconCollection), 1, e);
+                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(IconExtractPage), nameof(GetFileAssociateIcon), 1, e);
+                return null;
             }
-            return ValueTuple.Create(iconTotalNum, fileAssociateIconList.AsReadOnly());
         }
 
         /// <summary>
@@ -1051,7 +1045,7 @@ namespace PowerToolbox.Views.Pages
             }
             catch (Exception e)
             {
-                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(IconExtractPage), nameof(ParseFileAssociateIconAsync), 1, e);
+                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(IconExtractPage), nameof(GetFileAssociateFixSizeIcon), 1, e);
                 return null;
             }
         }

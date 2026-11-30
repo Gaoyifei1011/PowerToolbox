@@ -189,7 +189,11 @@
             <AppBarSeparator Grid.Column="1" Margin="10,0" />
 
             <!--  图标提取右侧控制栏  -->
-            <Grid Grid.Column="2" VerticalAlignment="Top">
+            <Grid
+                Grid.Column="2"
+                Width="260"
+                VerticalAlignment="Top">
+
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />

@@ -735,14 +735,14 @@
                                                 Margin="0,0,0,3"
                                                 Text="{x:Bind rootservice:ResourceService.UpdateManagerResource.GetString('None')}"
                                                 TextWrapping="Wrap"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert (CveIDList.Count), Mode=OneWay}" />
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert (CveIDCollection.Count), Mode=OneWay}" />
 
                                             <ListView
                                                 Grid.Row="0"
                                                 Grid.Column="2"
-                                                ItemsSource="{x:Bind CveIDList}"
+                                                ItemsSource="{x:Bind CveIDCollection}"
                                                 SelectionMode="None"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(CveIDList.Count), Mode=OneWay}">
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(CveIDCollection.Count), Mode=OneWay}">
 
                                                 <ListView.ItemContainerStyle>
                                                     <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
@@ -792,15 +792,15 @@
                                                 Margin="0,0,0,3"
                                                 Text="{x:Bind rootservice:ResourceService.UpdateManagerResource.GetString('None')}"
                                                 TextWrapping="Wrap"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(KBArticleIDList.Count), Mode=OneWay}" />
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(KBArticleIDCollection.Count), Mode=OneWay}" />
 
                                             <ListView
                                                 Grid.Row="1"
                                                 Grid.Column="2"
                                                 ItemContainerStyle="{StaticResource ListViewItemListStyle}"
-                                                ItemsSource="{x:Bind KBArticleIDList}"
+                                                ItemsSource="{x:Bind KBArticleIDCollection}"
                                                 SelectionMode="None"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(KBArticleIDList.Count), Mode=OneWay}">
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(KBArticleIDCollection.Count), Mode=OneWay}">
 
                                                 <ListView.ItemContainerTransitions>
                                                     <TransitionCollection />
@@ -850,14 +850,14 @@
                                                 Margin="0,0,0,3"
                                                 Text="{x:Bind rootservice:ResourceService.UpdateManagerResource.GetString('None')}"
                                                 TextWrapping="Wrap"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(SupportedLanguageList.Count), Mode=OneWay}" />
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(SupportedLanguageCollection.Count), Mode=OneWay}" />
 
                                             <ListView
                                                 Grid.Row="2"
                                                 Grid.Column="2"
-                                                ItemsSource="{x:Bind SupportedLanguageList}"
+                                                ItemsSource="{x:Bind SupportedLanguageCollection}"
                                                 SelectionMode="None"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(SupportedLanguageList.Count), Mode=OneWay}">
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(SupportedLanguageCollection.Count), Mode=OneWay}">
 
                                                 <ListView.ItemContainerStyle>
                                                     <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
@@ -905,15 +905,15 @@
                                                 Margin="0,0,0,3"
                                                 Text="{x:Bind rootservice:ResourceService.UpdateManagerResource.GetString('None')}"
                                                 TextWrapping="Wrap"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(MoreInfoList.Count), Mode=OneWay}" />
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(MoreInfoCollection.Count), Mode=OneWay}" />
 
                                             <ListView
                                                 Grid.Row="3"
                                                 Grid.Column="2"
                                                 ItemContainerStyle="{StaticResource ListViewItemListStyle}"
-                                                ItemsSource="{x:Bind MoreInfoList}"
+                                                ItemsSource="{x:Bind MoreInfoCollection}"
                                                 SelectionMode="None"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(MoreInfoList.Count), Mode=OneWay}">
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(MoreInfoCollection.Count), Mode=OneWay}">
 
                                                 <ListView.ItemContainerTransitions>
                                                     <TransitionCollection />
@@ -1463,14 +1463,14 @@
                                                 Margin="0,0,0,3"
                                                 Text="{x:Bind rootservice:ResourceService.UpdateManagerResource.GetString('None')}"
                                                 TextWrapping="Wrap"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert (CveIDList.Count), Mode=OneWay}" />
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert (CveIDCollection.Count), Mode=OneWay}" />
 
                                             <ListView
                                                 Grid.Row="0"
                                                 Grid.Column="2"
-                                                ItemsSource="{x:Bind CveIDList}"
+                                                ItemsSource="{x:Bind CveIDCollection}"
                                                 SelectionMode="None"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(CveIDList.Count), Mode=OneWay}">
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(CveIDCollection.Count), Mode=OneWay}">
 
                                                 <ListView.ItemContainerStyle>
                                                     <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
@@ -1520,15 +1520,15 @@
                                                 Margin="0,0,0,3"
                                                 Text="{x:Bind rootservice:ResourceService.UpdateManagerResource.GetString('None')}"
                                                 TextWrapping="Wrap"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(KBArticleIDList.Count), Mode=OneWay}" />
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(KBArticleIDCollection.Count), Mode=OneWay}" />
 
                                             <ListView
                                                 Grid.Row="1"
                                                 Grid.Column="2"
                                                 ItemContainerStyle="{StaticResource ListViewItemListStyle}"
-                                                ItemsSource="{x:Bind KBArticleIDList}"
+                                                ItemsSource="{x:Bind KBArticleIDCollection}"
                                                 SelectionMode="None"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(KBArticleIDList.Count), Mode=OneWay}">
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(KBArticleIDCollection.Count), Mode=OneWay}">
 
                                                 <ListView.ItemContainerTransitions>
                                                     <TransitionCollection />
@@ -1578,14 +1578,14 @@
                                                 Margin="0,0,0,3"
                                                 Text="{x:Bind rootservice:ResourceService.UpdateManagerResource.GetString('None')}"
                                                 TextWrapping="Wrap"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(SupportedLanguageList.Count), Mode=OneWay}" />
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(SupportedLanguageCollection.Count), Mode=OneWay}" />
 
                                             <ListView
                                                 Grid.Row="2"
                                                 Grid.Column="2"
-                                                ItemsSource="{x:Bind SupportedLanguageList}"
+                                                ItemsSource="{x:Bind SupportedLanguageCollection}"
                                                 SelectionMode="None"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(SupportedLanguageList.Count), Mode=OneWay}">
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(SupportedLanguageCollection.Count), Mode=OneWay}">
 
                                                 <ListView.ItemContainerStyle>
                                                     <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
@@ -1633,15 +1633,15 @@
                                                 Margin="0,0,0,3"
                                                 Text="{x:Bind rootservice:ResourceService.UpdateManagerResource.GetString('None')}"
                                                 TextWrapping="Wrap"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(MoreInfoList.Count), Mode=OneWay}" />
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(MoreInfoCollection.Count), Mode=OneWay}" />
 
                                             <ListView
                                                 Grid.Row="3"
                                                 Grid.Column="2"
                                                 ItemContainerStyle="{StaticResource ListViewItemListStyle}"
-                                                ItemsSource="{x:Bind MoreInfoList}"
+                                                ItemsSource="{x:Bind MoreInfoCollection}"
                                                 SelectionMode="None"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(MoreInfoList.Count), Mode=OneWay}">
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(MoreInfoCollection.Count), Mode=OneWay}">
 
                                                 <ListView.ItemContainerTransitions>
                                                     <TransitionCollection />
@@ -2122,14 +2122,14 @@
                                                 Margin="0,0,0,3"
                                                 Text="{x:Bind rootservice:ResourceService.UpdateManagerResource.GetString('None')}"
                                                 TextWrapping="Wrap"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert (CveIDList.Count), Mode=OneWay}" />
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert (CveIDCollection.Count), Mode=OneWay}" />
 
                                             <ListView
                                                 Grid.Row="0"
                                                 Grid.Column="2"
-                                                ItemsSource="{x:Bind CveIDList}"
+                                                ItemsSource="{x:Bind CveIDCollection}"
                                                 SelectionMode="None"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(CveIDList.Count), Mode=OneWay}">
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(CveIDCollection.Count), Mode=OneWay}">
 
                                                 <ListView.ItemContainerStyle>
                                                     <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
@@ -2179,15 +2179,15 @@
                                                 Margin="0,0,0,3"
                                                 Text="{x:Bind rootservice:ResourceService.UpdateManagerResource.GetString('None')}"
                                                 TextWrapping="Wrap"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(KBArticleIDList.Count), Mode=OneWay}" />
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(KBArticleIDCollection.Count), Mode=OneWay}" />
 
                                             <ListView
                                                 Grid.Row="1"
                                                 Grid.Column="2"
                                                 ItemContainerStyle="{StaticResource ListViewItemListStyle}"
-                                                ItemsSource="{x:Bind KBArticleIDList}"
+                                                ItemsSource="{x:Bind KBArticleIDCollection}"
                                                 SelectionMode="None"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(KBArticleIDList.Count), Mode=OneWay}">
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(KBArticleIDCollection.Count), Mode=OneWay}">
 
                                                 <ListView.ItemContainerTransitions>
                                                     <TransitionCollection />
@@ -2237,14 +2237,14 @@
                                                 Margin="0,0,0,3"
                                                 Text="{x:Bind rootservice:ResourceService.UpdateManagerResource.GetString('None')}"
                                                 TextWrapping="Wrap"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(SupportedLanguageList.Count), Mode=OneWay}" />
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(SupportedLanguageCollection.Count), Mode=OneWay}" />
 
                                             <ListView
                                                 Grid.Row="2"
                                                 Grid.Column="2"
-                                                ItemsSource="{x:Bind SupportedLanguageList}"
+                                                ItemsSource="{x:Bind SupportedLanguageCollection}"
                                                 SelectionMode="None"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(SupportedLanguageList.Count), Mode=OneWay}">
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(SupportedLanguageCollection.Count), Mode=OneWay}">
 
                                                 <ListView.ItemContainerStyle>
                                                     <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
@@ -2292,15 +2292,15 @@
                                                 Margin="0,0,0,3"
                                                 Text="{x:Bind rootservice:ResourceService.UpdateManagerResource.GetString('None')}"
                                                 TextWrapping="Wrap"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(MoreInfoList.Count), Mode=OneWay}" />
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(MoreInfoCollection.Count), Mode=OneWay}" />
 
                                             <ListView
                                                 Grid.Row="3"
                                                 Grid.Column="2"
                                                 ItemContainerStyle="{StaticResource ListViewItemListStyle}"
-                                                ItemsSource="{x:Bind MoreInfoList}"
+                                                ItemsSource="{x:Bind MoreInfoCollection}"
                                                 SelectionMode="None"
-                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(MoreInfoList.Count), Mode=OneWay}">
+                                                Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(MoreInfoCollection.Count), Mode=OneWay}">
 
                                                 <ListView.ItemContainerTransitions>
                                                     <TransitionCollection />
