@@ -173,7 +173,7 @@ namespace PowerToolbox.Views.Pages
             }
         }
 
-        public IconSizeModel SelectedFileContainSize
+        private IconSizeModel SelectedFileContainSize
         {
             get;
 
@@ -187,7 +187,7 @@ namespace PowerToolbox.Views.Pages
             }
         }
 
-        public IconSizeModel SelectedFileAssociateSize
+        private IconSizeModel SelectedFileAssociateSize
         {
             get;
 

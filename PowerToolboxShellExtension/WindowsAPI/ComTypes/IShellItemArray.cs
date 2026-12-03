@@ -8,7 +8,7 @@ namespace PowerToolboxShellExtension.WindowsAPI.ComTypes
     /// 公开用于创建和操作 Shell 项 数组的方法。
     /// </summary>
     [GeneratedComInterface, Guid("b63ea76d-1f85-456f-a19c-48159efa858b")]
-    public partial interface IShellItemArray
+    internal partial interface IShellItemArray
     {
         /// <summary>
         /// 通过指定的处理程序绑定到对象。

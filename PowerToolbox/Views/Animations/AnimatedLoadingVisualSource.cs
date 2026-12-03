@@ -6,7 +6,7 @@
 //           8.2.250604.1+b02a3ee244
 //       
 //       Command:
-//           LottieGen -Language CSharp -Namespace PowerToolbox.Views.Animations -Public -WinUIVersion 3.0 -InputFile AnimatedLoadingVisualSource.json
+//           LottieGen -Language CSharp -Namespace PowerToolbox.Views.Animations -Internal -WinUIVersion 3.0 -InputFile AnimatedLoadingVisualSource.json
 //       
 //       Input file:
 //           AnimatedLoadingVisualSource.json (28974 bytes created 0:40+08:00 Nov 23 2026)
@@ -61,7 +61,7 @@ namespace PowerToolbox.Views.Animations
         // Animation duration: 4.000 seconds.
         internal const long c_durationTicks = 40000000;
 
-        public IAnimatedVisual TryCreateAnimatedVisual(Compositor compositor)
+        internal IAnimatedVisual TryCreateAnimatedVisual(Compositor compositor)
         {
             return TryCreateAnimatedVisual(compositor, out object ignored);
         }
@@ -77,22 +77,22 @@ namespace PowerToolbox.Views.Animations
         /// <summary>
         /// Gets the number of frames in the animation.
         /// </summary>
-        public double FrameCount => 240d;
+        internal double FrameCount => 240d;
 
         /// <summary>
         /// Gets the frame rate of the animation.
         /// </summary>
-        public double Framerate => 60d;
+        internal double Framerate => 60d;
 
         /// <summary>
         /// Gets the duration of the animation.
         /// </summary>
-        public TimeSpan Duration => TimeSpan.FromTicks(40000000);
+        internal TimeSpan Duration => TimeSpan.FromTicks(40000000);
 
         /// <summary>
         /// Converts a zero-based frame number to the corresponding progress value denoting the start of the frame.
         /// </summary>
-        public double FrameToProgress(double frameNumber)
+        internal double FrameToProgress(double frameNumber)
         {
             return frameNumber / 240d;
         }
@@ -112,7 +112,7 @@ namespace PowerToolbox.Views.Animations
         /// <summary>
         /// Sets the scalar property with the given name, or does nothing if no such property exists.
         /// </summary>
-        public void SetScalarProperty(string propertyName, double value)
+        internal void SetScalarProperty(string propertyName, double value)
         {
         }
 
