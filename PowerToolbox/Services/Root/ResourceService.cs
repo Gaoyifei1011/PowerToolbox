@@ -21,6 +21,8 @@ namespace PowerToolbox.Services.Root
 
         internal static ResourceManager AllToolsResource { get; } = new EmbeddedResourceManager("PowerToolbox.Strings.AllTools", CurrentAssembly);
 
+        internal static ResourceManager BarCodeGeneratorResource { get; } = new EmbeddedResourceManager("PowerToolbox.Strings.BarCodeGenerator", CurrentAssembly);
+
         internal static ResourceManager ContextMenuManagerResource { get; } = new EmbeddedResourceManager("PowerToolbox.Strings.ContextMenuManager", CurrentAssembly);
 
         internal static ResourceManager DataDecryptResource { get; } = new EmbeddedResourceManager("PowerToolbox.Strings.DataDecrypt", CurrentAssembly);

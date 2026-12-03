@@ -2,7 +2,6 @@
 using Microsoft.UI.Xaml.Navigation;
 using PowerToolbox.Services.Root;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
@@ -45,7 +44,7 @@ namespace PowerToolbox.Views.Pages
 
         private StringCollection DataVerifyEncryptSelectorRadioCollection { get; } = [];
 
-        private ReadOnlyCollection<Type> PageList { get; } = new([typeof(DataVerifyPage), typeof(DataEncryptPage), typeof(DataDecryptPage)]);
+        private ReadOnlyCollection<Type> PageCollection { get; } = new([typeof(DataVerifyPage), typeof(DataEncryptPage), typeof(DataDecryptPage)]);
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -74,7 +73,7 @@ namespace PowerToolbox.Views.Pages
             // 第一次导航
             if (GetCurrentPageType() is null)
             {
-                NavigateTo(PageList[0], this);
+                NavigateTo(PageCollection[0], this);
             }
         }
 
@@ -96,26 +95,26 @@ namespace PowerToolbox.Views.Pages
             {
                 int index = SelectedIndex;
                 Type currentPage = GetCurrentPageType();
-                int currentIndex = PageList.IndexOf(PageList.FirstOrDefault(item => Equals(item, currentPage)));
+                int currentIndex = PageCollection.IndexOf(PageCollection.FirstOrDefault(item => Equals(item, currentPage)));
 
                 if (index is 0)
                 {
                     if (currentPage is null)
                     {
-                        NavigateTo(PageList[0]);
+                        NavigateTo(PageCollection[0]);
                     }
-                    else if (!Equals(currentPage, PageList[0]))
+                    else if (!Equals(currentPage, PageCollection[0]))
                     {
-                        NavigateTo(PageList[0], null, index > currentIndex);
+                        NavigateTo(PageCollection[0], null, index > currentIndex);
                     }
                 }
-                else if (index is 1 && !Equals(currentPage, PageList[1]))
+                else if (index is 1 && !Equals(currentPage, PageCollection[1]))
                 {
-                    NavigateTo(PageList[1], null, index > currentIndex);
+                    NavigateTo(PageCollection[1], null, index > currentIndex);
                 }
-                else if (index is 2 && !Equals(currentPage, PageList[2]))
+                else if (index is 2 && !Equals(currentPage, PageCollection[2]))
                 {
-                    NavigateTo(PageList[2], null, index > currentIndex);
+                    NavigateTo(PageCollection[2], null, index > currentIndex);
                 }
             }
         }
@@ -126,7 +125,7 @@ namespace PowerToolbox.Views.Pages
         private void OnNavigationFailed(object sender, NavigationFailedEventArgs args)
         {
             args.Handled = true;
-            int index = PageList.IndexOf(PageList.FirstOrDefault(item => Equals(item, GetCurrentPageType())));
+            int index = PageCollection.IndexOf(PageCollection.FirstOrDefault(item => Equals(item, GetCurrentPageType())));
 
             if (index >= 0 && index < DataVerifyEncryptSelectorRadioCollection.Count)
             {

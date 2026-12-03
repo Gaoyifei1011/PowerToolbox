@@ -49,6 +49,7 @@ namespace PowerToolbox.Views.Windows
 
         private readonly string AdvancedSystemOptionsString = ResourceService.WindowResource.GetString("AdvancedSystemOptions");
         private readonly string AllToolsString = ResourceService.WindowResource.GetString("AllTools");
+        private readonly string BarCodeGeneratorString = ResourceService.WindowResource.GetString("BarCodeGenerator");
         private readonly string ContextMenuManagerString = ResourceService.WindowResource.GetString("ContextMenuManager");
         private readonly string DataVertifyEncryptString = ResourceService.WindowResource.GetString("DataVerifyEncrypt");
         private readonly string DownloadManagerString = ResourceService.WindowResource.GetString("DownloadManager");
@@ -1412,7 +1413,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "AllTools",
                 ParentTag = null,
                 NavigationPage = typeof(AllToolsPage),
-                VisibleState = Visibility.Visible
             });
             NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1422,7 +1422,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = null,
                 ParentTag = null,
                 NavigationPage = null,
-                VisibleState = Visibility.Visible
             });
             NavigationViewItemModel relaxationItem = new()
             {
@@ -1432,7 +1431,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "Relaxation",
                 ParentTag = null,
                 NavigationPage = null,
-                VisibleState = Visibility.Visible
             };
             relaxationItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1442,7 +1440,15 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "Loaf",
                 ParentTag = "Relaxation",
                 NavigationPage = typeof(LoafPage),
-                VisibleState = Visibility.Visible
+            });
+            relaxationItem.NavigationViewItemMenuItemCollection.Add(new()
+            {
+                NavigationViewItemKind = NavigationViewItemKind.Item,
+                NavigationIcon = new ImageIcon() { Source = new BitmapImage() { UriSource = new("ms-appx:///Assets/ControlIcon/BarCodeGenerator.png") } },
+                NavigationTitle = BarCodeGeneratorString,
+                NavigationTag = "BarCodeGenerator",
+                ParentTag = "Relaxation",
+                NavigationPage = typeof(BarCodeGeneratorPage),
             });
             NavigationViewItemMenuItemCollection.Add(relaxationItem);
             NavigationViewItemModel fileItem = new()
@@ -1453,7 +1459,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "File",
                 ParentTag = null,
                 NavigationPage = null,
-                VisibleState = Visibility.Visible
             };
             fileItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1463,7 +1468,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "FileManager",
                 ParentTag = "File",
                 NavigationPage = typeof(FileManagerPage),
-                VisibleState = Visibility.Visible
             });
             fileItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1473,7 +1477,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "FileCertificate",
                 ParentTag = "File",
                 NavigationPage = typeof(FileCertificatePage),
-                VisibleState = Visibility.Visible
             });
             fileItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1483,7 +1486,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "FileUnlock",
                 ParentTag = "File",
                 NavigationPage = typeof(FileUnlockPage),
-                VisibleState = Visibility.Visible
             });
             NavigationViewItemMenuItemCollection.Add(fileItem);
             NavigationViewItemModel resourceItem = new()
@@ -1494,7 +1496,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "Resource",
                 ParentTag = null,
                 NavigationPage = null,
-                VisibleState = Visibility.Visible
             };
             resourceItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1504,7 +1505,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "DataVerifyEncrypt",
                 ParentTag = "Resource",
                 NavigationPage = typeof(DataVerifyEncryptPage),
-                VisibleState = Visibility.Visible
             });
             resourceItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1514,7 +1514,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "DownloadManager",
                 ParentTag = "Resource",
                 NavigationPage = typeof(DownloadManagerPage),
-                VisibleState = Visibility.Visible
             });
             resourceItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1524,7 +1523,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "IconExtract",
                 ParentTag = "Resource",
                 NavigationPage = typeof(IconExtractPage),
-                VisibleState = Visibility.Visible
             });
             resourceItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1534,7 +1532,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "PriExtract",
                 ParentTag = "Resource",
                 NavigationPage = typeof(PriExtractPage),
-                VisibleState = Visibility.Visible
             });
             NavigationViewItemMenuItemCollection.Add(resourceItem);
             NavigationViewItemModel personalizeItem = new()
@@ -1545,7 +1542,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "Personalize",
                 ParentTag = null,
                 NavigationPage = null,
-                VisibleState = Visibility.Visible
             };
             personalizeItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1555,7 +1551,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "ThemeSwitch",
                 ParentTag = "Personalize",
                 NavigationPage = typeof(ThemeSwitchPage),
-                VisibleState = Visibility.Visible
             });
             personalizeItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1565,7 +1560,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "ShellMenu",
                 ParentTag = "Personalize",
                 NavigationPage = typeof(ShellMenuPage),
-                VisibleState = Visibility.Visible
             });
             personalizeItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1575,7 +1569,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "ContextMenuManager",
                 ParentTag = "Personalize",
                 NavigationPage = typeof(ContextMenuManagerPage),
-                VisibleState = Visibility.Visible
             });
             NavigationViewItemMenuItemCollection.Add(personalizeItem);
             NavigationViewItemModel systemItem = new()
@@ -1586,7 +1579,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "System",
                 ParentTag = null,
                 NavigationPage = null,
-                VisibleState = Visibility.Visible
             };
             systemItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1596,7 +1588,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "LoopbackManager",
                 ParentTag = "System",
                 NavigationPage = typeof(LoopbackManagerPage),
-                VisibleState = Visibility.Visible
             });
             systemItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1606,7 +1597,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "ScheduledTaskManager",
                 ParentTag = "System",
                 NavigationPage = typeof(ScheduledTaskManagerPage),
-                VisibleState = Visibility.Visible
             });
             systemItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1616,7 +1606,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "DriverManager",
                 ParentTag = "System",
                 NavigationPage = typeof(DriverManagerPage),
-                VisibleState = Visibility.Visible
             });
             systemItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1626,7 +1615,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "UpdateManager",
                 ParentTag = "System",
                 NavigationPage = typeof(UpdateManagerPage),
-                VisibleState = Visibility.Visible
             });
             systemItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1636,7 +1624,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "AdvancedSystemOptions",
                 ParentTag = "System",
                 NavigationPage = typeof(AdvancedSystemOptionsPage),
-                VisibleState = Visibility.Visible
             });
             systemItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1646,7 +1633,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "WinFR",
                 ParentTag = "System",
                 NavigationPage = typeof(WinFRPage),
-                VisibleState = Visibility.Visible
             });
             systemItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1656,7 +1642,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "WinSAT",
                 ParentTag = "System",
                 NavigationPage = typeof(WinSATPage),
-                VisibleState = Visibility.Visible
             });
             systemItem.NavigationViewItemMenuItemCollection.Add(new()
             {
@@ -1666,7 +1651,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "SystemInformation",
                 ParentTag = "System",
                 NavigationPage = typeof(SystemInformationPage),
-                VisibleState = Visibility.Visible
             });
             NavigationViewItemMenuItemCollection.Add(systemItem);
             NavigationViewItemFooterMenuItemsCollection.Add(new()
@@ -1677,7 +1661,6 @@ namespace PowerToolbox.Views.Windows
                 NavigationTag = "Settings",
                 ParentTag = null,
                 NavigationPage = typeof(SettingsPage),
-                VisibleState = Visibility.Visible
             });
         }
 

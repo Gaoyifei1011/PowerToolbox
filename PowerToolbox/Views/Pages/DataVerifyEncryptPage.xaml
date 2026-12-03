@@ -9,8 +9,6 @@
     mc:Ignorable="d">
 
     <Page.Resources>
-        <CornerRadius x:Key="ListViewItemCornerRadius">0</CornerRadius>
-
         <TransitionCollection x:Name="SuppressNavigationTransitionCollection">
             <NavigationThemeTransition>
                 <NavigationThemeTransition.DefaultNavigationTransitionInfo>
@@ -51,6 +49,7 @@
 
             <!--  数据校验与加密解密控制栏  -->
             <RadioButtons
+                Grid.Row="0"
                 Margin="30,17,0,3"
                 Padding="0"
                 HorizontalAlignment="Left"

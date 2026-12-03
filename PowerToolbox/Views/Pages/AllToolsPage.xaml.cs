@@ -18,6 +18,8 @@ namespace PowerToolbox.Views.Pages
 
         private readonly string AdvancedSystemOptionsDescriptionString = ResourceService.AllToolsResource.GetString("AdvancedSystemOptionsDescription");
         private readonly string AdvancedSystemOptionsString = ResourceService.AllToolsResource.GetString("AdvancedSystemOptions");
+        private readonly string BarCodeGeneratorString = ResourceService.AllToolsResource.GetString("BarCodeGenerator");
+        private readonly string BarCodeGeneratorDescriptionString = ResourceService.AllToolsResource.GetString("BarCodeGeneratorDescription");
         private readonly string ContextMenuManagerDescriptionString = ResourceService.AllToolsResource.GetString("ContextMenuManagerDescription");
         private readonly string ContextMenuManagerString = ResourceService.AllToolsResource.GetString("ContextMenuManager");
         private readonly string DataVerifyEncryptDescriptionString = ResourceService.AllToolsResource.GetString("DataVerifyEncryptDescription");
@@ -118,6 +120,13 @@ namespace PowerToolbox.Views.Pages
                         Description = LoafDescriptionString,
                         ImagePath = "ms-appx:///Assets/ControlIcon/Loaf.png",
                         NavigationPage = typeof(LoafPage)
+                    },
+                    new()
+                    {
+                        Title = BarCodeGeneratorString,
+                        Description = BarCodeGeneratorDescriptionString,
+                        ImagePath = "ms-appx:///Assets/ControlIcon/BarCodeGenerator.png",
+                        NavigationPage = typeof(BarCodeGeneratorPage)
                     }
                 ]
             });

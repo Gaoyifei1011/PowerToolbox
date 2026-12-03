@@ -112,8 +112,7 @@
                     <NavigationViewItem
                         Icon="{x:Bind NavigationIcon}"
                         MenuItemsSource="{x:Bind NavigationViewItemMenuItemCollection}"
-                        Style="{StaticResource CardNavigationViewItemStyle}"
-                        Visibility="{x:Bind VisibleState}">
+                        Style="{StaticResource CardNavigationViewItemStyle}">
 
                         <TextBlock
                             x:Name="NavigationViewItemTextBlock"
@@ -130,7 +129,7 @@
 
                 <!--  导航项分割线数据模板  -->
                 <DataTemplate x:Key="NavigationViewItemSeparatorTemplate" x:DataType="model:NavigationViewItemModel">
-                    <NavigationViewItemSeparator Margin="0,0,6,0" Visibility="{x:Bind VisibleState}" />
+                    <NavigationViewItemSeparator Margin="0,0,6,0" />
                 </DataTemplate>
             </ResourceDictionary>
         </Page.Resources>

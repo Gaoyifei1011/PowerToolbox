@@ -111,6 +111,7 @@
 
     <Content Include="Assets\ControlIcon\AdvancedSystemOptions.png" CopyToOutputDirectory="Always" />
     <Content Include="Assets\ControlIcon\AllTools.png" CopyToOutputDirectory="Always" />
+    <Content Include="Assets\ControlIcon\BarCodeGenerator.png" CopyToOutputDirectory="Always" />
     <Content Include="Assets\ControlIcon\ContextMenuManager.png" CopyToOutputDirectory="Always" />
     <Content Include="Assets\ControlIcon\DataVerifyEncrypt.png" CopyToOutputDirectory="Always" />
     <Content Include="Assets\ControlIcon\DownloadManager.png" CopyToOutputDirectory="Always" />
@@ -209,6 +210,9 @@
     <EmbeddedResource Include="Strings\AllTools.en-us.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
     <EmbeddedResource Include="Strings\AllTools.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
     <EmbeddedResource Include="Strings\AllTools.zh-hans.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
+    <EmbeddedResource Include="Strings\BarCodeGenerator.en-us.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
+    <EmbeddedResource Include="Strings\BarCodeGenerator.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
+    <EmbeddedResource Include="Strings\BarCodeGenerator.zh-hans.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
     <EmbeddedResource Include="Strings\ContextMenuManager.en-us.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
     <EmbeddedResource Include="Strings\ContextMenuManager.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
     <EmbeddedResource Include="Strings\ContextMenuManager.zh-hans.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
@@ -353,6 +357,8 @@
     <None Remove="Views\Pages\AdvancedSystemOptionsPersonalizationPage.xaml" />
     <None Remove="Views\Pages\AdvancedSystemOptionsSystemPage.xaml" />
     <None Remove="Views\Pages\AllToolsPage.xaml" />
+    <None Remove="Views\Pages\BarCodeGeneratorPage.xaml" />
+    <None Remove="Views\Pages\BarCodePage.xaml" />
     <None Remove="Views\Pages\ContextMenuManagerPage.xaml" />
     <None Remove="Views\Pages\DataDecryptPage.xaml" />
     <None Remove="Views\Pages\DataEncryptPage.xaml" />
@@ -370,6 +376,7 @@
     <None Remove="Views\Pages\LoafPage.xaml" />
     <None Remove="Views\Pages\LoopbackManagerPage.xaml" />
     <None Remove="Views\Pages\PriExtractPage.xaml" />
+    <None Remove="Views\Pages\QRCodePage.xaml" />
     <None Remove="Views\Pages\ScheduledTaskManagerPage.xaml" />
     <None Remove="Views\Pages\SettingsAboutPage.xaml" />
     <None Remove="Views\Pages\SettingsAdvancedPage.xaml" />
@@ -435,6 +442,8 @@
     <Page Include="Views\Pages\AdvancedSystemOptionsPersonalizationPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\AdvancedSystemOptionsSystemPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\AllToolsPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
+    <Page Include="Views\Pages\BarCodeGeneratorPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
+    <Page Include="Views\Pages\BarCodePage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\ContextMenuManagerPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\DataDecryptPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\DataEncryptPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
@@ -452,6 +461,7 @@
     <Page Include="Views\Pages\LoafPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\LoopbackManagerPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\PriExtractPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
+    <Page Include="Views\Pages\QRCode.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\ScheduledTaskManagerPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\SettingsAboutPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\SettingsAdvancedPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />

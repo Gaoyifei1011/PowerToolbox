@@ -42,11 +42,6 @@ namespace PowerToolbox.Models
         internal Type NavigationPage { get; set; }
 
         /// <summary>
-        /// 可视状态
-        /// </summary>
-        internal Visibility VisibleState { get; set; }
-
-        /// <summary>
         /// 子菜单项
         /// </summary>
         internal WinRTObservableCollection<NavigationViewItemModel> NavigationViewItemMenuItemCollection { get; } = [];

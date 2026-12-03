@@ -1,5 +1,7 @@
 AdvancedSystemOptions=Advanced system options
 AdvancedSystemOptionsDescription=Deeply adjust equipment performance and parameters
+BarCodeGenerator=Barcode generator
+BarCodeGeneratorDescription=Generate barcodes and QR codes with one click
 ContextMenuManager=Context menu manager
 ContextMenuManagerDescription=Manage the display status of the right-click menu item
 DataVerifyEncrypt=Data verify and encrypt
