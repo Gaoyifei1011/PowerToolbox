@@ -71,6 +71,15 @@
                 Drop="{x:Bind OnDataDrop}"
                 Visibility="{x:Bind GetDataEncryptTypeVisibility(SelectedIndex, 0), Mode=OneWay}">
 
+                <Rectangle
+                    Canvas.ZIndex="0"
+                    Fill="Transparent"
+                    RadiusX="4"
+                    RadiusY="4"
+                    Stroke="{ThemeResource TextFillColorSecondaryBrush}"
+                    StrokeDashArray="5,2"
+                    StrokeThickness="1" />
+
                 <StackPanel
                     Margin="0,15"
                     HorizontalAlignment="Center"
@@ -112,15 +121,6 @@
                         </ToolTipService.ToolTip>
                     </TextBlock>
                 </StackPanel>
-
-                <Rectangle
-                    Canvas.ZIndex="0"
-                    Fill="Transparent"
-                    RadiusX="4"
-                    RadiusY="4"
-                    Stroke="{ThemeResource TextFillColorSecondaryBrush}"
-                    StrokeDashArray="5,2"
-                    StrokeThickness="1" />
             </Grid>
 
             <!--  数据加密内容  -->
