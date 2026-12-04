@@ -9,7 +9,7 @@ namespace PowerToolbox.WindowsAPI.PInvoke.Comctl32
     /// <summary>
     /// Comctl32.dll 函数库
     /// </summary>
-    internal static partial class Comctl32Library
+    internal static class Comctl32Library
     {
         private const string Comctl32 = "comctl32.dll";
 

@@ -6,7 +6,6 @@ using PowerToolbox.Extensions.DataType.Enums;
 using PowerToolbox.Helpers.Root;
 using PowerToolbox.Models;
 using PowerToolbox.Services.Root;
-using PowerToolbox.Views.NotificationTips;
 using PowerToolbox.Views.Windows;
 using PowerToolbox.WindowsAPI.PInvoke.Kernel32;
 using System;
@@ -149,7 +148,7 @@ namespace PowerToolbox.Views.Pages
                 if (!string.IsNullOrEmpty(copySystemInformationContent))
                 {
                     bool copyResult = CopyPasteHelper.CopyTextToClipboard(copySystemInformationContent);
-                    await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipBoard,copyResult));
+                    await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipBoard, copyResult));
                 }
             }
         }
@@ -560,7 +559,7 @@ namespace PowerToolbox.Views.Pages
 
                     // 为未赋值的属性设置未知
                     PropertyInfo[] systemInformationPropertyInfo = systemInformation.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance);
-                    foreach (var systemInformationProperty in systemInformationPropertyInfo)
+                    foreach (PropertyInfo systemInformationProperty in systemInformationPropertyInfo)
                     {
                         if (systemInformationProperty.PropertyType == typeof(string) && systemInformationProperty.CanRead && systemInformationProperty.CanWrite)
                         {

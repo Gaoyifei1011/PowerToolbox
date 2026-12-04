@@ -570,7 +570,7 @@ namespace PowerToolbox.Extensions.Hashing
         /// <param name="destination">接收计算得出的128位哈希码的缓冲区</param>
         /// <param name="bytesWritten">当此方法返回时，包含写入目标的字节数</param>
         /// <param name="seed">此哈希计算的种子值。默认值为零</param>
-        /// <returns><see langword="true"/> if destination is long enough to receive the computed hash value (16 bytes); otherwise, <see langword="false"/>.</returns>
+        /// <returns>true if destination is long enough to receive the computed hash value (16 bytes); false</returns>
         internal static bool TryHash(byte[] source, byte[] destination, out int bytesWritten, long seed = 0)
         {
             if (source is null || destination is null)

@@ -25,7 +25,7 @@ namespace PowerToolbox.Services.Root
             {
                 try
                 {
-                    var Result = RegistryHelper.ReadRegistryKey<string>(Registry.CurrentUser, windowInfoRegistryPath, windowName);
+                    string Result = RegistryHelper.ReadRegistryKey<string>(Registry.CurrentUser, windowInfoRegistryPath, windowName);
                     if (RegistryHelper.ReadRegistryKey<string>(Registry.CurrentUser, windowInfoRegistryPath, windowName) is string windowPlacementRoot && !string.IsNullOrEmpty(windowPlacementRoot))
                     {
                         XmlDocument xmlDocument = new();

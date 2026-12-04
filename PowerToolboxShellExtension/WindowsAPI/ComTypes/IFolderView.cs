@@ -29,7 +29,7 @@ namespace PowerToolboxShellExtension.WindowsAPI.ComTypes
         /// <summary>
         /// 获取文件夹对象。
         /// </summary>
-        /// <param name="riid">对表示文件夹的所需 IID 的引用。.</param>
+        /// <param name="riid">对表示文件夹的所需 IID 的引用。</param>
         /// <param name="ppv">此方法返回时，包含 riid 中请求的接口指针。 这通常是 IShellFolder 或相关的接口。 这也可以是具有单个元素的 IShellItemArray 。</param>
         /// <returns>如果该方法成功，则返回 S_OK。 否则，将返回 HRESULT 错误代码。</returns>
         [PreserveSig]
@@ -71,9 +71,9 @@ namespace PowerToolboxShellExtension.WindowsAPI.ComTypes
         int GetSelectionMarkedItem(out int piItem);
 
         /// <summary>
-        /// Gets the index of the item that currently has focus in the folder's view.
+        /// 获取当前在文件夹视图中具有焦点的项的索引。
         /// </summary>
-        /// <param name="piItem">A pointer to the index of the item.</param>
+        /// <param name="piItem">指向项索引的指针。</param>
         [PreserveSig]
         int GetFocusedItem(out int piItem);
 

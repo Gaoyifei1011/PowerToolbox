@@ -7,7 +7,7 @@ namespace PowerToolbox.Helpers.Root
     /// <summary>
     /// 关机重启辅助类
     /// </summary>
-    internal static partial class ShutdownHelper
+    internal static class ShutdownHelper
     {
         /// <summary>
         /// 重启设备
