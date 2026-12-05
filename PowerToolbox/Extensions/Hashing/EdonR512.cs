@@ -110,7 +110,7 @@ namespace PowerToolbox.Extensions.Hashing
                 offset += copy;
                 remaining -= copy;
 
-                if (_bufferLength == BlockSize)
+                if (_bufferLength is BlockSize)
                 {
                     ProcessBlock(_buffer, 0);
                     _bufferLength = 0;

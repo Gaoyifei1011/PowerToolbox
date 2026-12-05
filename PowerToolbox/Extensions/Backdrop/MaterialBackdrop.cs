@@ -41,7 +41,7 @@ namespace PowerToolbox.Extensions.Backdrop
 
             if (systemBackdropController is not null)
             {
-                LogService.WriteLog(TraceEventType.Warning, nameof(PowerToolbox), nameof(MaterialBackdrop), nameof(OnTargetConnected), 1, new Exception());
+                LogService.WriteLog(TraceEventType.Warning, nameof(PowerToolbox), nameof(MaterialBackdrop), nameof(OnTargetConnected), 1, new());
                 (Application.Current as MainApp).Dispose();
             }
 
