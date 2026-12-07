@@ -335,6 +335,8 @@
     <None Remove="Styles\ProgressRing.xaml" />
     <None Remove="Styles\RadioButtons.xaml" />
     <None Remove="Styles\RepeatButton.xaml" />
+    <None Remove="Styles\SettingsCard.xaml" />
+    <None Remove="Styles\SettingsExpander.xaml" />
     <None Remove="Styles\TabView.xaml" />
     <None Remove="Styles\TimePicker.xaml" />
     <None Remove="Styles\ToggleSwitch.xaml" />
@@ -418,6 +420,8 @@
     <Page Include="Styles\ProgressRing.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\RadioButtons.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\RepeatButton.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
+    <Page Include="Styles\SettingsCard.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
+    <Page Include="Styles\SettingsExpander.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\TabView.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\TimePicker.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\ToggleSwitch.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
