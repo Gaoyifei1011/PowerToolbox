@@ -214,93 +214,11 @@
                 x:Name="LoopbackManagerListView"
                 Grid.Row="3"
                 Padding="30,0,28,30"
+                ItemContainerStyle="{StaticResource ExpanderListViewItemStyle}"
                 ItemsSource="{x:Bind LoopbackCollection}"
                 SelectionChanged="{x:Bind OnSelectionChanged}"
                 SelectionMode="Multiple"
                 Visibility="{x:Bind GetLoopbackHasResultVisibility(LoopbackResultKind, x:False), Mode=OneWay}">
-
-                <ListView.ItemContainerStyle>
-                    <Style TargetType="ListViewItem">
-                        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
-                        <Setter Property="FontSize" Value="{ThemeResource ControlContentThemeFontSize}" />
-                        <Setter Property="Background" Value="Transparent" />
-                        <Setter Property="Foreground" Value="{ThemeResource ListViewItemForeground}" />
-                        <Setter Property="TabNavigation" Value="Local" />
-                        <Setter Property="IsHoldingEnabled" Value="True" />
-                        <Setter Property="Padding" Value="0" />
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                        <Setter Property="MinHeight" Value="30" />
-                        <Setter Property="VerticalContentAlignment" Value="Center" />
-                        <Setter Property="MinWidth" Value="{ThemeResource ListViewItemMinWidth}" />
-                        <Setter Property="HorizontalAlignment" Value="Stretch" />
-                        <Setter Property="AllowDrop" Value="False" />
-                        <Setter Property="UseSystemFocusVisuals" Value="True" />
-                        <Setter Property="FocusVisualMargin" Value="1" />
-                        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource ListViewItemFocusVisualPrimaryBrush}" />
-                        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
-                        <Setter Property="FocusVisualSecondaryBrush" Value="{ThemeResource ListViewItemFocusVisualSecondaryBrush}" />
-                        <Setter Property="FocusVisualSecondaryThickness" Value="1" />
-                        <Setter Property="Template">
-                            <Setter.Value>
-                                <ControlTemplate TargetType="ListViewItem">
-                                    <customcontrol:ExpanderListViewItemPresenter
-                                        x:Name="Root"
-                                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                        VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                        CheckBoxBorderBrush="{ThemeResource ListViewItemCheckBoxBorderBrush}"
-                                        CheckBoxBrush="{ThemeResource ListViewItemCheckBoxBrush}"
-                                        CheckBoxCornerRadius="{ThemeResource ListViewItemCheckBoxCornerRadius}"
-                                        CheckBoxDisabledBorderBrush="{ThemeResource ListViewItemCheckBoxDisabledBorderBrush}"
-                                        CheckBoxDisabledBrush="{ThemeResource ListViewItemCheckBoxDisabledBrush}"
-                                        CheckBoxPointerOverBorderBrush="{ThemeResource ListViewItemCheckBoxPointerOverBorderBrush}"
-                                        CheckBoxPointerOverBrush="{ThemeResource ControlAltFillColorTertiaryBrush}"
-                                        CheckBoxPressedBorderBrush="{ThemeResource ListViewItemCheckBoxPressedBorderBrush}"
-                                        CheckBoxPressedBrush="{ThemeResource ListViewItemCheckBoxPressedBrush}"
-                                        CheckBoxSelectedBrush="{ThemeResource ListViewItemCheckBoxSelectedBrush}"
-                                        CheckBoxSelectedDisabledBrush="{ThemeResource ListViewItemCheckBoxSelectedDisabledBrush}"
-                                        CheckBoxSelectedPointerOverBrush="{ThemeResource ListViewItemCheckBoxSelectedPointerOverBrush}"
-                                        CheckBoxSelectedPressedBrush="{ThemeResource ListViewItemCheckBoxSelectedPressedBrush}"
-                                        CheckBrush="{ThemeResource ListViewItemCheckBrush}"
-                                        CheckDisabledBrush="{ThemeResource ListViewItemCheckDisabledBrush}"
-                                        CheckMode="{ThemeResource ListViewItemCheckMode}"
-                                        CheckPressedBrush="{ThemeResource ListViewItemCheckPressedBrush}"
-                                        ContentMargin="{TemplateBinding Padding}"
-                                        ContentTransitions="{TemplateBinding ContentTransitions}"
-                                        Control.IsTemplateFocusTarget="True"
-                                        CornerRadius="{ThemeResource ListViewItemCornerRadius}"
-                                        DisabledOpacity="{ThemeResource ListViewItemDisabledThemeOpacity}"
-                                        DragBackground="{ThemeResource ListViewItemDragBackground}"
-                                        DragForeground="{ThemeResource ListViewItemDragForeground}"
-                                        DragOpacity="{ThemeResource ListViewItemDragThemeOpacity}"
-                                        FocusBorderBrush="{ThemeResource ListViewItemFocusBorderBrush}"
-                                        FocusSecondaryBorderBrush="{ThemeResource ListViewItemFocusSecondaryBorderBrush}"
-                                        FocusVisualMargin="{TemplateBinding FocusVisualMargin}"
-                                        FocusVisualPrimaryBrush="{TemplateBinding FocusVisualPrimaryBrush}"
-                                        FocusVisualPrimaryThickness="{TemplateBinding FocusVisualPrimaryThickness}"
-                                        FocusVisualSecondaryBrush="{TemplateBinding FocusVisualSecondaryBrush}"
-                                        FocusVisualSecondaryThickness="{TemplateBinding FocusVisualSecondaryThickness}"
-                                        PlaceholderBackground="{ThemeResource ListViewItemPlaceholderBackground}"
-                                        PointerOverBackground="Transparent"
-                                        PointerOverForeground="{ThemeResource ListViewItemForegroundPointerOver}"
-                                        PressedBackground="Transparent"
-                                        ReorderHintOffset="{ThemeResource ListViewItemReorderHintThemeOffset}"
-                                        SelectedBackground="Transparent"
-                                        SelectedDisabledBackground="Transparent"
-                                        SelectedForeground="{ThemeResource ListViewItemForegroundSelected}"
-                                        SelectedPointerOverBackground="Transparent"
-                                        SelectedPressedBackground="Transparent"
-                                        SelectionCheckMarkVisualEnabled="{ThemeResource ListViewItemSelectionCheckMarkVisualEnabled}"
-                                        SelectionIndicatorBrush="{ThemeResource ListViewItemSelectionIndicatorBrush}"
-                                        SelectionIndicatorCornerRadius="{ThemeResource ListViewItemSelectionIndicatorCornerRadius}"
-                                        SelectionIndicatorDisabledBrush="{ThemeResource ListViewItemSelectionIndicatorDisabledBrush}"
-                                        SelectionIndicatorPointerOverBrush="{ThemeResource ListViewItemSelectionIndicatorPointerOverBrush}"
-                                        SelectionIndicatorPressedBrush="{ThemeResource ListViewItemSelectionIndicatorPressedBrush}"
-                                        SelectionIndicatorVisualEnabled="{ThemeResource ListViewItemSelectionIndicatorVisualEnabled}" />
-                                </ControlTemplate>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
-                </ListView.ItemContainerStyle>
 
                 <ListView.ItemContainerTransitions>
                     <TransitionCollection />
@@ -308,208 +226,186 @@
 
                 <ListView.ItemTemplate>
                     <DataTemplate x:DataType="model:LoopbackModel">
-                        <Expander
-                            Margin="-28,0,0,2"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Stretch"
-                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        <customcontrol:SettingsExpander
+                            Margin="0,0,0,2"
                             IsExpanded="False"
-                            Style="{StaticResource ExpanderListViewStyle}">
+                            Style="{StaticResource ListViewCheckBoxSettingsExpanderStyle}">
 
-                            <Expander.Header>
-                                <Grid Height="60">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
+                            <customcontrol:SettingsExpander.HeaderIcon>
+                                <ImageIcon Source="{x:Bind AppIcon}" />
+                            </customcontrol:SettingsExpander.HeaderIcon>
 
-                                    <Grid
-                                        Grid.Column="0"
-                                        Width="30"
-                                        Height="30"
-                                        Margin="0,0,12,0"
-                                        Padding="2"
-                                        Background="{ThemeResource SolidBackgroundFillColorSecondaryBrush}"
-                                        BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="{StaticResource ControlCornerRadius}">
-                                        <ImageIcon Source="{x:Bind AppIcon}" />
+                            <customcontrol:SettingsExpander.Header>
+                                <TextBlock
+                                    x:Name="DisplayNameTextBlock"
+                                    HorizontalAlignment="Left"
+                                    IsTextSelectionEnabled="True"
+                                    Text="{x:Bind DisplayName}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap">
+
+                                    <ToolTipService.ToolTip>
+                                        <ToolTip Content="{x:Bind DisplayName}" Visibility="{Binding ElementName=DisplayNameTextBlock, Path=IsTextTrimmed, Mode=OneWay}" />
+                                    </ToolTipService.ToolTip>
+                                </TextBlock>
+                            </customcontrol:SettingsExpander.Header>
+
+                            <customcontrol:SettingsExpander.Description>
+                                <TextBlock
+                                    x:Name="PackageFullNameTextBlock"
+                                    HorizontalAlignment="Left"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    IsTextSelectionEnabled="True"
+                                    Text="{x:Bind PackageFullName}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap">
+
+                                    <ToolTipService.ToolTip>
+                                        <ToolTip Content="{x:Bind PackageFullName}" Visibility="{Binding ElementName=PackageFullNameTextBlock, Path=IsTextTrimmed, Mode=OneWay}" />
+                                    </ToolTipService.ToolTip>
+                                </TextBlock>
+                            </customcontrol:SettingsExpander.Description>
+
+                            <Button
+                                Width="32"
+                                Height="32"
+                                Margin="0,0,10,0"
+                                Padding="0"
+                                Command="{StaticResource OpenWorkingDirectoryCommand}"
+                                CommandParameter="{x:Bind WorkingDirectory}"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
+                                ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.LoopbackManagerResource.GetString('OpenWorkingDirectory')}">
+
+                                <FontIcon FontSize="14" Glyph="&#xE8B7;" />
+                            </Button>
+
+                            <customcontrol:SettingsExpander.Items>
+                                <customcontrol:SettingsCard
+                                    Padding="94,8,16,8"
+                                    HorizontalContentAlignment="Left"
+                                    ContentAlignment="Vertical"
+                                    Style="{StaticResource DefaultSettingsExpanderItemStyle}">
+
+                                    <Grid ColumnSpacing="15" RowSpacing="3">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                            Grid.Row="0"
+                                            Grid.Column="0"
+                                            HorizontalAlignment="Left"
+                                            FontSize="14"
+                                            IsTextSelectionEnabled="True"
+                                            Text="{x:Bind rootservice:ResourceService.LoopbackManagerResource.GetString('Description')}" />
+
+                                        <TextBlock
+                                            Grid.Row="0"
+                                            Grid.Column="1"
+                                            HorizontalAlignment="Left"
+                                            FontSize="14"
+                                            IsTextSelectionEnabled="True"
+                                            Text="{x:Bind Description}"
+                                            TextWrapping="Wrap" />
+
+                                        <TextBlock
+                                            Grid.Row="1"
+                                            Grid.Column="0"
+                                            HorizontalAlignment="Left"
+                                            FontSize="14"
+                                            IsTextSelectionEnabled="True"
+                                            Text="{x:Bind rootservice:ResourceService.LoopbackManagerResource.GetString('AppContainerName')}" />
+
+                                        <TextBlock
+                                            Grid.Row="1"
+                                            Grid.Column="1"
+                                            HorizontalAlignment="Left"
+                                            FontSize="14"
+                                            IsTextSelectionEnabled="True"
+                                            Text="{x:Bind AppContainerName}"
+                                            TextWrapping="Wrap" />
+
+                                        <TextBlock
+                                            Grid.Row="2"
+                                            Grid.Column="0"
+                                            HorizontalAlignment="Left"
+                                            FontSize="14"
+                                            IsTextSelectionEnabled="True"
+                                            Text="{x:Bind rootservice:ResourceService.LoopbackManagerResource.GetString('AppContainerUser')}" />
+
+                                        <TextBlock
+                                            Grid.Row="2"
+                                            Grid.Column="1"
+                                            HorizontalAlignment="Left"
+                                            FontSize="14"
+                                            IsTextSelectionEnabled="True"
+                                            Text="{x:Bind AppContainerUserName}"
+                                            TextWrapping="Wrap" />
+
+                                        <TextBlock
+                                            Grid.Row="3"
+                                            Grid.Column="0"
+                                            HorizontalAlignment="Left"
+                                            FontSize="14"
+                                            IsTextSelectionEnabled="True"
+                                            Text="{x:Bind rootservice:ResourceService.LoopbackManagerResource.GetString('AppContainerSID')}" />
+
+                                        <TextBlock
+                                            Grid.Row="3"
+                                            Grid.Column="1"
+                                            HorizontalAlignment="Left"
+                                            FontSize="14"
+                                            IsTextSelectionEnabled="True"
+                                            Text="{x:Bind AppContainerSID}"
+                                            TextWrapping="Wrap" />
+
+                                        <TextBlock
+                                            Grid.Row="4"
+                                            Grid.Column="0"
+                                            HorizontalAlignment="Left"
+                                            FontSize="14"
+                                            IsTextSelectionEnabled="True"
+                                            Text="{x:Bind rootservice:ResourceService.LoopbackManagerResource.GetString('WorkingDirectory')}" />
+
+                                        <TextBlock
+                                            Grid.Row="4"
+                                            Grid.Column="1"
+                                            HorizontalAlignment="Left"
+                                            FontSize="14"
+                                            IsTextSelectionEnabled="True"
+                                            Text="{x:Bind WorkingDirectory}"
+                                            TextWrapping="Wrap" />
+
+                                        <TextBlock
+                                            Grid.Row="5"
+                                            Grid.Column="0"
+                                            HorizontalAlignment="Left"
+                                            FontSize="14"
+                                            IsTextSelectionEnabled="True"
+                                            Text="{x:Bind rootservice:ResourceService.LoopbackManagerResource.GetString('AppBinariesPath')}" />
+
+                                        <TextBlock
+                                            Grid.Row="5"
+                                            Grid.Column="1"
+                                            HorizontalAlignment="Left"
+                                            FontSize="14"
+                                            IsTextSelectionEnabled="True"
+                                            Text="{x:Bind AppBinariesPath}"
+                                            TextWrapping="Wrap" />
                                     </Grid>
-
-                                    <StackPanel
-                                        Grid.Column="1"
-                                        Margin="0,10"
-                                        VerticalAlignment="Center"
-                                        Orientation="Vertical">
-
-                                        <TextBlock
-                                            x:Name="DisplayNameTextBlock"
-                                            HorizontalAlignment="Left"
-                                            IsTextSelectionEnabled="True"
-                                            Style="{StaticResource BodyTextBlockStyle}"
-                                            Text="{x:Bind DisplayName}"
-                                            TextTrimming="CharacterEllipsis"
-                                            TextWrapping="NoWrap">
-
-                                            <ToolTipService.ToolTip>
-                                                <ToolTip Content="{x:Bind DisplayName}" Visibility="{Binding ElementName=DisplayNameTextBlock, Path=IsTextTrimmed, Mode=OneWay}" />
-                                            </ToolTipService.ToolTip>
-                                        </TextBlock>
-
-                                        <TextBlock
-                                            x:Name="PackageFullNameTextBlock"
-                                            HorizontalAlignment="Left"
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            IsTextSelectionEnabled="True"
-                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                            Text="{x:Bind PackageFullName}"
-                                            TextTrimming="CharacterEllipsis"
-                                            TextWrapping="NoWrap">
-
-                                            <ToolTipService.ToolTip>
-                                                <ToolTip Content="{x:Bind PackageFullName}" Visibility="{Binding ElementName=PackageFullNameTextBlock, Path=IsTextTrimmed, Mode=OneWay}" />
-                                            </ToolTipService.ToolTip>
-                                        </TextBlock>
-                                    </StackPanel>
-
-                                    <Button
-                                        Grid.Column="2"
-                                        Width="32"
-                                        Height="32"
-                                        Margin="5,0,0,0"
-                                        Padding="0"
-                                        Command="{StaticResource OpenWorkingDirectoryCommand}"
-                                        CommandParameter="{x:Bind WorkingDirectory}"
-                                        CornerRadius="{StaticResource ControlCornerRadius}"
-                                        ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.LoopbackManagerResource.GetString('OpenWorkingDirectory')}">
-
-                                        <FontIcon FontSize="14" Glyph="&#xE8B7;" />
-                                    </Button>
-                                </Grid>
-                            </Expander.Header>
-
-                            <Grid
-                                Margin="40,0,0,0"
-                                ColumnSpacing="15"
-                                RowSpacing="3">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock
-                                    Grid.Row="0"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.LoopbackManagerResource.GetString('Description')}" />
-
-                                <TextBlock
-                                    Grid.Row="0"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind Description}"
-                                    TextWrapping="Wrap" />
-
-                                <TextBlock
-                                    Grid.Row="1"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.LoopbackManagerResource.GetString('AppContainerName')}" />
-
-                                <TextBlock
-                                    Grid.Row="1"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind AppContainerName}"
-                                    TextWrapping="Wrap" />
-
-                                <TextBlock
-                                    Grid.Row="2"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.LoopbackManagerResource.GetString('AppContainerUser')}" />
-
-                                <TextBlock
-                                    Grid.Row="2"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind AppContainerUserName}"
-                                    TextWrapping="Wrap" />
-
-                                <TextBlock
-                                    Grid.Row="3"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.LoopbackManagerResource.GetString('AppContainerSID')}" />
-
-                                <TextBlock
-                                    Grid.Row="3"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind AppContainerSID}"
-                                    TextWrapping="Wrap" />
-
-                                <TextBlock
-                                    Grid.Row="4"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.LoopbackManagerResource.GetString('WorkingDirectory')}" />
-
-                                <TextBlock
-                                    Grid.Row="4"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind WorkingDirectory}"
-                                    TextWrapping="Wrap" />
-
-                                <TextBlock
-                                    Grid.Row="5"
-                                    Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind rootservice:ResourceService.LoopbackManagerResource.GetString('AppBinariesPath')}" />
-
-                                <TextBlock
-                                    Grid.Row="5"
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    FontSize="14"
-                                    IsTextSelectionEnabled="True"
-                                    Text="{x:Bind AppBinariesPath}"
-                                    TextWrapping="Wrap" />
-                            </Grid>
-                        </Expander>
+                                </customcontrol:SettingsCard>
+                            </customcontrol:SettingsExpander.Items>
+                        </customcontrol:SettingsExpander>
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>

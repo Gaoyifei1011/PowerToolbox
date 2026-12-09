@@ -369,93 +369,11 @@
                     Grid.Row="0"
                     Padding="30,0,28,30"
                     IsEnabled="{x:Bind GetIsOperating(DriverResultKind), Mode=OneWay}"
+                    ItemContainerStyle="{StaticResource ExpanderListViewItemStyle}"
                     ItemsSource="{x:Bind DriverCollection}"
                     SelectionChanged="{x:Bind OnSelectionChanged}"
                     SelectionMode="Multiple"
                     Visibility="{x:Bind GetDriverHasResultVisibility(DriverResultKind, x:False), Mode=OneWay}">
-
-                    <ListView.ItemContainerStyle>
-                        <Style TargetType="ListViewItem">
-                            <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
-                            <Setter Property="FontSize" Value="{ThemeResource ControlContentThemeFontSize}" />
-                            <Setter Property="Background" Value="Transparent" />
-                            <Setter Property="Foreground" Value="{ThemeResource ListViewItemForeground}" />
-                            <Setter Property="TabNavigation" Value="Local" />
-                            <Setter Property="IsHoldingEnabled" Value="True" />
-                            <Setter Property="Padding" Value="0" />
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            <Setter Property="MinHeight" Value="30" />
-                            <Setter Property="VerticalContentAlignment" Value="Center" />
-                            <Setter Property="MinWidth" Value="{ThemeResource ListViewItemMinWidth}" />
-                            <Setter Property="HorizontalAlignment" Value="Stretch" />
-                            <Setter Property="AllowDrop" Value="False" />
-                            <Setter Property="UseSystemFocusVisuals" Value="True" />
-                            <Setter Property="FocusVisualMargin" Value="1" />
-                            <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource ListViewItemFocusVisualPrimaryBrush}" />
-                            <Setter Property="FocusVisualPrimaryThickness" Value="2" />
-                            <Setter Property="FocusVisualSecondaryBrush" Value="{ThemeResource ListViewItemFocusVisualSecondaryBrush}" />
-                            <Setter Property="FocusVisualSecondaryThickness" Value="1" />
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListViewItem">
-                                        <customcontrol:ExpanderListViewItemPresenter
-                                            x:Name="Root"
-                                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                            CheckBoxBorderBrush="{ThemeResource ListViewItemCheckBoxBorderBrush}"
-                                            CheckBoxBrush="{ThemeResource ListViewItemCheckBoxBrush}"
-                                            CheckBoxCornerRadius="{ThemeResource ListViewItemCheckBoxCornerRadius}"
-                                            CheckBoxDisabledBorderBrush="{ThemeResource ListViewItemCheckBoxDisabledBorderBrush}"
-                                            CheckBoxDisabledBrush="{ThemeResource ListViewItemCheckBoxDisabledBrush}"
-                                            CheckBoxPointerOverBorderBrush="{ThemeResource ListViewItemCheckBoxPointerOverBorderBrush}"
-                                            CheckBoxPointerOverBrush="{ThemeResource ControlAltFillColorTertiaryBrush}"
-                                            CheckBoxPressedBorderBrush="{ThemeResource ListViewItemCheckBoxPressedBorderBrush}"
-                                            CheckBoxPressedBrush="{ThemeResource ListViewItemCheckBoxPressedBrush}"
-                                            CheckBoxSelectedBrush="{ThemeResource ListViewItemCheckBoxSelectedBrush}"
-                                            CheckBoxSelectedDisabledBrush="{ThemeResource ListViewItemCheckBoxSelectedDisabledBrush}"
-                                            CheckBoxSelectedPointerOverBrush="{ThemeResource ListViewItemCheckBoxSelectedPointerOverBrush}"
-                                            CheckBoxSelectedPressedBrush="{ThemeResource ListViewItemCheckBoxSelectedPressedBrush}"
-                                            CheckBrush="{ThemeResource ListViewItemCheckBrush}"
-                                            CheckDisabledBrush="{ThemeResource ListViewItemCheckDisabledBrush}"
-                                            CheckMode="{ThemeResource ListViewItemCheckMode}"
-                                            CheckPressedBrush="{ThemeResource ListViewItemCheckPressedBrush}"
-                                            ContentMargin="{TemplateBinding Padding}"
-                                            ContentTransitions="{TemplateBinding ContentTransitions}"
-                                            Control.IsTemplateFocusTarget="True"
-                                            CornerRadius="{ThemeResource ListViewItemCornerRadius}"
-                                            DisabledOpacity="{ThemeResource ListViewItemDisabledThemeOpacity}"
-                                            DragBackground="{ThemeResource ListViewItemDragBackground}"
-                                            DragForeground="{ThemeResource ListViewItemDragForeground}"
-                                            DragOpacity="{ThemeResource ListViewItemDragThemeOpacity}"
-                                            FocusBorderBrush="{ThemeResource ListViewItemFocusBorderBrush}"
-                                            FocusSecondaryBorderBrush="{ThemeResource ListViewItemFocusSecondaryBorderBrush}"
-                                            FocusVisualMargin="{TemplateBinding FocusVisualMargin}"
-                                            FocusVisualPrimaryBrush="{TemplateBinding FocusVisualPrimaryBrush}"
-                                            FocusVisualPrimaryThickness="{TemplateBinding FocusVisualPrimaryThickness}"
-                                            FocusVisualSecondaryBrush="{TemplateBinding FocusVisualSecondaryBrush}"
-                                            FocusVisualSecondaryThickness="{TemplateBinding FocusVisualSecondaryThickness}"
-                                            PlaceholderBackground="{ThemeResource ListViewItemPlaceholderBackground}"
-                                            PointerOverBackground="Transparent"
-                                            PointerOverForeground="{ThemeResource ListViewItemForegroundPointerOver}"
-                                            PressedBackground="Transparent"
-                                            ReorderHintOffset="{ThemeResource ListViewItemReorderHintThemeOffset}"
-                                            SelectedBackground="Transparent"
-                                            SelectedDisabledBackground="Transparent"
-                                            SelectedForeground="{ThemeResource ListViewItemForegroundSelected}"
-                                            SelectedPointerOverBackground="Transparent"
-                                            SelectedPressedBackground="Transparent"
-                                            SelectionCheckMarkVisualEnabled="{ThemeResource ListViewItemSelectionCheckMarkVisualEnabled}"
-                                            SelectionIndicatorBrush="{ThemeResource ListViewItemSelectionIndicatorBrush}"
-                                            SelectionIndicatorCornerRadius="{ThemeResource ListViewItemSelectionIndicatorCornerRadius}"
-                                            SelectionIndicatorDisabledBrush="{ThemeResource ListViewItemSelectionIndicatorDisabledBrush}"
-                                            SelectionIndicatorPointerOverBrush="{ThemeResource ListViewItemSelectionIndicatorPointerOverBrush}"
-                                            SelectionIndicatorPressedBrush="{ThemeResource ListViewItemSelectionIndicatorPressedBrush}"
-                                            SelectionIndicatorVisualEnabled="{ThemeResource ListViewItemSelectionIndicatorVisualEnabled}" />
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </ListView.ItemContainerStyle>
 
                     <ListView.ItemContainerTransitions>
                         <TransitionCollection />
@@ -463,255 +381,243 @@
 
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="model:DriverModel">
-                            <Expander
-                                Margin="-28,0,0,2"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Stretch"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            <customcontrol:SettingsExpander
+                                Margin="0,0,0,2"
                                 IsExpanded="False"
-                                Style="{StaticResource ExpanderListViewStyle}">
+                                Style="{StaticResource ListViewCheckBoxWithoutIconSettingsExpanderStyle}">
 
-                                <Expander.Header>
-                                    <Grid Height="60">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                                <customcontrol:SettingsExpander.Header>
+                                    <TextBlock
+                                        x:Name="DeviceNameTextBlock"
+                                        HorizontalAlignment="Left"
+                                        IsTextSelectionEnabled="True"
+                                        Text="{x:Bind DeviceName}"
+                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="NoWrap">
 
-                                        <StackPanel
-                                            Grid.Column="0"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Center"
-                                            Orientation="Vertical">
+                                        <ToolTipService.ToolTip>
+                                            <ToolTip Content="{x:Bind DeviceName}" Visibility="{Binding ElementName=DeviceNameTextBlock, Path=IsTextTrimmed, Mode=OneWay}" />
+                                        </ToolTipService.ToolTip>
+                                    </TextBlock>
+                                </customcontrol:SettingsExpander.Header>
+
+                                <customcontrol:SettingsExpander.Description>
+                                    <TextBlock
+                                        x:Name="DriverManufacturerTextBlock"
+                                        HorizontalAlignment="Left"
+                                        IsTextSelectionEnabled="True"
+                                        Text="{x:Bind DriverManufacturer}"
+                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="NoWrap">
+
+                                        <ToolTipService.ToolTip>
+                                            <ToolTip Content="{x:Bind DriverManufacturer}" Visibility="{Binding ElementName=DriverManufacturerTextBlock, Path=IsTextTrimmed, Mode=OneWay}" />
+                                        </ToolTipService.ToolTip>
+                                    </TextBlock>
+                                </customcontrol:SettingsExpander.Description>
+
+                                <Button
+                                    MinHeight="{ThemeResource AppBarThemeCompactHeight}"
+                                    Margin="0,0,10,0"
+                                    Padding="{ThemeResource CommandBarMoreButtonMargin}"
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource CommandBarForeground}"
+                                    IsAccessKeyScope="True"
+                                    Style="{ThemeResource EllipsisButton}"
+                                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('ViewMore')}">
+
+                                    <FontIcon
+                                        Height="{ThemeResource AppBarExpandButtonCircleDiameter}"
+                                        VerticalAlignment="Center"
+                                        FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                                        FontSize="20"
+                                        Glyph="&#xE712;" />
+
+                                    <Button.Flyout>
+                                        <MenuFlyout Placement="Bottom">
+                                            <MenuFlyoutItem
+                                                Command="{StaticResource OpenFolderCommand}"
+                                                CommandParameter="{x:Bind DriverLocation}"
+                                                Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('OpenFolder')}">
+
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon FontSize="14" Glyph="&#xE8B7;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+
+                                            <MenuFlyoutSeparator />
+
+                                            <MenuFlyoutItem
+                                                Command="{StaticResource DeleteDriverCommand}"
+                                                CommandParameter="{x:Bind}"
+                                                IsEnabled="{x:Bind roothelper:RuntimeHelper.IsElevated}"
+                                                Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('DeleteDriver')}">
+
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon FontSize="14" Glyph="&#xE711;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+
+                                            <MenuFlyoutItem
+                                                Command="{StaticResource ForceDeleteDriverCommand}"
+                                                CommandParameter="{x:Bind}"
+                                                IsEnabled="{x:Bind roothelper:RuntimeHelper.IsElevated}"
+                                                Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('ForceDeleteDriver')}">
+
+                                                <MenuFlyoutItem.Icon>
+                                                    <FontIcon FontSize="14" Glyph="&#xE711;" />
+                                                </MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                        </MenuFlyout>
+                                    </Button.Flyout>
+                                </Button>
+
+                                <customcontrol:SettingsExpander.Items>
+                                    <customcontrol:SettingsCard
+                                        Padding="52,8,16,8"
+                                        HorizontalContentAlignment="Left"
+                                        ContentAlignment="Vertical"
+                                        Style="{StaticResource DefaultSettingsExpanderItemStyle}">
+
+                                        <!--  TODO：未来迁移到 TableView  -->
+                                        <Grid ColumnSpacing="15" RowSpacing="3">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
 
                                             <TextBlock
-                                                x:Name="DeviceNameTextBlock"
+                                                Grid.Row="0"
+                                                Grid.Column="0"
                                                 HorizontalAlignment="Left"
+                                                FontSize="14"
                                                 IsTextSelectionEnabled="True"
-                                                Style="{StaticResource BodyTextBlockStyle}"
-                                                Text="{x:Bind DeviceName}"
-                                                TextTrimming="CharacterEllipsis"
-                                                TextWrapping="NoWrap">
-
-                                                <ToolTipService.ToolTip>
-                                                    <ToolTip Content="{x:Bind DeviceName}" Visibility="{Binding ElementName=DeviceNameTextBlock, Path=IsTextTrimmed, Mode=OneWay}" />
-                                                </ToolTipService.ToolTip>
-                                            </TextBlock>
+                                                Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('DriverInfName')}" />
 
                                             <TextBlock
-                                                x:Name="DriverManufacturerTextBlock"
+                                                Grid.Row="0"
+                                                Grid.Column="1"
                                                 HorizontalAlignment="Left"
-                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                FontSize="14"
                                                 IsTextSelectionEnabled="True"
-                                                Style="{StaticResource CaptionTextBlockStyle}"
-                                                Text="{x:Bind DriverManufacturer}"
-                                                TextTrimming="CharacterEllipsis"
-                                                TextWrapping="NoWrap">
+                                                Text="{x:Bind DriverInfName}"
+                                                TextWrapping="Wrap" />
 
-                                                <ToolTipService.ToolTip>
-                                                    <ToolTip Content="{x:Bind DriverManufacturer}" Visibility="{Binding ElementName=DriverManufacturerTextBlock, Path=IsTextTrimmed, Mode=OneWay}" />
-                                                </ToolTipService.ToolTip>
-                                            </TextBlock>
-                                        </StackPanel>
+                                            <TextBlock
+                                                Grid.Row="1"
+                                                Grid.Column="0"
+                                                HorizontalAlignment="Left"
+                                                FontSize="14"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('DriverOEMInfName')}" />
 
-                                        <Button
-                                            Grid.Column="1"
-                                            MinHeight="{ThemeResource AppBarThemeCompactHeight}"
-                                            Margin="-6,0,-15,0"
-                                            Padding="{ThemeResource CommandBarMoreButtonMargin}"
-                                            VerticalAlignment="Center"
-                                            Foreground="{ThemeResource CommandBarForeground}"
-                                            IsAccessKeyScope="True"
-                                            Style="{ThemeResource EllipsisButton}"
-                                            ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('ViewMore')}">
+                                            <TextBlock
+                                                Grid.Row="1"
+                                                Grid.Column="1"
+                                                HorizontalAlignment="Left"
+                                                FontSize="14"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{x:Bind DriverOEMInfName}"
+                                                TextWrapping="Wrap" />
 
-                                            <FontIcon
-                                                Height="{ThemeResource AppBarExpandButtonCircleDiameter}"
-                                                VerticalAlignment="Center"
-                                                FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                                                FontSize="20"
-                                                Glyph="&#xE712;" />
+                                            <TextBlock
+                                                Grid.Row="2"
+                                                Grid.Column="0"
+                                                HorizontalAlignment="Left"
+                                                FontSize="14"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('DriverType')}" />
 
-                                            <Button.Flyout>
-                                                <MenuFlyout Placement="Bottom">
-                                                    <MenuFlyoutItem
-                                                        Command="{StaticResource OpenFolderCommand}"
-                                                        CommandParameter="{x:Bind DriverLocation}"
-                                                        Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('OpenFolder')}">
+                                            <TextBlock
+                                                Grid.Row="2"
+                                                Grid.Column="1"
+                                                HorizontalAlignment="Left"
+                                                FontSize="14"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{x:Bind DriverType}"
+                                                TextWrapping="Wrap" />
 
-                                                        <MenuFlyoutItem.Icon>
-                                                            <FontIcon FontSize="14" Glyph="&#xE8B7;" />
-                                                        </MenuFlyoutItem.Icon>
-                                                    </MenuFlyoutItem>
+                                            <TextBlock
+                                                Grid.Row="3"
+                                                Grid.Column="0"
+                                                HorizontalAlignment="Left"
+                                                FontSize="14"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('DriverVersion')}" />
 
-                                                    <MenuFlyoutSeparator />
+                                            <TextBlock
+                                                Grid.Row="3"
+                                                Grid.Column="1"
+                                                HorizontalAlignment="Left"
+                                                FontSize="14"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{x:Bind system:Convert.ToString(DriverVersion)}"
+                                                TextWrapping="Wrap" />
 
-                                                    <MenuFlyoutItem
-                                                        Command="{StaticResource DeleteDriverCommand}"
-                                                        CommandParameter="{x:Bind}"
-                                                        IsEnabled="{x:Bind roothelper:RuntimeHelper.IsElevated}"
-                                                        Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('DeleteDriver')}">
+                                            <TextBlock
+                                                Grid.Row="4"
+                                                Grid.Column="0"
+                                                HorizontalAlignment="Left"
+                                                FontSize="14"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('DriverDate')}" />
 
-                                                        <MenuFlyoutItem.Icon>
-                                                            <FontIcon FontSize="14" Glyph="&#xE711;" />
-                                                        </MenuFlyoutItem.Icon>
-                                                    </MenuFlyoutItem>
+                                            <TextBlock
+                                                Grid.Row="4"
+                                                Grid.Column="1"
+                                                HorizontalAlignment="Left"
+                                                FontSize="14"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{x:Bind DriverDate.ToString('yyyy/MM/dd')}"
+                                                TextWrapping="Wrap" />
 
-                                                    <MenuFlyoutItem
-                                                        Command="{StaticResource ForceDeleteDriverCommand}"
-                                                        CommandParameter="{x:Bind}"
-                                                        IsEnabled="{x:Bind roothelper:RuntimeHelper.IsElevated}"
-                                                        Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('ForceDeleteDriver')}">
+                                            <TextBlock
+                                                Grid.Row="5"
+                                                Grid.Column="0"
+                                                HorizontalAlignment="Left"
+                                                FontSize="14"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('DriverSize')}" />
 
-                                                        <MenuFlyoutItem.Icon>
-                                                            <FontIcon FontSize="14" Glyph="&#xE711;" />
-                                                        </MenuFlyoutItem.Icon>
-                                                    </MenuFlyoutItem>
-                                                </MenuFlyout>
-                                            </Button.Flyout>
-                                        </Button>
-                                    </Grid>
-                                </Expander.Header>
+                                            <TextBlock
+                                                Grid.Row="5"
+                                                Grid.Column="1"
+                                                HorizontalAlignment="Left"
+                                                FontSize="14"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{x:Bind DriverSize}"
+                                                TextWrapping="Wrap" />
 
-                                <Grid
-                                    Margin="40,0,0,0"
-                                    ColumnSpacing="15"
-                                    RowSpacing="3">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
+                                            <TextBlock
+                                                Grid.Row="6"
+                                                Grid.Column="0"
+                                                HorizontalAlignment="Left"
+                                                FontSize="14"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('SignatureName')}" />
 
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <TextBlock
-                                        Grid.Row="0"
-                                        Grid.Column="0"
-                                        HorizontalAlignment="Left"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('DriverInfName')}" />
-
-                                    <TextBlock
-                                        Grid.Row="0"
-                                        Grid.Column="1"
-                                        HorizontalAlignment="Left"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind DriverInfName}"
-                                        TextWrapping="Wrap" />
-
-                                    <TextBlock
-                                        Grid.Row="1"
-                                        Grid.Column="0"
-                                        HorizontalAlignment="Left"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('DriverOEMInfName')}" />
-
-                                    <TextBlock
-                                        Grid.Row="1"
-                                        Grid.Column="1"
-                                        HorizontalAlignment="Left"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind DriverOEMInfName}"
-                                        TextWrapping="Wrap" />
-
-                                    <TextBlock
-                                        Grid.Row="2"
-                                        Grid.Column="0"
-                                        HorizontalAlignment="Left"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('DriverType')}" />
-
-                                    <TextBlock
-                                        Grid.Row="2"
-                                        Grid.Column="1"
-                                        HorizontalAlignment="Left"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind DriverType}"
-                                        TextWrapping="Wrap" />
-
-                                    <TextBlock
-                                        Grid.Row="3"
-                                        Grid.Column="0"
-                                        HorizontalAlignment="Left"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('DriverVersion')}" />
-
-                                    <TextBlock
-                                        Grid.Row="3"
-                                        Grid.Column="1"
-                                        HorizontalAlignment="Left"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind system:Convert.ToString(DriverVersion)}"
-                                        TextWrapping="Wrap" />
-
-                                    <TextBlock
-                                        Grid.Row="4"
-                                        Grid.Column="0"
-                                        HorizontalAlignment="Left"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('DriverDate')}" />
-
-                                    <TextBlock
-                                        Grid.Row="4"
-                                        Grid.Column="1"
-                                        HorizontalAlignment="Left"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind DriverDate.ToString('yyyy/MM/dd')}"
-                                        TextWrapping="Wrap" />
-
-                                    <TextBlock
-                                        Grid.Row="5"
-                                        Grid.Column="0"
-                                        HorizontalAlignment="Left"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('DriverSize')}" />
-
-                                    <TextBlock
-                                        Grid.Row="5"
-                                        Grid.Column="1"
-                                        HorizontalAlignment="Left"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind DriverSize}"
-                                        TextWrapping="Wrap" />
-
-                                    <TextBlock
-                                        Grid.Row="6"
-                                        Grid.Column="0"
-                                        HorizontalAlignment="Left"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind rootservice:ResourceService.DriverManagerResource.GetString('SignatureName')}" />
-
-                                    <TextBlock
-                                        Grid.Row="6"
-                                        Grid.Column="1"
-                                        HorizontalAlignment="Left"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind SignatureName}"
-                                        TextWrapping="Wrap" />
-                                </Grid>
-                            </Expander>
+                                            <TextBlock
+                                                Grid.Row="6"
+                                                Grid.Column="1"
+                                                HorizontalAlignment="Left"
+                                                FontSize="14"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{x:Bind SignatureName}"
+                                                TextWrapping="Wrap" />
+                                        </Grid>
+                                    </customcontrol:SettingsCard>
+                                </customcontrol:SettingsExpander.Items>
+                            </customcontrol:SettingsExpander>
                         </DataTemplate>
                     </ListView.ItemTemplate>
                 </ListView>

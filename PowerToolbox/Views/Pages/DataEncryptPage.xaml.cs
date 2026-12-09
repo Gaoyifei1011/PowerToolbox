@@ -6,7 +6,6 @@ using PowerToolbox.Extensions.Encrypt;
 using PowerToolbox.Helpers.Root;
 using PowerToolbox.Models;
 using PowerToolbox.Services.Root;
-using PowerToolbox.Views.NotificationTips;
 using PowerToolbox.Views.Windows;
 using PowerToolbox.WindowsAPI.PInvoke.Shell32;
 using System;
@@ -837,426 +836,10 @@ namespace PowerToolbox.Views.Pages
             if (sender is RadioButtons radioButtons && !Equals(SelectedTextEncodingType, radioButtons.SelectedItem))
             {
                 SelectedDataEncryptType = radioButtons.SelectedItem is DataEncryptTypeModel dataEncryptType ? dataEncryptType : null;
-                EncryptKeyText = string.Empty;
-                InitializationVectorText = string.Empty;
 
                 if (SelectedDataEncryptType is not null)
                 {
-                    switch (SelectedDataEncryptType.DataEncryptType)
-                    {
-                        case DataEncryptType.AES:
-                            {
-                                EncryptKeyPHText = EncryptKey162432SizeString;
-                                EncryptKeyText = string.Empty;
-                                SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector16SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
-                                Offset = 0;
-                                EncryptPublicKeyText = string.Empty;
-                                EncryptPrivateKeyText = string.Empty;
-                                HasEncryptOptions = true;
-                                HasEncryptKey = true;
-                                HasEncryptKeyStringType = true;
-                                HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasEncryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasEncryptPublicKey = false;
-                                HasEncryptPrivateKey = false;
-                                HasRSAEncryptionPaddingMode = false;
-                                HasRSAEncryptionOtherOptions = false;
-                                break;
-                            }
-                        case DataEncryptType.CaesarCipher:
-                            {
-                                SelectedIndex = 1;
-                                EncryptKeyPHText = string.Empty;
-                                EncryptKeyText = string.Empty;
-                                SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
-                                InitializationVectorPHText = string.Empty;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
-                                Offset = 0;
-                                EncryptPublicKeyText = string.Empty;
-                                EncryptPrivateKeyText = string.Empty;
-                                HasEncryptOptions = true;
-                                HasEncryptKey = false;
-                                HasEncryptKeyStringType = false;
-                                HasInitializationVector = false;
-                                HasEncryptedBlockCipherMode = false;
-                                HasPaddingMode = false;
-                                HasOffset = true;
-                                HasEncryptPublicKey = false;
-                                HasEncryptPrivateKey = false;
-                                HasRSAEncryptionPaddingMode = false;
-                                HasRSAEncryptionOtherOptions = false;
-                                break;
-                            }
-                        case DataEncryptType.ChaCha20:
-                            {
-                                EncryptKeyPHText = EncryptKey32SizeString;
-                                EncryptKeyText = string.Empty;
-                                SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector12SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
-                                Offset = 0;
-                                EncryptPublicKeyText = string.Empty;
-                                EncryptPrivateKeyText = string.Empty;
-                                HasEncryptOptions = true;
-                                HasEncryptKey = true;
-                                HasEncryptKeyStringType = true;
-                                HasInitializationVector = true;
-                                HasEncryptedBlockCipherMode = false;
-                                HasPaddingMode = false;
-                                HasOffset = false;
-                                HasEncryptPublicKey = false;
-                                HasEncryptPrivateKey = false;
-                                HasRSAEncryptionPaddingMode = false;
-                                HasRSAEncryptionOtherOptions = false;
-                                break;
-                            }
-                        case DataEncryptType.DES:
-                            {
-                                EncryptKeyPHText = EncryptKey8SizeString;
-                                EncryptKeyText = string.Empty;
-                                SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector8SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
-                                Offset = 0;
-                                EncryptPublicKeyText = string.Empty;
-                                EncryptPrivateKeyText = string.Empty;
-                                HasEncryptOptions = true;
-                                HasEncryptKey = true;
-                                HasEncryptKeyStringType = true;
-                                HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasEncryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasEncryptPublicKey = false;
-                                HasEncryptPrivateKey = false;
-                                HasRSAEncryptionPaddingMode = false;
-                                HasRSAEncryptionOtherOptions = false;
-                                break;
-                            }
-                        case DataEncryptType.MorseCode:
-                            {
-                                SelectedIndex = 1;
-                                EncryptKeyPHText = string.Empty;
-                                EncryptKeyText = string.Empty;
-                                SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
-                                InitializationVectorPHText = string.Empty;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
-                                Offset = 0;
-                                EncryptPublicKeyText = string.Empty;
-                                EncryptPrivateKeyText = string.Empty;
-                                HasEncryptOptions = false;
-                                HasEncryptKey = false;
-                                HasEncryptKeyStringType = false;
-                                HasInitializationVector = false;
-                                HasEncryptedBlockCipherMode = false;
-                                HasPaddingMode = false;
-                                HasOffset = false;
-                                HasEncryptPublicKey = false;
-                                HasEncryptPrivateKey = false;
-                                HasRSAEncryptionPaddingMode = false;
-                                HasRSAEncryptionOtherOptions = false;
-                                break;
-                            }
-                        case DataEncryptType.Rabbit:
-                            {
-                                EncryptKeyPHText = EncryptKey16SizeString;
-                                EncryptKeyText = string.Empty;
-                                SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector8SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
-                                Offset = 0;
-                                EncryptPublicKeyText = string.Empty;
-                                EncryptPrivateKeyText = string.Empty;
-                                HasEncryptOptions = true;
-                                HasEncryptKey = true;
-                                HasEncryptKeyStringType = true;
-                                HasInitializationVector = true;
-                                HasEncryptedBlockCipherMode = false;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasEncryptPublicKey = false;
-                                HasEncryptPrivateKey = false;
-                                HasRSAEncryptionPaddingMode = false;
-                                HasRSAEncryptionOtherOptions = false;
-                                break;
-                            }
-                        case DataEncryptType.RC2:
-                            {
-                                EncryptKeyPHText = EncryptKey16SizeString;
-                                EncryptKeyText = string.Empty;
-                                SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector8SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
-                                Offset = 0;
-                                EncryptPublicKeyText = string.Empty;
-                                EncryptPrivateKeyText = string.Empty;
-                                HasEncryptOptions = true;
-                                HasEncryptKey = true;
-                                HasEncryptKeyStringType = true;
-                                HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasEncryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasEncryptPublicKey = false;
-                                HasEncryptPrivateKey = false;
-                                HasRSAEncryptionPaddingMode = false;
-                                HasRSAEncryptionOtherOptions = false;
-                                break;
-                            }
-                        case DataEncryptType.RC4:
-                            {
-                                EncryptKeyPHText = EncryptKey16SizeString;
-                                EncryptKeyText = string.Empty;
-                                SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
-                                InitializationVectorPHText = string.Empty;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
-                                Offset = 0;
-                                EncryptPublicKeyText = string.Empty;
-                                EncryptPrivateKeyText = string.Empty;
-                                HasEncryptOptions = true;
-                                HasEncryptKey = true;
-                                HasEncryptKeyStringType = true;
-                                HasInitializationVector = false;
-                                HasEncryptedBlockCipherMode = false;
-                                HasPaddingMode = false;
-                                HasOffset = false;
-                                HasEncryptPublicKey = false;
-                                HasEncryptPrivateKey = false;
-                                HasRSAEncryptionPaddingMode = false;
-                                HasRSAEncryptionOtherOptions = false;
-                                break;
-                            }
-                        case DataEncryptType.RC5:
-                            {
-                                EncryptKeyPHText = EncryptKey16SizeString;
-                                EncryptKeyText = string.Empty;
-                                SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector8SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
-                                Offset = 0;
-                                EncryptPublicKeyText = string.Empty;
-                                EncryptPrivateKeyText = string.Empty;
-                                HasEncryptOptions = true;
-                                HasEncryptKey = true;
-                                HasEncryptKeyStringType = true;
-                                HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasEncryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasEncryptPublicKey = false;
-                                HasEncryptPrivateKey = false;
-                                HasRSAEncryptionPaddingMode = false;
-                                HasRSAEncryptionOtherOptions = false;
-                                break;
-                            }
-                        case DataEncryptType.RC6:
-                            {
-                                EncryptKeyPHText = EncryptKey16SizeString;
-                                EncryptKeyText = string.Empty;
-                                SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector16SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
-                                Offset = 0;
-                                EncryptPublicKeyText = string.Empty;
-                                EncryptPrivateKeyText = string.Empty;
-                                HasEncryptOptions = true;
-                                HasEncryptKey = true;
-                                HasEncryptKeyStringType = true;
-                                HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasEncryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasEncryptPublicKey = false;
-                                HasEncryptPrivateKey = false;
-                                HasRSAEncryptionPaddingMode = false;
-                                HasRSAEncryptionOtherOptions = false;
-                                break;
-                            }
-                        case DataEncryptType.Rijndael:
-                            {
-                                EncryptKeyPHText = EncryptKey162432SizeString;
-                                EncryptKeyText = string.Empty;
-                                SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector16SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
-                                Offset = 0;
-                                EncryptPublicKeyText = string.Empty;
-                                EncryptPrivateKeyText = string.Empty;
-                                HasEncryptOptions = true;
-                                HasEncryptKey = true;
-                                HasEncryptKeyStringType = true;
-                                HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasEncryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasEncryptPublicKey = false;
-                                HasEncryptPrivateKey = false;
-                                HasRSAEncryptionPaddingMode = false;
-                                HasRSAEncryptionOtherOptions = false;
-                                break;
-                            }
-                        case DataEncryptType.RSA:
-                            {
-                                EncryptKeyPHText = string.Empty;
-                                EncryptKeyText = string.Empty;
-                                SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
-                                InitializationVectorPHText = string.Empty;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
-                                Offset = 0;
-                                EncryptPublicKeyText = string.Empty;
-                                EncryptPrivateKeyText = string.Empty;
-                                HasEncryptOptions = true;
-                                HasEncryptKey = false;
-                                HasEncryptKeyStringType = false;
-                                HasInitializationVector = false;
-                                HasEncryptedBlockCipherMode = false;
-                                HasPaddingMode = false;
-                                HasOffset = false;
-                                HasEncryptPublicKey = true;
-                                HasEncryptPrivateKey = true;
-                                HasRSAEncryptionPaddingMode = true;
-                                HasRSAEncryptionOtherOptions = true;
-                                break;
-                            }
-                        case DataEncryptType.SM4:
-                            {
-                                EncryptKeyPHText = EncryptKey16SizeString;
-                                EncryptKeyText = string.Empty;
-                                SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector16SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
-                                Offset = 0;
-                                EncryptPublicKeyText = string.Empty;
-                                EncryptPrivateKeyText = string.Empty;
-                                HasEncryptOptions = true;
-                                HasEncryptKey = true;
-                                HasEncryptKeyStringType = true;
-                                HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasEncryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasEncryptPublicKey = false;
-                                HasEncryptPrivateKey = false;
-                                HasRSAEncryptionPaddingMode = false;
-                                HasRSAEncryptionOtherOptions = false;
-                                break;
-                            }
-                        case DataEncryptType.TripleDES:
-                            {
-                                EncryptKeyPHText = EncryptKey24SizeString;
-                                EncryptKeyText = string.Empty;
-                                SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector8SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
-                                Offset = 0;
-                                EncryptPublicKeyText = string.Empty;
-                                EncryptPrivateKeyText = string.Empty;
-                                HasEncryptOptions = true;
-                                HasEncryptKey = true;
-                                HasEncryptKeyStringType = true;
-                                HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasEncryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasEncryptPublicKey = false;
-                                HasEncryptPrivateKey = false;
-                                HasRSAEncryptionPaddingMode = false;
-                                HasRSAEncryptionOtherOptions = false;
-                                break;
-                            }
-                        case DataEncryptType.XOR:
-                            {
-                                SelectedIndex = 1;
-                                EncryptKeyPHText = EncryptKeyInitializeString;
-                                EncryptKeyText = string.Empty;
-                                SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
-                                InitializationVectorPHText = string.Empty;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
-                                Offset = 0;
-                                EncryptPublicKeyText = string.Empty;
-                                EncryptPrivateKeyText = string.Empty;
-                                HasEncryptOptions = true;
-                                HasEncryptKey = true;
-                                HasEncryptKeyStringType = false;
-                                HasInitializationVector = false;
-                                HasEncryptedBlockCipherMode = false;
-                                HasPaddingMode = false;
-                                HasOffset = false;
-                                HasEncryptPublicKey = false;
-                                HasEncryptPrivateKey = false;
-                                HasRSAEncryptionPaddingMode = false;
-                                HasRSAEncryptionOtherOptions = false;
-                                break;
-                            }
-                        default:
-                            {
-                                break;
-                            }
-                    }
+                    UpdateEncryptOptions(SelectedDataEncryptType.DataEncryptType);
                 }
             }
         }
@@ -1691,6 +1274,7 @@ namespace PowerToolbox.Views.Pages
             InitializationVectorText = string.Empty;
             SaveEncryptedFilePath = string.Empty;
             ResultSeverity = InfoBarSeverity.Informational;
+            UpdateEncryptOptions(SelectedDataEncryptType.DataEncryptType);
             if (!IsEncrypting && SelectedIndex is 0 && ResultSeverity is InfoBarSeverity.Informational)
             {
                 ResultMessage = FileInitializeString;
@@ -1698,6 +1282,428 @@ namespace PowerToolbox.Views.Pages
             else if (!IsEncrypting && SelectedIndex is 1 && ResultSeverity is InfoBarSeverity.Informational)
             {
                 ResultMessage = ContentInitializeString;
+            }
+        }
+
+        /// <summary>
+        /// 更新加密选项
+        /// </summary>
+        private void UpdateEncryptOptions(DataEncryptType dataEncryptType)
+        {
+            switch (dataEncryptType)
+            {
+                case DataEncryptType.AES:
+                    {
+                        EncryptKeyPHText = EncryptKey162432SizeString;
+                        EncryptKeyText = string.Empty;
+                        SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector16SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
+                        Offset = 0;
+                        EncryptPublicKeyText = string.Empty;
+                        EncryptPrivateKeyText = string.Empty;
+                        HasEncryptOptions = true;
+                        HasEncryptKey = true;
+                        HasEncryptKeyStringType = true;
+                        HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasEncryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasEncryptPublicKey = false;
+                        HasEncryptPrivateKey = false;
+                        HasRSAEncryptionPaddingMode = false;
+                        HasRSAEncryptionOtherOptions = false;
+                        break;
+                    }
+                case DataEncryptType.CaesarCipher:
+                    {
+                        SelectedIndex = 1;
+                        EncryptKeyPHText = string.Empty;
+                        EncryptKeyText = string.Empty;
+                        SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
+                        InitializationVectorPHText = string.Empty;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
+                        Offset = 0;
+                        EncryptPublicKeyText = string.Empty;
+                        EncryptPrivateKeyText = string.Empty;
+                        HasEncryptOptions = true;
+                        HasEncryptKey = false;
+                        HasEncryptKeyStringType = false;
+                        HasInitializationVector = false;
+                        HasEncryptedBlockCipherMode = false;
+                        HasPaddingMode = false;
+                        HasOffset = true;
+                        HasEncryptPublicKey = false;
+                        HasEncryptPrivateKey = false;
+                        HasRSAEncryptionPaddingMode = false;
+                        HasRSAEncryptionOtherOptions = false;
+                        break;
+                    }
+                case DataEncryptType.ChaCha20:
+                    {
+                        EncryptKeyPHText = EncryptKey32SizeString;
+                        EncryptKeyText = string.Empty;
+                        SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector12SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
+                        Offset = 0;
+                        EncryptPublicKeyText = string.Empty;
+                        EncryptPrivateKeyText = string.Empty;
+                        HasEncryptOptions = true;
+                        HasEncryptKey = true;
+                        HasEncryptKeyStringType = true;
+                        HasInitializationVector = true;
+                        HasEncryptedBlockCipherMode = false;
+                        HasPaddingMode = false;
+                        HasOffset = false;
+                        HasEncryptPublicKey = false;
+                        HasEncryptPrivateKey = false;
+                        HasRSAEncryptionPaddingMode = false;
+                        HasRSAEncryptionOtherOptions = false;
+                        break;
+                    }
+                case DataEncryptType.DES:
+                    {
+                        EncryptKeyPHText = EncryptKey8SizeString;
+                        EncryptKeyText = string.Empty;
+                        SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector8SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
+                        Offset = 0;
+                        EncryptPublicKeyText = string.Empty;
+                        EncryptPrivateKeyText = string.Empty;
+                        HasEncryptOptions = true;
+                        HasEncryptKey = true;
+                        HasEncryptKeyStringType = true;
+                        HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasEncryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasEncryptPublicKey = false;
+                        HasEncryptPrivateKey = false;
+                        HasRSAEncryptionPaddingMode = false;
+                        HasRSAEncryptionOtherOptions = false;
+                        break;
+                    }
+                case DataEncryptType.MorseCode:
+                    {
+                        SelectedIndex = 1;
+                        EncryptKeyPHText = string.Empty;
+                        EncryptKeyText = string.Empty;
+                        SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
+                        InitializationVectorPHText = string.Empty;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
+                        Offset = 0;
+                        EncryptPublicKeyText = string.Empty;
+                        EncryptPrivateKeyText = string.Empty;
+                        HasEncryptOptions = false;
+                        HasEncryptKey = false;
+                        HasEncryptKeyStringType = false;
+                        HasInitializationVector = false;
+                        HasEncryptedBlockCipherMode = false;
+                        HasPaddingMode = false;
+                        HasOffset = false;
+                        HasEncryptPublicKey = false;
+                        HasEncryptPrivateKey = false;
+                        HasRSAEncryptionPaddingMode = false;
+                        HasRSAEncryptionOtherOptions = false;
+                        break;
+                    }
+                case DataEncryptType.Rabbit:
+                    {
+                        EncryptKeyPHText = EncryptKey16SizeString;
+                        EncryptKeyText = string.Empty;
+                        SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector8SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
+                        Offset = 0;
+                        EncryptPublicKeyText = string.Empty;
+                        EncryptPrivateKeyText = string.Empty;
+                        HasEncryptOptions = true;
+                        HasEncryptKey = true;
+                        HasEncryptKeyStringType = true;
+                        HasInitializationVector = true;
+                        HasEncryptedBlockCipherMode = false;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasEncryptPublicKey = false;
+                        HasEncryptPrivateKey = false;
+                        HasRSAEncryptionPaddingMode = false;
+                        HasRSAEncryptionOtherOptions = false;
+                        break;
+                    }
+                case DataEncryptType.RC2:
+                    {
+                        EncryptKeyPHText = EncryptKey16SizeString;
+                        EncryptKeyText = string.Empty;
+                        SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector8SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
+                        Offset = 0;
+                        EncryptPublicKeyText = string.Empty;
+                        EncryptPrivateKeyText = string.Empty;
+                        HasEncryptOptions = true;
+                        HasEncryptKey = true;
+                        HasEncryptKeyStringType = true;
+                        HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasEncryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasEncryptPublicKey = false;
+                        HasEncryptPrivateKey = false;
+                        HasRSAEncryptionPaddingMode = false;
+                        HasRSAEncryptionOtherOptions = false;
+                        break;
+                    }
+                case DataEncryptType.RC4:
+                    {
+                        EncryptKeyPHText = EncryptKey16SizeString;
+                        EncryptKeyText = string.Empty;
+                        SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
+                        InitializationVectorPHText = string.Empty;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
+                        Offset = 0;
+                        EncryptPublicKeyText = string.Empty;
+                        EncryptPrivateKeyText = string.Empty;
+                        HasEncryptOptions = true;
+                        HasEncryptKey = true;
+                        HasEncryptKeyStringType = true;
+                        HasInitializationVector = false;
+                        HasEncryptedBlockCipherMode = false;
+                        HasPaddingMode = false;
+                        HasOffset = false;
+                        HasEncryptPublicKey = false;
+                        HasEncryptPrivateKey = false;
+                        HasRSAEncryptionPaddingMode = false;
+                        HasRSAEncryptionOtherOptions = false;
+                        break;
+                    }
+                case DataEncryptType.RC5:
+                    {
+                        EncryptKeyPHText = EncryptKey16SizeString;
+                        EncryptKeyText = string.Empty;
+                        SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector8SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
+                        Offset = 0;
+                        EncryptPublicKeyText = string.Empty;
+                        EncryptPrivateKeyText = string.Empty;
+                        HasEncryptOptions = true;
+                        HasEncryptKey = true;
+                        HasEncryptKeyStringType = true;
+                        HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasEncryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasEncryptPublicKey = false;
+                        HasEncryptPrivateKey = false;
+                        HasRSAEncryptionPaddingMode = false;
+                        HasRSAEncryptionOtherOptions = false;
+                        break;
+                    }
+                case DataEncryptType.RC6:
+                    {
+                        EncryptKeyPHText = EncryptKey16SizeString;
+                        EncryptKeyText = string.Empty;
+                        SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector16SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
+                        Offset = 0;
+                        EncryptPublicKeyText = string.Empty;
+                        EncryptPrivateKeyText = string.Empty;
+                        HasEncryptOptions = true;
+                        HasEncryptKey = true;
+                        HasEncryptKeyStringType = true;
+                        HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasEncryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasEncryptPublicKey = false;
+                        HasEncryptPrivateKey = false;
+                        HasRSAEncryptionPaddingMode = false;
+                        HasRSAEncryptionOtherOptions = false;
+                        break;
+                    }
+                case DataEncryptType.Rijndael:
+                    {
+                        EncryptKeyPHText = EncryptKey162432SizeString;
+                        EncryptKeyText = string.Empty;
+                        SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector16SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
+                        Offset = 0;
+                        EncryptPublicKeyText = string.Empty;
+                        EncryptPrivateKeyText = string.Empty;
+                        HasEncryptOptions = true;
+                        HasEncryptKey = true;
+                        HasEncryptKeyStringType = true;
+                        HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasEncryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasEncryptPublicKey = false;
+                        HasEncryptPrivateKey = false;
+                        HasRSAEncryptionPaddingMode = false;
+                        HasRSAEncryptionOtherOptions = false;
+                        break;
+                    }
+                case DataEncryptType.RSA:
+                    {
+                        EncryptKeyPHText = string.Empty;
+                        EncryptKeyText = string.Empty;
+                        SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
+                        InitializationVectorPHText = string.Empty;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
+                        Offset = 0;
+                        EncryptPublicKeyText = string.Empty;
+                        EncryptPrivateKeyText = string.Empty;
+                        HasEncryptOptions = true;
+                        HasEncryptKey = false;
+                        HasEncryptKeyStringType = false;
+                        HasInitializationVector = false;
+                        HasEncryptedBlockCipherMode = false;
+                        HasPaddingMode = false;
+                        HasOffset = false;
+                        HasEncryptPublicKey = true;
+                        HasEncryptPrivateKey = true;
+                        HasRSAEncryptionPaddingMode = true;
+                        HasRSAEncryptionOtherOptions = true;
+                        break;
+                    }
+                case DataEncryptType.SM4:
+                    {
+                        EncryptKeyPHText = EncryptKey16SizeString;
+                        EncryptKeyText = string.Empty;
+                        SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector16SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
+                        Offset = 0;
+                        EncryptPublicKeyText = string.Empty;
+                        EncryptPrivateKeyText = string.Empty;
+                        HasEncryptOptions = true;
+                        HasEncryptKey = true;
+                        HasEncryptKeyStringType = true;
+                        HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasEncryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasEncryptPublicKey = false;
+                        HasEncryptPrivateKey = false;
+                        HasRSAEncryptionPaddingMode = false;
+                        HasRSAEncryptionOtherOptions = false;
+                        break;
+                    }
+                case DataEncryptType.TripleDES:
+                    {
+                        EncryptKeyPHText = EncryptKey24SizeString;
+                        EncryptKeyText = string.Empty;
+                        SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector8SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
+                        Offset = 0;
+                        EncryptPublicKeyText = string.Empty;
+                        EncryptPrivateKeyText = string.Empty;
+                        HasEncryptOptions = true;
+                        HasEncryptKey = true;
+                        HasEncryptKeyStringType = true;
+                        HasInitializationVector = SelectedEncryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasEncryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasEncryptPublicKey = false;
+                        HasEncryptPrivateKey = false;
+                        HasRSAEncryptionPaddingMode = false;
+                        HasRSAEncryptionOtherOptions = false;
+                        break;
+                    }
+                case DataEncryptType.XOR:
+                    {
+                        SelectedIndex = 1;
+                        EncryptKeyPHText = EncryptKeyInitializeString;
+                        EncryptKeyText = string.Empty;
+                        SelectedEncryptKeyStringType = EncryptKeyStringTypeList[0];
+                        InitializationVectorPHText = string.Empty;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedEncryptedBlockCipherMode = EncryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSAEncryptionPaddingMode = RSAEncryptionPaddingModeList[0];
+                        Offset = 0;
+                        EncryptPublicKeyText = string.Empty;
+                        EncryptPrivateKeyText = string.Empty;
+                        HasEncryptOptions = true;
+                        HasEncryptKey = true;
+                        HasEncryptKeyStringType = false;
+                        HasInitializationVector = false;
+                        HasEncryptedBlockCipherMode = false;
+                        HasPaddingMode = false;
+                        HasOffset = false;
+                        HasEncryptPublicKey = false;
+                        HasEncryptPrivateKey = false;
+                        HasRSAEncryptionPaddingMode = false;
+                        HasRSAEncryptionOtherOptions = false;
+                        break;
+                    }
+                default:
+                    {
+                        break;
+                    }
             }
         }
 

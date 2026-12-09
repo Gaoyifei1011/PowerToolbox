@@ -87,7 +87,7 @@ namespace PowerToolbox.Extensions.Hashing
                 offset += toCopy;
                 remaining -= toCopy;
 
-                if (bufferPos == RateBytes)
+                if (bufferPos is RateBytes)
                 {
                     KeccakAbsorbBlock(buffer, 0);
                     bufferPos = 0;

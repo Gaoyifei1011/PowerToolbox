@@ -1442,9 +1442,9 @@ namespace PowerToolbox.Views.Pages
         /// <summary>
         /// 获取自动切换主题类型值
         /// </summary>
-        private Visibility GetAutoThemeSwitchTypeVisibility(object selectedAutoThemeSwitchType, object comparedAutoThemeSwitchType)
+        private Visibility GetAutoThemeSwitchTypeVisibility(bool isAutoThemeSwitchEnable, object selectedAutoThemeSwitchType, object comparedAutoThemeSwitchType)
         {
-            return string.Equals(Convert.ToString(selectedAutoThemeSwitchType), Convert.ToString(comparedAutoThemeSwitchType)) ? Visibility.Visible : Visibility.Collapsed;
+            return isAutoThemeSwitchEnable && string.Equals(Convert.ToString(selectedAutoThemeSwitchType), Convert.ToString(comparedAutoThemeSwitchType)) ? Visibility.Visible : Visibility.Collapsed;
         }
 
         /// <summary>

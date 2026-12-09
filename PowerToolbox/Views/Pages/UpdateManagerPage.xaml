@@ -249,12 +249,12 @@
             </StackPanel>
         </Grid>
 
-        <ScrollViewer Grid.Row="1" Margin="0,3,0,0">
+        <ScrollViewer Grid.Row="1" Margin="0,3,0,30">
             <StackPanel Margin="30,0,30,0">
                 <!--  可用更新控制栏  -->
                 <Grid
                     Height="60"
-                    Margin="0,0,0,3"
+                    Margin="0,0,0,2"
                     Padding="18,0,0,0"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -374,7 +374,7 @@
                     <Grid
                         Grid.Row="0"
                         Height="60"
-                        Margin="0,0,0,3"
+                        Margin="0,0,0,2"
                         Padding="16,0"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -1002,7 +1002,7 @@
                 <!--  已安装更新控制栏  -->
                 <Grid
                     Height="60"
-                    Margin="0,0,0,3"
+                    Margin="0,0,0,2"
                     Padding="18,0,0,0"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -1111,7 +1111,7 @@
                     <Grid
                         Grid.Row="0"
                         Height="60"
-                        Margin="0,0,0,3"
+                        Margin="0,0,0,2"
                         Padding="16,0"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -2497,7 +2497,7 @@
                 <!--  更新需要重启提示  -->
                 <InfoBar
                     Height="50"
-                    Margin="0,0,0,3"
+                    Margin="0,0,0,2"
                     IsClosable="True"
                     IsIconVisible="True"
                     IsOpen="{x:Bind IsUpdateCompletedNeedRebootPrompt, Mode=OneWay}"
@@ -2574,7 +2574,7 @@
 
                 <!--  预览体验计划更改重启提示  -->
                 <InfoBar
-                    Margin="0,0,0,3"
+                    Margin="0,0,0,2"
                     IsClosable="True"
                     IsIconVisible="True"
                     IsOpen="{x:Bind IsPreviewChannelChangedNeedRebootPrompt, Mode=OneWay}"
@@ -2670,7 +2670,7 @@
 
                 <!--  更新设置  -->
                 <Expander
-                    Margin="0,0,0,3"
+                    Margin="0,0,0,2"
                     Padding="0"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Stretch"
@@ -2767,7 +2767,6 @@
 
                 <!--  更新配置  -->
                 <Expander
-                    Margin="0,0,0,30"
                     Padding="0"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Stretch"

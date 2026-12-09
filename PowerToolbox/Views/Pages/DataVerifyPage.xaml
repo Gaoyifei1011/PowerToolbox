@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converter="using:PowerToolbox.Helpers.Converters"
+    xmlns:customcontrol="using:PowerToolbox.Views.CustomControls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:model="using:PowerToolbox.Models"
@@ -56,7 +57,7 @@
             <Grid
                 Grid.Row="1"
                 Height="140"
-                Margin="0,5,0,3"
+                Margin="0,5,0,2"
                 AllowDrop="True"
                 Background="Transparent"
                 CornerRadius="{StaticResource ControlCornerRadius}"
@@ -120,7 +121,7 @@
             <TextBox
                 Grid.Row="1"
                 Height="140"
-                Margin="0,5,0,3"
+                Margin="0,5,0,2"
                 PlaceholderText="{x:Bind rootservice:ResourceService.DataVerifyResource.GetString('VerifyPHText')}"
                 Text="{x:Bind VerifyContent, Mode=OneWay}"
                 TextChanged="{x:Bind OnTextChanged}"
@@ -131,7 +132,7 @@
             <InfoBar
                 Grid.Row="2"
                 Height="50"
-                Margin="0,0,0,3"
+                Margin="0,0,0,2"
                 IsClosable="False"
                 IsIconVisible="True"
                 IsOpen="True"
@@ -156,214 +157,199 @@
             </InfoBar>
 
             <!--  数据校验类型  -->
-            <Expander
+            <customcontrol:SettingsExpander
                 Grid.Row="3"
-                Margin="0,0,0,3"
-                Padding="0"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Stretch"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                Margin="0,0,0,2"
+                Header="{x:Bind rootservice:ResourceService.DataVerifyResource.GetString('DataVerifyType')}"
                 IsExpanded="True">
 
-                <Expander.Header>
-                    <CommandBar
-                        Margin="0,0,-15,0"
-                        Padding="0"
-                        VerticalAlignment="Center"
-                        VerticalContentAlignment="Center"
-                        CommandBarOverflowPresenterStyle="{StaticResource CommandBarOverflowPresenterWithSystemBackdropStyle}"
-                        DefaultLabelPosition="Right"
-                        IsDynamicOverflowEnabled="False">
+                <customcontrol:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE97C;" />
+                </customcontrol:SettingsExpander.HeaderIcon>
 
-                        <CommandBar.Content>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
+                <CommandBar
+                    VerticalAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    CommandBarOverflowPresenterStyle="{StaticResource CommandBarOverflowPresenterWithSystemBackdropStyle}"
+                    DefaultLabelPosition="Right"
+                    IsDynamicOverflowEnabled="False">
 
-                                <FontIcon
-                                    Grid.Column="0"
-                                    Margin="0,0,12,0"
-                                    FontSize="16"
-                                    Glyph="&#xE97C;" />
-
-                                <TextBlock
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center"
-                                    Text="{x:Bind rootservice:ResourceService.DataVerifyResource.GetString('DataVerifyType')}" />
-                            </Grid>
-                        </CommandBar.Content>
-
-                        <CommandBar.PrimaryCommands>
-                            <AppBarElementContainer Margin="0,0,2,0" VerticalContentAlignment="Center">
-                                <ComboBox
-                                    VerticalAlignment="Center"
-                                    IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsVerifying), Mode=OneWay}"
-                                    ItemsSource="{x:Bind UpperCaseTypeList}"
-                                    SelectedItem="{x:Bind SelectedUpperCaseType, Mode=OneWay}"
-                                    SelectionChanged="{x:Bind OnUseUpperCaseSelectionChanged}"
-                                    Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
-
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate x:DataType="model:ComboBoxItemModel">
-                                            <TextBlock Text="{x:Bind DisplayMember}" />
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                            </AppBarElementContainer>
-
-                            <AppBarButton Label="{x:Bind rootservice:ResourceService.DataVerifyResource.GetString('MultiSelect')}">
-
-                                <AppBarButton.Icon>
-                                    <FontIcon Glyph="&#xE762;" />
-                                </AppBarButton.Icon>
-
-                                <AppBarButton.Flyout>
-                                    <MenuFlyout Placement="Bottom">
-                                        <MenuFlyoutItem Click="{x:Bind OnSelectAllClicked}" Text="{x:Bind rootservice:ResourceService.DataVerifyResource.GetString('SelectAll')}">
-
-                                            <MenuFlyoutItem.Icon>
-                                                <FontIcon Glyph="&#xE8B3;" />
-                                            </MenuFlyoutItem.Icon>
-                                        </MenuFlyoutItem>
-
-                                        <MenuFlyoutItem Click="{x:Bind OnSelectNoneClicked}" Text="{x:Bind rootservice:ResourceService.DataVerifyResource.GetString('SelectNone')}">
-
-                                            <MenuFlyoutItem.Icon>
-                                                <FontIcon Glyph="&#xE8E6;" />
-                                            </MenuFlyoutItem.Icon>
-                                        </MenuFlyoutItem>
-
-                                        <MenuFlyoutItem Click="{x:Bind OnSelectReverseClicked}" Text="{x:Bind rootservice:ResourceService.DataVerifyResource.GetString('SelectReverse')}">
-
-                                            <MenuFlyoutItem.Icon>
-                                                <FontIcon Glyph="&#xEA98;" />
-                                            </MenuFlyoutItem.Icon>
-                                        </MenuFlyoutItem>
-                                    </MenuFlyout>
-                                </AppBarButton.Flyout>
-                            </AppBarButton>
-
-                            <AppBarButton
-                                Click="{x:Bind OnStartVerifyClicked}"
-                                IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsVerifying), Mode=OneWay}"
-                                Label="{x:Bind rootservice:ResourceService.DataVerifyResource.GetString('StartVerify')}">
-
-                                <AppBarButton.Icon>
-                                    <FontIcon Glyph="&#xE768;" />
-                                </AppBarButton.Icon>
-                            </AppBarButton>
-                        </CommandBar.PrimaryCommands>
-                    </CommandBar>
-                </Expander.Header>
-
-                <GridView
-                    x:Name="DataVerifyGridView"
-                    Padding="4,10,0,10"
-                    IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsVerifying), Mode=OneWay}"
-                    ItemsSource="{x:Bind DataVerifyTypeList}"
-                    SelectionMode="Multiple">
-
-                    <GridView.ItemContainerStyle>
-                        <Style TargetType="GridViewItem">
-                            <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
-                            <Setter Property="FontSize" Value="{ThemeResource ControlContentThemeFontSize}" />
-                            <Setter Property="Background" Value="Transparent" />
-                            <Setter Property="Foreground" Value="{ThemeResource ListViewItemForeground}" />
-                            <Setter Property="TabNavigation" Value="Local" />
-                            <Setter Property="IsHoldingEnabled" Value="True" />
-                            <Setter Property="Padding" Value="16,0,12,0" />
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            <Setter Property="MinHeight" Value="30" />
-                            <Setter Property="VerticalContentAlignment" Value="Center" />
-                            <Setter Property="MinWidth" Value="{ThemeResource ListViewItemMinWidth}" />
-                            <Setter Property="HorizontalAlignment" Value="Left" />
-                            <Setter Property="AllowDrop" Value="False" />
-                            <Setter Property="UseSystemFocusVisuals" Value="True" />
-                            <Setter Property="FocusVisualMargin" Value="1" />
-                            <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource ListViewItemFocusVisualPrimaryBrush}" />
-                            <Setter Property="FocusVisualPrimaryThickness" Value="2" />
-                            <Setter Property="FocusVisualSecondaryBrush" Value="{ThemeResource ListViewItemFocusVisualSecondaryBrush}" />
-                            <Setter Property="FocusVisualSecondaryThickness" Value="1" />
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="GridViewItem">
-                                        <ListViewItemPresenter
-                                            x:Name="Root"
-                                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                            CheckBoxBorderBrush="{ThemeResource ListViewItemCheckBoxBorderBrush}"
-                                            CheckBoxBrush="{ThemeResource ListViewItemCheckBoxBrush}"
-                                            CheckBoxCornerRadius="{ThemeResource ListViewItemCheckBoxCornerRadius}"
-                                            CheckBoxDisabledBorderBrush="{ThemeResource ListViewItemCheckBoxDisabledBorderBrush}"
-                                            CheckBoxDisabledBrush="{ThemeResource ListViewItemCheckBoxDisabledBrush}"
-                                            CheckBoxPointerOverBorderBrush="{ThemeResource ListViewItemCheckBoxPointerOverBorderBrush}"
-                                            CheckBoxPointerOverBrush="{ThemeResource ControlAltFillColorTertiaryBrush}"
-                                            CheckBoxPressedBorderBrush="{ThemeResource ListViewItemCheckBoxPressedBorderBrush}"
-                                            CheckBoxPressedBrush="{ThemeResource ListViewItemCheckBoxPressedBrush}"
-                                            CheckBoxSelectedBrush="{ThemeResource ListViewItemCheckBoxSelectedBrush}"
-                                            CheckBoxSelectedDisabledBrush="{ThemeResource ListViewItemCheckBoxSelectedDisabledBrush}"
-                                            CheckBoxSelectedPointerOverBrush="{ThemeResource ListViewItemCheckBoxSelectedPointerOverBrush}"
-                                            CheckBoxSelectedPressedBrush="{ThemeResource ListViewItemCheckBoxSelectedPressedBrush}"
-                                            CheckBrush="{ThemeResource ListViewItemCheckBrush}"
-                                            CheckDisabledBrush="{ThemeResource ListViewItemCheckDisabledBrush}"
-                                            CheckMode="{ThemeResource ListViewItemCheckMode}"
-                                            CheckPressedBrush="{ThemeResource ListViewItemCheckPressedBrush}"
-                                            ContentMargin="{TemplateBinding Padding}"
-                                            ContentTransitions="{TemplateBinding ContentTransitions}"
-                                            Control.IsTemplateFocusTarget="True"
-                                            CornerRadius="{ThemeResource ListViewItemCornerRadius}"
-                                            DisabledOpacity="{ThemeResource ListViewItemDisabledThemeOpacity}"
-                                            DragBackground="{ThemeResource ListViewItemDragBackground}"
-                                            DragForeground="{ThemeResource ListViewItemDragForeground}"
-                                            DragOpacity="{ThemeResource ListViewItemDragThemeOpacity}"
-                                            FocusBorderBrush="{ThemeResource ListViewItemFocusBorderBrush}"
-                                            FocusSecondaryBorderBrush="{ThemeResource ListViewItemFocusSecondaryBorderBrush}"
-                                            FocusVisualMargin="{TemplateBinding FocusVisualMargin}"
-                                            FocusVisualPrimaryBrush="{TemplateBinding FocusVisualPrimaryBrush}"
-                                            FocusVisualPrimaryThickness="{TemplateBinding FocusVisualPrimaryThickness}"
-                                            FocusVisualSecondaryBrush="{TemplateBinding FocusVisualSecondaryBrush}"
-                                            FocusVisualSecondaryThickness="{TemplateBinding FocusVisualSecondaryThickness}"
-                                            PlaceholderBackground="{ThemeResource ListViewItemPlaceholderBackground}"
-                                            PointerOverBackground="Transparent"
-                                            PointerOverForeground="{ThemeResource ListViewItemForegroundPointerOver}"
-                                            PressedBackground="Transparent"
-                                            ReorderHintOffset="{ThemeResource ListViewItemReorderHintThemeOffset}"
-                                            SelectedBackground="Transparent"
-                                            SelectedDisabledBackground="Transparent"
-                                            SelectedForeground="{ThemeResource ListViewItemForegroundSelected}"
-                                            SelectedPointerOverBackground="Transparent"
-                                            SelectedPressedBackground="Transparent"
-                                            SelectionCheckMarkVisualEnabled="{ThemeResource ListViewItemSelectionCheckMarkVisualEnabled}"
-                                            SelectionIndicatorBrush="{ThemeResource ListViewItemSelectionIndicatorBrush}"
-                                            SelectionIndicatorCornerRadius="{ThemeResource ListViewItemSelectionIndicatorCornerRadius}"
-                                            SelectionIndicatorDisabledBrush="{ThemeResource ListViewItemSelectionIndicatorDisabledBrush}"
-                                            SelectionIndicatorPointerOverBrush="{ThemeResource ListViewItemSelectionIndicatorPointerOverBrush}"
-                                            SelectionIndicatorPressedBrush="{ThemeResource ListViewItemSelectionIndicatorPressedBrush}"
-                                            SelectionIndicatorVisualEnabled="{ThemeResource ListViewItemSelectionIndicatorVisualEnabled}" />
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </GridView.ItemContainerStyle>
-
-                    <GridView.ItemTemplate>
-                        <DataTemplate x:DataType="model:DataVerifyTypeModel">
-                            <TextBlock
-                                MinWidth="80"
-                                MinHeight="0"
+                    <CommandBar.PrimaryCommands>
+                        <AppBarElementContainer Margin="0,0,2,0" VerticalContentAlignment="Center">
+                            <ComboBox
                                 VerticalAlignment="Center"
-                                Text="{x:Bind Name}" />
-                        </DataTemplate>
-                    </GridView.ItemTemplate>
-                </GridView>
-            </Expander>
+                                IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsVerifying), Mode=OneWay}"
+                                ItemsSource="{x:Bind UpperCaseTypeList}"
+                                SelectedItem="{x:Bind SelectedUpperCaseType, Mode=OneWay}"
+                                SelectionChanged="{x:Bind OnUseUpperCaseSelectionChanged}"
+                                Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
+
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="model:ComboBoxItemModel">
+                                        <TextBlock Text="{x:Bind DisplayMember}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </AppBarElementContainer>
+
+                        <AppBarButton Label="{x:Bind rootservice:ResourceService.DataVerifyResource.GetString('MultiSelect')}">
+
+                            <AppBarButton.Icon>
+                                <FontIcon Glyph="&#xE762;" />
+                            </AppBarButton.Icon>
+
+                            <AppBarButton.Flyout>
+                                <MenuFlyout Placement="Bottom">
+                                    <MenuFlyoutItem Click="{x:Bind OnSelectAllClicked}" Text="{x:Bind rootservice:ResourceService.DataVerifyResource.GetString('SelectAll')}">
+
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Glyph="&#xE8B3;" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+
+                                    <MenuFlyoutItem Click="{x:Bind OnSelectNoneClicked}" Text="{x:Bind rootservice:ResourceService.DataVerifyResource.GetString('SelectNone')}">
+
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Glyph="&#xE8E6;" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+
+                                    <MenuFlyoutItem Click="{x:Bind OnSelectReverseClicked}" Text="{x:Bind rootservice:ResourceService.DataVerifyResource.GetString('SelectReverse')}">
+
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Glyph="&#xEA98;" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                </MenuFlyout>
+                            </AppBarButton.Flyout>
+                        </AppBarButton>
+
+                        <AppBarButton
+                            Click="{x:Bind OnStartVerifyClicked}"
+                            IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsVerifying), Mode=OneWay}"
+                            Label="{x:Bind rootservice:ResourceService.DataVerifyResource.GetString('StartVerify')}">
+
+                            <AppBarButton.Icon>
+                                <FontIcon Glyph="&#xE768;" />
+                            </AppBarButton.Icon>
+                        </AppBarButton>
+                    </CommandBar.PrimaryCommands>
+                </CommandBar>
+
+                <customcontrol:SettingsExpander.Items>
+                    <customcontrol:SettingsCard
+                        Padding="0"
+                        HorizontalContentAlignment="Left"
+                        ContentAlignment="Vertical"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}">
+
+                        <GridView
+                            x:Name="DataVerifyGridView"
+                            Padding="4,10,0,10"
+                            IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsVerifying), Mode=OneWay}"
+                            ItemsSource="{x:Bind DataVerifyTypeList}"
+                            SelectionMode="Multiple">
+
+                            <GridView.ItemContainerStyle>
+                                <Style TargetType="GridViewItem">
+                                    <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+                                    <Setter Property="FontSize" Value="{ThemeResource ControlContentThemeFontSize}" />
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="Foreground" Value="{ThemeResource ListViewItemForeground}" />
+                                    <Setter Property="TabNavigation" Value="Local" />
+                                    <Setter Property="IsHoldingEnabled" Value="True" />
+                                    <Setter Property="Padding" Value="16,0,12,0" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="MinHeight" Value="30" />
+                                    <Setter Property="VerticalContentAlignment" Value="Center" />
+                                    <Setter Property="MinWidth" Value="{ThemeResource ListViewItemMinWidth}" />
+                                    <Setter Property="HorizontalAlignment" Value="Left" />
+                                    <Setter Property="AllowDrop" Value="False" />
+                                    <Setter Property="UseSystemFocusVisuals" Value="True" />
+                                    <Setter Property="FocusVisualMargin" Value="1" />
+                                    <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource ListViewItemFocusVisualPrimaryBrush}" />
+                                    <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+                                    <Setter Property="FocusVisualSecondaryBrush" Value="{ThemeResource ListViewItemFocusVisualSecondaryBrush}" />
+                                    <Setter Property="FocusVisualSecondaryThickness" Value="1" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="GridViewItem">
+                                                <ListViewItemPresenter
+                                                    x:Name="Root"
+                                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                    CheckBoxBorderBrush="{ThemeResource ListViewItemCheckBoxBorderBrush}"
+                                                    CheckBoxBrush="{ThemeResource ListViewItemCheckBoxBrush}"
+                                                    CheckBoxCornerRadius="{ThemeResource ListViewItemCheckBoxCornerRadius}"
+                                                    CheckBoxDisabledBorderBrush="{ThemeResource ListViewItemCheckBoxDisabledBorderBrush}"
+                                                    CheckBoxDisabledBrush="{ThemeResource ListViewItemCheckBoxDisabledBrush}"
+                                                    CheckBoxPointerOverBorderBrush="{ThemeResource ListViewItemCheckBoxPointerOverBorderBrush}"
+                                                    CheckBoxPointerOverBrush="{ThemeResource ControlAltFillColorTertiaryBrush}"
+                                                    CheckBoxPressedBorderBrush="{ThemeResource ListViewItemCheckBoxPressedBorderBrush}"
+                                                    CheckBoxPressedBrush="{ThemeResource ListViewItemCheckBoxPressedBrush}"
+                                                    CheckBoxSelectedBrush="{ThemeResource ListViewItemCheckBoxSelectedBrush}"
+                                                    CheckBoxSelectedDisabledBrush="{ThemeResource ListViewItemCheckBoxSelectedDisabledBrush}"
+                                                    CheckBoxSelectedPointerOverBrush="{ThemeResource ListViewItemCheckBoxSelectedPointerOverBrush}"
+                                                    CheckBoxSelectedPressedBrush="{ThemeResource ListViewItemCheckBoxSelectedPressedBrush}"
+                                                    CheckBrush="{ThemeResource ListViewItemCheckBrush}"
+                                                    CheckDisabledBrush="{ThemeResource ListViewItemCheckDisabledBrush}"
+                                                    CheckMode="{ThemeResource ListViewItemCheckMode}"
+                                                    CheckPressedBrush="{ThemeResource ListViewItemCheckPressedBrush}"
+                                                    ContentMargin="{TemplateBinding Padding}"
+                                                    ContentTransitions="{TemplateBinding ContentTransitions}"
+                                                    Control.IsTemplateFocusTarget="True"
+                                                    CornerRadius="{ThemeResource ListViewItemCornerRadius}"
+                                                    DisabledOpacity="{ThemeResource ListViewItemDisabledThemeOpacity}"
+                                                    DragBackground="{ThemeResource ListViewItemDragBackground}"
+                                                    DragForeground="{ThemeResource ListViewItemDragForeground}"
+                                                    DragOpacity="{ThemeResource ListViewItemDragThemeOpacity}"
+                                                    FocusBorderBrush="{ThemeResource ListViewItemFocusBorderBrush}"
+                                                    FocusSecondaryBorderBrush="{ThemeResource ListViewItemFocusSecondaryBorderBrush}"
+                                                    FocusVisualMargin="{TemplateBinding FocusVisualMargin}"
+                                                    FocusVisualPrimaryBrush="{TemplateBinding FocusVisualPrimaryBrush}"
+                                                    FocusVisualPrimaryThickness="{TemplateBinding FocusVisualPrimaryThickness}"
+                                                    FocusVisualSecondaryBrush="{TemplateBinding FocusVisualSecondaryBrush}"
+                                                    FocusVisualSecondaryThickness="{TemplateBinding FocusVisualSecondaryThickness}"
+                                                    PlaceholderBackground="{ThemeResource ListViewItemPlaceholderBackground}"
+                                                    PointerOverBackground="Transparent"
+                                                    PointerOverForeground="{ThemeResource ListViewItemForegroundPointerOver}"
+                                                    PressedBackground="Transparent"
+                                                    ReorderHintOffset="{ThemeResource ListViewItemReorderHintThemeOffset}"
+                                                    SelectedBackground="Transparent"
+                                                    SelectedDisabledBackground="Transparent"
+                                                    SelectedForeground="{ThemeResource ListViewItemForegroundSelected}"
+                                                    SelectedPointerOverBackground="Transparent"
+                                                    SelectedPressedBackground="Transparent"
+                                                    SelectionCheckMarkVisualEnabled="{ThemeResource ListViewItemSelectionCheckMarkVisualEnabled}"
+                                                    SelectionIndicatorBrush="{ThemeResource ListViewItemSelectionIndicatorBrush}"
+                                                    SelectionIndicatorCornerRadius="{ThemeResource ListViewItemSelectionIndicatorCornerRadius}"
+                                                    SelectionIndicatorDisabledBrush="{ThemeResource ListViewItemSelectionIndicatorDisabledBrush}"
+                                                    SelectionIndicatorPointerOverBrush="{ThemeResource ListViewItemSelectionIndicatorPointerOverBrush}"
+                                                    SelectionIndicatorPressedBrush="{ThemeResource ListViewItemSelectionIndicatorPressedBrush}"
+                                                    SelectionIndicatorVisualEnabled="{ThemeResource ListViewItemSelectionIndicatorVisualEnabled}" />
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </GridView.ItemContainerStyle>
+
+                            <GridView.ItemTemplate>
+                                <DataTemplate x:DataType="model:DataVerifyTypeModel">
+                                    <TextBlock
+                                        MinWidth="80"
+                                        MinHeight="0"
+                                        VerticalAlignment="Center"
+                                        Text="{x:Bind Name}" />
+                                </DataTemplate>
+                            </GridView.ItemTemplate>
+                        </GridView>
+                    </customcontrol:SettingsCard>
+                </customcontrol:SettingsExpander.Items>
+            </customcontrol:SettingsExpander>
 
             <ListView
                 Grid.Row="4"
-                Margin="0,0,0,3"
+                Margin="0,0,0,2"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"

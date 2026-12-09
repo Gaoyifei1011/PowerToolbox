@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:animatedvisuals="using:Microsoft.UI.Xaml.Controls.AnimatedVisuals"
     xmlns:converter="using:PowerToolbox.Helpers.Converters"
+    xmlns:customcontrol="using:PowerToolbox.Views.CustomControls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:model="using:PowerToolbox.Models"
@@ -19,113 +20,42 @@
         VerticalScrollBarVisibility="Auto"
         VerticalScrollMode="Enabled">
 
-        <StackPanel Margin="0,0,0,30">
-
+        <StackPanel Margin="0,0,0,30" Spacing="2">
             <!--  电源设置  -->
-            <Expander
-                MinHeight="0"
-                Margin="0,0,0,2"
-                Padding="0"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Stretch"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                IsExpanded="{x:Bind roothelper:RuntimeHelper.IsElevated}">
+            <customcontrol:SettingsExpander
+                Description="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('PowerSettingsDescription')}"
+                Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('PowerSettings')}"
+                IsExpanded="{x:Bind roothelper:RuntimeHelper.IsElevated}"
+                Style="{StaticResource DefaultSettingsExpanderStyle}">
 
-                <Expander.Header>
-                    <Grid Height="60">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                <customcontrol:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE7E8;" />
+                </customcontrol:SettingsExpander.HeaderIcon>
 
-                        <FontIcon
-                            Grid.Column="0"
-                            Margin="0,0,12,0"
-                            FontSize="16"
-                            Glyph="&#xE7E8;" />
+                <Button
+                    Margin="0,0,10,0"
+                    Click="{x:Bind OnLearnPowerSettingsClicked}"
+                    Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('LearnPowerSettings')}" />
 
-                        <StackPanel
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
-                            Orientation="Vertical">
-
-                            <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('PowerSettings')}" />
-
-                            <TextBlock
-                                x:Name="PowerSettingsDescriptionTextBlock"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('PowerSettingsDescription')}"
-                                TextTrimming="CharacterEllipsis"
-                                TextWrapping="NoWrap">
-
-                                <ToolTipService.ToolTip>
-                                    <ToolTip Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('PowerSettingsDescription')}" Visibility="{x:Bind PowerSettingsDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                </ToolTipService.ToolTip>
-                            </TextBlock>
-                        </StackPanel>
-
-                        <Button
-                            Grid.Column="2"
-                            Margin="0,0,-5,0"
-                            VerticalAlignment="Center"
-                            Click="{x:Bind OnLearnPowerSettingsClicked}"
-                            Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('LearnPowerSettings')}" />
-                    </Grid>
-                </Expander.Header>
-
-                <StackPanel Padding="0">
+                <customcontrol:SettingsExpander.Items>
                     <!--  启用休眠  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('EnableHibernation')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('EnableHibernation')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                         <ToggleSwitch
-                            Grid.Column="1"
                             IsEnabled="{x:Bind IsHibernationEnabled, Mode=OneWay}"
                             IsOn="{x:Bind IsHibernationOpened, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('EnableHibernationOffContent')}"
                             OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('EnableHibernationOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnEnableHibernationToggled}" />
-                    </Grid>
-
-                    <MenuFlyoutSeparator Visibility="{x:Bind IsHibernationOpened, Mode=OneWay}" />
+                    </customcontrol:SettingsCard>
 
                     <!--  休眠文件类型  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
+                    <customcontrol:SettingsCard
+                        Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('HibernationFileType')}"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                         Visibility="{x:Bind IsHibernationOpened, Mode=OneWay}">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('HibernationFileType')}" />
-
                         <ComboBox
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
                             ItemsSource="{x:Bind HibernationFileTypeList}"
                             SelectedItem="{x:Bind SelectedHibernationFileType, Mode=OneWay}"
                             SelectionChanged="{x:Bind OnHibernationFileTypeSelectionChanged}"
@@ -137,280 +67,155 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </Grid>
-
-                    <MenuFlyoutSeparator Visibility="{x:Bind IsHibernationOpened, Mode=OneWay}" />
+                    </customcontrol:SettingsCard>
 
                     <!--  休眠文件大小  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
-                        ColumnSpacing="5"
+                    <customcontrol:SettingsCard
+                        Description="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('HibernationFileSize')}"
+                        Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('HibernationFileSizeDescription')}"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                         Visibility="{x:Bind IsHibernationOpened, Mode=OneWay}">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock VerticalAlignment="Center" Text="{x:Bind HibernationFileSize, Mode=OneWay}" />
 
-                        <StackPanel
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Orientation="Vertical">
+                            <NumberBox
+                                VerticalAlignment="Center"
+                                IsEnabled="{x:Bind x:Object.Equals(SelectedHibernationFileType, HibernationFileTypeList[2]), Mode=OneWay}"
+                                LargeChange="1"
+                                SmallChange="1"
+                                SpinButtonPlacementMode="Inline"
+                                ValueChanged="{x:Bind OnHibernationFilePercentValueChanged}"
+                                Value="{x:Bind HibernationFilePercent, Mode=OneWay}" />
 
-                            <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('HibernationFileSize')}" />
+                            <Button
+                                Width="32"
+                                Height="32"
+                                Padding="0"
+                                Click="{x:Bind OnSaveHibernationFilePercentClicked}"
+                                CornerRadius="{StaticResource ControlCornerRadius}"
+                                IsEnabled="{x:Bind x:Object.Equals(SelectedHibernationFileType, HibernationFileTypeList[2]), Mode=OneWay}"
+                                ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('Save')}">
 
-                            <TextBlock
-                                x:Name="HibernationFileSizeDescriptionTextBlock"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('HibernationFileSizeDescription')}"
-                                TextTrimming="CharacterEllipsis"
-                                TextWrapping="NoWrap">
-
-                                <ToolTipService.ToolTip>
-                                    <ToolTip Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('HibernationFileSizeDescription')}" Visibility="{x:Bind HibernationFileSizeDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                </ToolTipService.ToolTip>
-                            </TextBlock>
+                                <FontIcon FontSize="14" Glyph="&#xE74E;" />
+                            </Button>
                         </StackPanel>
-
-                        <TextBlock
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind HibernationFileSize, Mode=OneWay}" />
-
-                        <NumberBox
-                            Grid.Column="2"
-                            VerticalAlignment="Center"
-                            IsEnabled="{x:Bind x:Object.Equals(SelectedHibernationFileType, HibernationFileTypeList[2]), Mode=OneWay}"
-                            LargeChange="1"
-                            SmallChange="1"
-                            SpinButtonPlacementMode="Inline"
-                            ValueChanged="{x:Bind OnHibernationFilePercentValueChanged}"
-                            Value="{x:Bind HibernationFilePercent, Mode=OneWay}" />
-
-                        <Button
-                            Grid.Column="3"
-                            Width="32"
-                            Height="32"
-                            Padding="0"
-                            Click="{x:Bind OnSaveHibernationFilePercentClicked}"
-                            CornerRadius="{StaticResource ControlCornerRadius}"
-                            IsEnabled="{x:Bind x:Object.Equals(SelectedHibernationFileType, HibernationFileTypeList[2]), Mode=OneWay}"
-                            ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('Save')}">
-
-                            <FontIcon FontSize="14" Glyph="&#xE74E;" />
-                        </Button>
-                    </Grid>
-
-                    <MenuFlyoutSeparator Visibility="{x:Bind IsHibernationOpened, Mode=OneWay}" />
+                    </customcontrol:SettingsCard>
 
                     <!--  快速启动  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
+                    <customcontrol:SettingsCard
+                        Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('FastStartup')}"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                         Visibility="{x:Bind IsHibernationOpened, Mode=OneWay}">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('FastStartup')}" />
-
                         <ToggleSwitch
-                            Grid.Column="1"
                             IsOn="{x:Bind IsFastStartupEnabled, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('FastStartupOffContent')}"
                             OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('FastStartupOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnFastStartupToggled}" />
-                    </Grid>
-                </StackPanel>
-            </Expander>
+                    </customcontrol:SettingsCard>
+                </customcontrol:SettingsExpander.Items>
+            </customcontrol:SettingsExpander>
 
             <!--  电源模式设置  -->
-            <Grid
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('PowerModeSettingsDescription')}"
+                Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('PowerModeSettings')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE945;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                    FontSize="16"
-                    Glyph="&#xE945;" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button
+                        Width="32"
+                        Height="32"
+                        Padding="0"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('ShowOptions')}">
 
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
+                        <FontIcon FontSize="14" Glyph="&#xE712;" />
 
-                    <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('PowerModeSettings')}" />
+                        <Button.Flyout>
+                            <MenuFlyout Placement="Bottom">
+                                <MenuFlyoutItem Click="{x:Bind OnOpenSystemPowerSettingsClicked}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('OpenSystemSettings')}">
+                                    <MenuFlyoutItem.Icon>
+                                        <AnimatedIcon>
+                                            <AnimatedIcon.Source>
+                                                <animatedvisuals:AnimatedSettingsVisualSource />
+                                            </AnimatedIcon.Source>
+                                            <AnimatedIcon.FallbackIconSource>
+                                                <FontIconSource Glyph="&#xE713;" />
+                                            </AnimatedIcon.FallbackIconSource>
+                                        </AnimatedIcon>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
 
-                    <TextBlock
-                        x:Name="PowerModeSettingsDescriptionTextBlock"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('PowerModeSettingsDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
+                                <MenuFlyoutItem Click="{x:Bind OnOpenControlPanelClicked}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('OpenControlPanel')}">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE70A;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
 
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('PowerModeSettingsDescription')}" Visibility="{x:Bind PowerModeSettingsDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
+                    <Button
+                        Width="32"
+                        Height="32"
+                        Padding="8"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('Change')}">
+
+                        <AnimatedIcon>
+                            <AnimatedIcon.Source>
+                                <animatedvisuals:AnimatedChevronDownSmallVisualSource />
+                            </AnimatedIcon.Source>
+                            <AnimatedIcon.FallbackIconSource>
+                                <FontIconSource Glyph="&#xE70D;" />
+                            </AnimatedIcon.FallbackIconSource>
+                        </AnimatedIcon>
+
+                        <Button.Flyout>
+                            <MenuFlyout Placement="Bottom">
+                                <MenuFlyoutItem
+                                    Click="{x:Bind OnChangePowerModeClicked}"
+                                    Tag="EnergySaving"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('EnergySaving')}" />
+
+                                <MenuFlyoutItem
+                                    Click="{x:Bind OnChangePowerModeClicked}"
+                                    Tag="Balance"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('Balance')}" />
+
+                                <MenuFlyoutItem
+                                    Click="{x:Bind OnChangePowerModeClicked}"
+                                    Tag="HighPerformance"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('HighPerformance')}" />
+
+                                <MenuFlyoutItem
+                                    Click="{x:Bind OnChangePowerModeClicked}"
+                                    Tag="OutstandingPerformance"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('OutstandingPerformance')}" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
                 </StackPanel>
-
-                <Button
-                    Grid.Column="2"
-                    Width="32"
-                    Height="32"
-                    Margin="0,0,6,0"
-                    Padding="0"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('ShowOptions')}">
-
-                    <FontIcon FontSize="14" Glyph="&#xE712;" />
-
-                    <Button.Flyout>
-                        <MenuFlyout Placement="Bottom">
-                            <MenuFlyoutItem Click="{x:Bind OnOpenSystemPowerSettingsClicked}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('OpenSystemSettings')}">
-                                <MenuFlyoutItem.Icon>
-                                    <AnimatedIcon>
-                                        <AnimatedIcon.Source>
-                                            <animatedvisuals:AnimatedSettingsVisualSource />
-                                        </AnimatedIcon.Source>
-                                        <AnimatedIcon.FallbackIconSource>
-                                            <FontIconSource Glyph="&#xE713;" />
-                                        </AnimatedIcon.FallbackIconSource>
-                                    </AnimatedIcon>
-                                </MenuFlyoutItem.Icon>
-                            </MenuFlyoutItem>
-
-                            <MenuFlyoutItem Click="{x:Bind OnOpenControlPanelClicked}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('OpenControlPanel')}">
-                                <MenuFlyoutItem.Icon>
-                                    <FontIcon Glyph="&#xE70A;" />
-                                </MenuFlyoutItem.Icon>
-                            </MenuFlyoutItem>
-                        </MenuFlyout>
-                    </Button.Flyout>
-                </Button>
-
-                <Button
-                    Grid.Column="3"
-                    Width="32"
-                    Height="32"
-                    Padding="8"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('Change')}">
-
-                    <AnimatedIcon>
-                        <AnimatedIcon.Source>
-                            <animatedvisuals:AnimatedChevronDownSmallVisualSource />
-                        </AnimatedIcon.Source>
-                        <AnimatedIcon.FallbackIconSource>
-                            <FontIconSource Glyph="&#xE70D;" />
-                        </AnimatedIcon.FallbackIconSource>
-                    </AnimatedIcon>
-
-                    <Button.Flyout>
-                        <MenuFlyout Placement="Bottom">
-                            <MenuFlyoutItem
-                                Click="{x:Bind OnChangePowerModeClicked}"
-                                Tag="EnergySaving"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('EnergySaving')}" />
-
-                            <MenuFlyoutItem
-                                Click="{x:Bind OnChangePowerModeClicked}"
-                                Tag="Balance"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('Balance')}" />
-
-                            <MenuFlyoutItem
-                                Click="{x:Bind OnChangePowerModeClicked}"
-                                Tag="HighPerformance"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('HighPerformance')}" />
-
-                            <MenuFlyoutItem
-                                Click="{x:Bind OnChangePowerModeClicked}"
-                                Tag="OutstandingPerformance"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('OutstandingPerformance')}" />
-                        </MenuFlyout>
-                    </Button.Flyout>
-                </Button>
-            </Grid>
+            </customcontrol:SettingsCard>
 
             <!--  电池报告  -->
-            <Grid
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('BatteryReportDescription')}"
+                Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('BatteryReport')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE856;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                    FontSize="16"
-                    Glyph="&#xE856;" />
-
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
-
-                    <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('BatteryReport')}" />
-
-                    <TextBlock
-                        x:Name="BatteryReportDescriptionTextBlock"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('BatteryReportDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
-
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('BatteryReportDescription')}" Visibility="{x:Bind BatteryReportDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
-                </StackPanel>
-
-                <Button
-                    Grid.Column="2"
-                    Click="{x:Bind OnGenerateBatteryReportClicked}"
-                    CornerRadius="{StaticResource ControlCornerRadius}">
-
+                <Button Click="{x:Bind OnGenerateBatteryReportClicked}" CornerRadius="{StaticResource ControlCornerRadius}">
                     <Grid>
                         <TextBlock Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('Generate')}" Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(IsGeneratingBatteryReport), Mode=OneWay}" />
 
@@ -421,74 +226,24 @@
                             Visibility="{x:Bind IsGeneratingBatteryReport, Mode=OneWay}" />
                     </Grid>
                 </Button>
-            </Grid>
+            </customcontrol:SettingsCard>
 
             <!--  用户账户控制设置  -->
-            <Expander
-                Margin="0,0,0,2"
-                Padding="0"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Stretch"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                IsExpanded="{x:Bind roothelper:RuntimeHelper.IsElevated}">
+            <customcontrol:SettingsExpander
+                Description="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('UACSettingsDescription')}"
+                Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('UACSettings')}"
+                IsExpanded="{x:Bind roothelper:RuntimeHelper.IsElevated}"
+                Style="{StaticResource DefaultSettingsExpanderStyle}">
 
-                <Expander.Header>
-                    <Grid Height="60">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                <customcontrol:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xF0EF;" />
+                </customcontrol:SettingsExpander.HeaderIcon>
 
-                        <FontIcon
-                            Grid.Column="0"
-                            Margin="0,0,12,0"
-                            FontSize="16"
-                            Glyph="&#xF0EF;" />
-
-                        <StackPanel
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
-                            Orientation="Vertical">
-
-                            <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('UACSettings')}" />
-
-                            <TextBlock
-                                x:Name="UACSettingsDescriptionTextBlock"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('UACSettingsDescription')}"
-                                TextTrimming="CharacterEllipsis"
-                                TextWrapping="NoWrap">
-
-                                <ToolTipService.ToolTip>
-                                    <ToolTip Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('UACSettingsDescription')}" Visibility="{x:Bind UACSettingsDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                </ToolTipService.ToolTip>
-                            </TextBlock>
-                        </StackPanel>
-                    </Grid>
-                </Expander.Header>
-
-                <StackPanel Padding="0">
+                <customcontrol:SettingsExpander.Items>
                     <!--  用户账户控制通知模式  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyMode')}" />
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyMode')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
                         <ComboBox
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
                             ItemsSource="{x:Bind NotifyModeList}"
                             SelectedItem="{x:Bind SelectedNotifyMode, Mode=OneWay}"
                             SelectionChanged="{x:Bind OnNotifyModeSelectionChanged}"
@@ -500,604 +255,386 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </Grid>
-
-                    <MenuFlyoutSeparator />
+                    </customcontrol:SettingsCard>
 
                     <!--  用户账户控制通知模式说明  -->
-                    <Grid Padding="44,5,16,8">
-                        <Grid RowSpacing="3" Visibility="{x:Bind GetNotifyModeVisibility(SelectedNotifyMode.SelectedValue, NotifyModeList[0].SelectedValue), Mode=OneWay}">
+                    <customcontrol:SettingsCard
+                        Padding="58,8,16,8"
+                        HorizontalContentAlignment="Left"
+                        ContentAlignment="Vertical"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
+                        <Grid>
+                            <Grid RowSpacing="3" Visibility="{x:Bind GetNotifyModeVisibility(SelectedNotifyMode.SelectedValue, NotifyModeList[0].SelectedValue), Mode=OneWay}">
 
-                            <TextBlock
-                                Grid.Row="0"
-                                FontSize="16"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('AlwaysNotify')}" />
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
 
-                            <TextBlock
-                                Grid.Row="1"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('AlwaysNotifyDescription1')}"
-                                TextWrapping="Wrap" />
+                                <TextBlock
+                                    Grid.Row="0"
+                                    FontSize="16"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('AlwaysNotify')}" />
 
-                            <TextBlock
-                                Grid.Row="2"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('AlwaysNotifyDescription2')}"
-                                TextWrapping="Wrap" />
+                                <TextBlock
+                                    Grid.Row="1"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('AlwaysNotifyDescription1')}"
+                                    TextWrapping="Wrap" />
 
-                            <TextBlock
-                                Grid.Row="3"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('AlwaysNotifyDescription3')}"
-                                TextWrapping="Wrap" />
+                                <TextBlock
+                                    Grid.Row="2"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('AlwaysNotifyDescription2')}"
+                                    TextWrapping="Wrap" />
 
-                            <TextBlock
-                                Grid.Row="4"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('AlwaysNotifyDescription4')}"
-                                TextWrapping="Wrap" />
+                                <TextBlock
+                                    Grid.Row="3"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('AlwaysNotifyDescription3')}"
+                                    TextWrapping="Wrap" />
+
+                                <TextBlock
+                                    Grid.Row="4"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('AlwaysNotifyDescription4')}"
+                                    TextWrapping="Wrap" />
+                            </Grid>
+
+                            <Grid RowSpacing="3" Visibility="{x:Bind GetNotifyModeVisibility(SelectedNotifyMode.SelectedValue, NotifyModeList[1].SelectedValue), Mode=OneWay}">
+
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock
+                                    Grid.Row="0"
+                                    FontSize="16"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('Notify')}" />
+
+                                <TextBlock
+                                    Grid.Row="1"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyDescription1')}"
+                                    TextWrapping="Wrap" />
+
+                                <TextBlock
+                                    Grid.Row="2"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyDescription2')}"
+                                    TextWrapping="Wrap" />
+
+                                <TextBlock
+                                    Grid.Row="3"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyDescription3')}"
+                                    TextWrapping="Wrap" />
+                            </Grid>
+
+                            <Grid RowSpacing="3" Visibility="{x:Bind GetNotifyModeVisibility(SelectedNotifyMode.SelectedValue, NotifyModeList[2].SelectedValue), Mode=OneWay}">
+
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock
+                                    Grid.Row="0"
+                                    FontSize="16"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyWithoutDimming')}" />
+
+                                <TextBlock
+                                    Grid.Row="1"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyWithoutDimmingDescription1')}"
+                                    TextWrapping="Wrap" />
+
+                                <TextBlock
+                                    Grid.Row="2"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyWithoutDimmingDescription2')}"
+                                    TextWrapping="Wrap" />
+
+                                <TextBlock
+                                    Grid.Row="3"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyWithoutDimmingDescription3')}"
+                                    TextWrapping="Wrap" />
+                            </Grid>
+
+                            <Grid RowSpacing="3" Visibility="{x:Bind GetNotifyModeVisibility(SelectedNotifyMode.SelectedValue, NotifyModeList[3].SelectedValue), Mode=OneWay}">
+
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock
+                                    Grid.Row="0"
+                                    FontSize="16"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NeverNotify')}" />
+
+                                <TextBlock
+                                    Grid.Row="1"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NeverNotifyDescription1')}"
+                                    TextWrapping="Wrap" />
+
+                                <TextBlock
+                                    Grid.Row="2"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NeverNotifyDescription2')}"
+                                    TextWrapping="Wrap" />
+
+                                <TextBlock
+                                    Grid.Row="3"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NeverNotifyDescription3')}"
+                                    TextWrapping="Wrap" />
+
+                                <TextBlock
+                                    Grid.Row="4"
+                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NeverNotifyDescription4')}"
+                                    TextWrapping="Wrap" />
+                            </Grid>
                         </Grid>
-
-                        <Grid RowSpacing="3" Visibility="{x:Bind GetNotifyModeVisibility(SelectedNotifyMode.SelectedValue, NotifyModeList[1].SelectedValue), Mode=OneWay}">
-
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-
-                            <TextBlock
-                                Grid.Row="0"
-                                FontSize="16"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('Notify')}" />
-
-                            <TextBlock
-                                Grid.Row="1"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyDescription1')}"
-                                TextWrapping="Wrap" />
-
-                            <TextBlock
-                                Grid.Row="2"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyDescription2')}"
-                                TextWrapping="Wrap" />
-
-                            <TextBlock
-                                Grid.Row="3"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyDescription3')}"
-                                TextWrapping="Wrap" />
-                        </Grid>
-
-                        <Grid RowSpacing="3" Visibility="{x:Bind GetNotifyModeVisibility(SelectedNotifyMode.SelectedValue, NotifyModeList[2].SelectedValue), Mode=OneWay}">
-
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-
-                            <TextBlock
-                                Grid.Row="0"
-                                FontSize="16"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyWithoutDimming')}" />
-
-                            <TextBlock
-                                Grid.Row="1"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyWithoutDimmingDescription1')}"
-                                TextWrapping="Wrap" />
-
-                            <TextBlock
-                                Grid.Row="2"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyWithoutDimmingDescription2')}"
-                                TextWrapping="Wrap" />
-
-                            <TextBlock
-                                Grid.Row="3"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NotifyWithoutDimmingDescription3')}"
-                                TextWrapping="Wrap" />
-                        </Grid>
-
-                        <Grid RowSpacing="3" Visibility="{x:Bind GetNotifyModeVisibility(SelectedNotifyMode.SelectedValue, NotifyModeList[3].SelectedValue), Mode=OneWay}">
-
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-
-                            <TextBlock
-                                Grid.Row="0"
-                                FontSize="16"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NeverNotify')}" />
-
-                            <TextBlock
-                                Grid.Row="1"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NeverNotifyDescription1')}"
-                                TextWrapping="Wrap" />
-
-                            <TextBlock
-                                Grid.Row="2"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NeverNotifyDescription2')}"
-                                TextWrapping="Wrap" />
-
-                            <TextBlock
-                                Grid.Row="3"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NeverNotifyDescription3')}"
-                                TextWrapping="Wrap" />
-
-                            <TextBlock
-                                Grid.Row="4"
-                                Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NeverNotifyDescription4')}"
-                                TextWrapping="Wrap" />
-                        </Grid>
-                    </Grid>
-                </StackPanel>
-            </Expander>
+                    </customcontrol:SettingsCard>
+                </customcontrol:SettingsExpander.Items>
+            </customcontrol:SettingsExpander>
 
             <!--  后台应用设置  -->
-            <Grid
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('BackgroundAppsSettingsDescription')}"
+                Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('BackgroundAppsSettings')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                    FontSize="16"
-                    Glyph="&#xEF1F;" />
-
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
-
-                    <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('BackgroundAppsSettings')}" />
-
-                    <TextBlock
-                        x:Name="BackgroundAppsSettingsDescriptionTextBlock"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('BackgroundAppsSettingsDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
-
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('BackgroundAppsSettingsDescription')}" Visibility="{x:Bind PowerModeSettingsDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
-                </StackPanel>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xEF1F;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
                 <ToggleSwitch
-                    Grid.Column="2"
                     IsOn="{x:Bind IsBackgroundAppsTaskEnabled, Mode=OneWay}"
                     OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('BackgroundAppsSettingsOffContent')}"
                     OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('BackgroundAppsSettingsOnContent')}"
                     Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                     Toggled="{x:Bind OnBackgroundAppsTaskToggled}" />
-            </Grid>
+            </customcontrol:SettingsCard>
 
             <!--  系统保留存储  -->
-            <Grid
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('SystemReservedStorageDescription')}"
+                Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('SystemReservedStorage')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xEDA2;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                    FontSize="16"
-                    Glyph="&#xEDA2;" />
+                <StackPanel Orientation="Horizontal">
+                    <Button
+                        Width="32"
+                        Height="32"
+                        Margin="0,0,6,0"
+                        Padding="0"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('ShowOptions')}">
 
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
+                        <FontIcon FontSize="14" Glyph="&#xE712;" />
 
-                    <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('SystemReservedStorage')}" />
+                        <Button.Flyout>
+                            <MenuFlyout Placement="Bottom">
+                                <MenuFlyoutItem Click="{x:Bind OnOpenSystemStorageSettingsClicked}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('OpenSystemSettings')}">
+                                    <MenuFlyoutItem.Icon>
+                                        <AnimatedIcon>
+                                            <AnimatedIcon.Source>
+                                                <animatedvisuals:AnimatedSettingsVisualSource />
+                                            </AnimatedIcon.Source>
+                                            <AnimatedIcon.FallbackIconSource>
+                                                <FontIconSource Glyph="&#xE713;" />
+                                            </AnimatedIcon.FallbackIconSource>
+                                        </AnimatedIcon>
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
 
-                    <TextBlock
-                        x:Name="SystemReservedStorageDescriptionTextBlock"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('SystemReservedStorageDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
+                                <MenuFlyoutItem Click="{x:Bind OnLearnSystemReservedStorageClicked}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('LearnSystemReservedStorage')}">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE8A7;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
 
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('SystemReservedStorageDescription')}" Visibility="{x:Bind SystemReservedStorageDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
+                    <ProgressRing
+                        Width="30"
+                        Height="30"
+                        Margin="0,0,10,0"
+                        IsActive="{x:Bind IsSystemReservedStorageLoadingOrUpdating, Mode=OneWay}"
+                        Visibility="{x:Bind IsSystemReservedStorageLoadingOrUpdating, Mode=OneWay}" />
+
+                    <ToggleSwitch
+                        IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsSystemReservedStorageLoadingOrUpdating), Mode=OneWay}"
+                        IsOn="{x:Bind IsSystemReservedStorageEnabled, Mode=OneWay}"
+                        OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('SystemReservedStorageOffContent')}"
+                        OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('SystemReservedStorageOnContent')}"
+                        Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
+                        Toggled="{x:Bind OnSystemReservedStorageToggled}" />
                 </StackPanel>
-
-                <Button
-                    Grid.Column="2"
-                    Width="32"
-                    Height="32"
-                    Margin="0,0,6,0"
-                    Padding="0"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('ShowOptions')}">
-
-                    <FontIcon FontSize="14" Glyph="&#xE712;" />
-
-                    <Button.Flyout>
-                        <MenuFlyout Placement="Bottom">
-                            <MenuFlyoutItem Click="{x:Bind OnOpenSystemStorageSettingsClicked}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('OpenSystemSettings')}">
-                                <MenuFlyoutItem.Icon>
-                                    <AnimatedIcon>
-                                        <AnimatedIcon.Source>
-                                            <animatedvisuals:AnimatedSettingsVisualSource />
-                                        </AnimatedIcon.Source>
-                                        <AnimatedIcon.FallbackIconSource>
-                                            <FontIconSource Glyph="&#xE713;" />
-                                        </AnimatedIcon.FallbackIconSource>
-                                    </AnimatedIcon>
-                                </MenuFlyoutItem.Icon>
-                            </MenuFlyoutItem>
-
-                            <MenuFlyoutItem Click="{x:Bind OnLearnSystemReservedStorageClicked}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('LearnSystemReservedStorage')}">
-                                <MenuFlyoutItem.Icon>
-                                    <FontIcon Glyph="&#xE8A7;" />
-                                </MenuFlyoutItem.Icon>
-                            </MenuFlyoutItem>
-                        </MenuFlyout>
-                    </Button.Flyout>
-                </Button>
-
-                <ProgressRing
-                    Grid.Column="3"
-                    Width="30"
-                    Height="30"
-                    Margin="0,0,10,0"
-                    IsActive="{x:Bind IsSystemReservedStorageLoadingOrUpdating, Mode=OneWay}"
-                    Visibility="{x:Bind IsSystemReservedStorageLoadingOrUpdating, Mode=OneWay}" />
-
-                <ToggleSwitch
-                    Grid.Column="4"
-                    IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsSystemReservedStorageLoadingOrUpdating), Mode=OneWay}"
-                    IsOn="{x:Bind IsSystemReservedStorageEnabled, Mode=OneWay}"
-                    OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('SystemReservedStorageOffContent')}"
-                    OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('SystemReservedStorageOnContent')}"
-                    Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
-                    Toggled="{x:Bind OnSystemReservedStorageToggled}" />
-            </Grid>
+            </customcontrol:SettingsCard>
 
             <!--  基于虚拟化的安全  -->
-            <Grid
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('VirtualizationBasedSecurityDescription')}"
+                Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('VirtualizationBasedSecurity')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE964;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                    FontSize="16"
-                    Glyph="&#xE964;" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button
+                        Width="32"
+                        Height="32"
+                        Padding="0"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('ShowOptions')}">
 
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
+                        <FontIcon FontSize="14" Glyph="&#xE712;" />
 
-                    <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('VirtualizationBasedSecurity')}" />
+                        <Button.Flyout>
+                            <MenuFlyout Placement="Bottom">
+                                <MenuFlyoutItem Click="{x:Bind OnLearnVBSClicked}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('LearnVBS')}">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE8A7;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
 
-                    <TextBlock
-                        x:Name="VirtualizationBasedSecurityDescriptionTextBlock"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('VirtualizationBasedSecurityDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
-
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('VirtualizationBasedSecurityDescription')}" Visibility="{x:Bind VirtualizationBasedSecurityDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
+                    <ToggleSwitch
+                        IsOn="{x:Bind IsVirtualizationBasedSecurityEnabled, Mode=OneWay}"
+                        OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('VirtualizationBasedSecurityOffContent')}"
+                        OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('VirtualizationBasedSecurityOnContent')}"
+                        Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
+                        Toggled="{x:Bind OnVirtualizationBasedSecurityToggled}" />
                 </StackPanel>
-
-                <Button
-                    Grid.Column="2"
-                    Width="32"
-                    Height="32"
-                    Margin="0,0,6,0"
-                    Padding="0"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('ShowOptions')}">
-
-                    <FontIcon FontSize="14" Glyph="&#xE712;" />
-
-                    <Button.Flyout>
-                        <MenuFlyout Placement="Bottom">
-                            <MenuFlyoutItem Click="{x:Bind OnLearnVBSClicked}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('LearnVBS')}">
-                                <MenuFlyoutItem.Icon>
-                                    <FontIcon Glyph="&#xE8A7;" />
-                                </MenuFlyoutItem.Icon>
-                            </MenuFlyoutItem>
-                        </MenuFlyout>
-                    </Button.Flyout>
-                </Button>
-
-                <ToggleSwitch
-                    Grid.Column="3"
-                    IsOn="{x:Bind IsVirtualizationBasedSecurityEnabled, Mode=OneWay}"
-                    OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('VirtualizationBasedSecurityOffContent')}"
-                    OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('VirtualizationBasedSecurityOnContent')}"
-                    Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
-                    Toggled="{x:Bind OnVirtualizationBasedSecurityToggled}" />
-            </Grid>
+            </customcontrol:SettingsCard>
 
             <!--  网卡负载设置  -->
-            <Grid
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NICOffloadSettingsDescription')}"
+                Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NICOffloadSettings')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xEDA3;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                    FontSize="16"
-                    Glyph="&#xEDA3;" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button
+                        Width="32"
+                        Height="32"
+                        Padding="0"
+                        CornerRadius="{StaticResource ControlCornerRadius}"
+                        ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('ShowOptions')}">
 
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
+                        <FontIcon FontSize="14" Glyph="&#xE712;" />
 
-                    <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NICOffloadSettings')}" />
+                        <Button.Flyout>
+                            <MenuFlyout Placement="Bottom">
+                                <MenuFlyoutItem Click="{x:Bind OnLearnNICOffloadClicked}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('LearnNICOffload')}">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE8A7;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
 
-                    <TextBlock
-                        x:Name="NICOffloadSettingsDescriptionTextBlock"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NICOffloadSettingsDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
-
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NICOffloadSettingsDescription')}" Visibility="{x:Bind NICOffloadSettingsDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
+                    <ToggleSwitch
+                        IsOn="{x:Bind IsNICOffloadSettingsEnabled, Mode=OneWay}"
+                        OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NICOffloadSettingsOffContent')}"
+                        OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NICOffloadSettingsOnContent')}"
+                        Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
+                        Toggled="{x:Bind OnNICOffloadSettingsToggled}" />
                 </StackPanel>
-
-                <Button
-                    Grid.Column="2"
-                    Width="32"
-                    Height="32"
-                    Margin="0,0,6,0"
-                    Padding="0"
-                    CornerRadius="{StaticResource ControlCornerRadius}"
-                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('ShowOptions')}">
-
-                    <FontIcon FontSize="14" Glyph="&#xE712;" />
-
-                    <Button.Flyout>
-                        <MenuFlyout Placement="Bottom">
-                            <MenuFlyoutItem Click="{x:Bind OnLearnNICOffloadClicked}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('LearnNICOffload')}">
-                                <MenuFlyoutItem.Icon>
-                                    <FontIcon Glyph="&#xE8A7;" />
-                                </MenuFlyoutItem.Icon>
-                            </MenuFlyoutItem>
-                        </MenuFlyout>
-                    </Button.Flyout>
-                </Button>
-
-                <ToggleSwitch
-                    Grid.Column="3"
-                    IsOn="{x:Bind IsNICOffloadSettingsEnabled, Mode=OneWay}"
-                    OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NICOffloadSettingsOffContent')}"
-                    OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('NICOffloadSettingsOnContent')}"
-                    Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
-                    Toggled="{x:Bind OnNICOffloadSettingsToggled}" />
-            </Grid>
+            </customcontrol:SettingsCard>
 
             <!--  关闭唤醒任务  -->
-            <Grid
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('CloseWakeUpTaskDescription')}"
+                Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('CloseWakeUpTask')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE708;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                    FontSize="16"
-                    Glyph="&#xE708;" />
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <InfoBadge
+                        Style="{StaticResource InformationalValueInfoBadgeStyle}"
+                        ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('WakeUpTaskEmpty')}"
+                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(WakeUpTaskCollection.Count), Mode=OneWay}"
+                        Value="{x:Bind WakeUpTaskCollection.Count, Mode=OneWay}" />
 
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
-
-                    <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('CloseWakeUpTask')}" />
-
-                    <TextBlock
-                        x:Name="CloseWakeUpTaskDescriptionTextBlock"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('CloseWakeUpTaskDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
+                    <InfoBadge
+                        Style="{StaticResource CautionValueInfoBadgeStyle}"
+                        Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(WakeUpTaskCollection.Count), Mode=OneWay}"
+                        Value="{x:Bind WakeUpTaskCollection.Count, Mode=OneWay}">
 
                         <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('CloseWakeUpTaskDescription')}" Visibility="{x:Bind CloseWakeUpTaskDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
+                            <ToolTip>
+                                <StackPanel>
+                                    <TextBlock
+                                        FontSize="12"
+                                        FontWeight="SemiBold"
+                                        Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('WaskUpTaskExisted')}" />
+
+                                    <ListView ItemsSource="{x:Bind WakeUpTaskCollection}">
+                                        <ListView.ItemContainerStyle>
+                                            <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                                <Setter Property="MinHeight" Value="0" />
+                                                <Setter Property="Padding" Value="0" />
+                                                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <Setter Property="FontSize" Value="12" />
+                                            </Style>
+                                        </ListView.ItemContainerStyle>
+
+                                        <ListView.ItemContainerTransitions>
+                                            <TransitionCollection />
+                                        </ListView.ItemContainerTransitions>
+                                    </ListView>
+                                </StackPanel>
+                            </ToolTip>
                         </ToolTipService.ToolTip>
-                    </TextBlock>
+                    </InfoBadge>
+
+                    <Button Click="{x:Bind OnCloseWakeUpTaskClicked}" CornerRadius="{StaticResource ControlCornerRadius}">
+                        <Grid>
+                            <TextBlock Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('Close')}" Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(IsClosingWakeUpTask), Mode=OneWay}" />
+
+                            <ProgressRing
+                                Width="20"
+                                Height="20"
+                                IsActive="{x:Bind IsClosingWakeUpTask, Mode=OneWay}"
+                                Visibility="{x:Bind IsClosingWakeUpTask, Mode=OneWay}" />
+                        </Grid>
+                    </Button>
                 </StackPanel>
-
-                <InfoBadge
-                    Grid.Column="2"
-                    Style="{StaticResource InformationalValueInfoBadgeStyle}"
-                    ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('WakeUpTaskEmpty')}"
-                    Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityReverseConvert(WakeUpTaskCollection.Count), Mode=OneWay}"
-                    Value="{x:Bind WakeUpTaskCollection.Count, Mode=OneWay}" />
-
-                <InfoBadge
-                    Grid.Column="2"
-                    Style="{StaticResource CautionValueInfoBadgeStyle}"
-                    Visibility="{x:Bind converter:ValueConverterHelper.IntToVisibilityConvert(WakeUpTaskCollection.Count), Mode=OneWay}"
-                    Value="{x:Bind WakeUpTaskCollection.Count, Mode=OneWay}">
-
-                    <ToolTipService.ToolTip>
-                        <ToolTip>
-                            <StackPanel>
-                                <TextBlock
-                                    FontSize="12"
-                                    FontWeight="SemiBold"
-                                    Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('WaskUpTaskExisted')}" />
-
-                                <ListView ItemsSource="{x:Bind WakeUpTaskCollection}">
-                                    <ListView.ItemContainerStyle>
-                                        <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
-                                            <Setter Property="MinHeight" Value="0" />
-                                            <Setter Property="Padding" Value="0" />
-                                            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
-                                            <Setter Property="FontSize" Value="12" />
-                                        </Style>
-                                    </ListView.ItemContainerStyle>
-
-                                    <ListView.ItemContainerTransitions>
-                                        <TransitionCollection />
-                                    </ListView.ItemContainerTransitions>
-                                </ListView>
-                            </StackPanel>
-                        </ToolTip>
-                    </ToolTipService.ToolTip>
-                </InfoBadge>
-
-                <Button
-                    Grid.Column="3"
-                    Margin="5,0,0,0"
-                    Click="{x:Bind OnCloseWakeUpTaskClicked}"
-                    CornerRadius="{StaticResource ControlCornerRadius}">
-
-                    <Grid>
-                        <TextBlock Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('Close')}" Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(IsClosingWakeUpTask), Mode=OneWay}" />
-
-                        <ProgressRing
-                            Width="20"
-                            Height="20"
-                            IsActive="{x:Bind IsClosingWakeUpTask, Mode=OneWay}"
-                            Visibility="{x:Bind IsClosingWakeUpTask, Mode=OneWay}" />
-                    </Grid>
-                </Button>
-            </Grid>
+            </customcontrol:SettingsCard>
 
             <!--  重启显卡驱动  -->
-            <Grid
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('RestartGraphicsDriverDescription')}"
+                Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('RestartGraphicsDriver')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE7F4;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                    FontSize="16"
-                    Glyph="&#xE7F4;" />
-
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
-
-                    <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('RestartGraphicsDriver')}" />
-
-                    <TextBlock
-                        x:Name="RestartGraphicsDriverDescriptionTextBlock"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('RestartGraphicsDriverDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
-
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('RestartGraphicsDriverDescription')}" Visibility="{x:Bind RestartGraphicsDriverDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
-                </StackPanel>
-
-                <Button
-                    Grid.Column="2"
-                    Click="{x:Bind OnRestartGraphicsDriverClicked}"
-                    CornerRadius="{StaticResource ControlCornerRadius}">
-
+                <Button Click="{x:Bind OnRestartGraphicsDriverClicked}" CornerRadius="{StaticResource ControlCornerRadius}">
                     <Grid>
                         <TextBlock Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('Restart')}" Visibility="{x:Bind converter:ValueConverterHelper.BooleanToVisibilityReverseConvert(IsRestartingGraphicsDriver), Mode=OneWay}" />
 
@@ -1108,163 +645,56 @@
                             Visibility="{x:Bind IsRestartingGraphicsDriver, Mode=OneWay}" />
                     </Grid>
                 </Button>
-            </Grid>
+            </customcontrol:SettingsCard>
 
             <!--  上帝模式设置  -->
-            <Grid
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('GodModeSettingsDescription')}"
+                Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('GodModeSettings')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE902;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                    FontSize="16"
-                    Glyph="&#xE902;" />
-
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
-
-                    <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('GodModeSettings')}" />
-
-                    <TextBlock
-                        x:Name="GodModeSettingsDescriptionTextBlock"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('GodModeSettingsDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
-
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('GodModeSettingsDescription')}" Visibility="{x:Bind GodModeSettingsDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
-                </StackPanel>
-
-                <Button
-                    Grid.Column="2"
-                    Click="{x:Bind OnCreateGodModeClicked}"
-                    Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('Create')}" />
-            </Grid>
+                <Button Click="{x:Bind OnCreateGodModeClicked}" Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('Create')}" />
+            </customcontrol:SettingsCard>
 
             <!--  Windows 照片查看器设置  -->
-            <Grid
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('WindowsPhotoViewerSettingsDescription')}"
+                Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('WindowsPhotoViewerSettings')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                    FontSize="16"
-                    Glyph="&#xE91B;" />
-
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
-
-                    <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('WindowsPhotoViewerSettings')}" />
-
-                    <TextBlock
-                        x:Name="WindowsPhotoViewerSettingsDescriptionTextBlock"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('WindowsPhotoViewerSettingsDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
-
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('WindowsPhotoViewerSettingsDescription')}" Visibility="{x:Bind WindowsPhotoViewerSettingsDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
-                </StackPanel>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE91B;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
                 <ToggleSwitch
-                    Grid.Column="2"
                     IsOn="{x:Bind IsWindowsPhotoViewerEnabled, Mode=OneWay}"
                     OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('WindowsPhotoViewerSettingsOffContent')}"
                     OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('WindowsPhotoViewerSettingsOnContent')}"
                     Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                     Toggled="{x:Bind OnWindowsPhotoViewerSettingsToggled}" />
-            </Grid>
+            </customcontrol:SettingsCard>
 
             <!--  用于内置管理员帐户的管理员批准模式  -->
-            <Grid
-                Height="60"
-                Margin="0,0,0,2"
-                Padding="16,0"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{StaticResource ControlCornerRadius}">
+            <customcontrol:SettingsCard
+                Description="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('ApprovalModeForBuiltinAdministratorAccountDescription')}"
+                Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('ApprovalModeForBuiltinAdministratorAccount')}"
+                Style="{StaticResource DefaultSettingsCardStyle}">
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <FontIcon
-                    Grid.Column="0"
-                    Margin="0,0,12,0"
-                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                    FontSize="16"
-                    Glyph="&#xE7EF;" />
-
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Vertical">
-
-                    <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('ApprovalModeForBuiltinAdministratorAccount')}" />
-
-                    <TextBlock
-                        x:Name="ApprovalModeForBuiltinAdministratorAccountDescriptionTextBlock"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('ApprovalModeForBuiltinAdministratorAccountDescription')}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap">
-
-                        <ToolTipService.ToolTip>
-                            <ToolTip Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('ApprovalModeForBuiltinAdministratorAccountDescription')}" Visibility="{x:Bind ApprovalModeForBuiltinAdministratorAccountDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                        </ToolTipService.ToolTip>
-                    </TextBlock>
-                </StackPanel>
+                <customcontrol:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE7EF;" />
+                </customcontrol:SettingsCard.HeaderIcon>
 
                 <ToggleSwitch
-                    Grid.Column="2"
                     IsOn="{x:Bind IsApprovalModeForBuiltinAdministratorAccountEnabled, Mode=OneWay}"
                     OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('ApprovalModeForBuiltinAdministratorAccountOffContent')}"
                     OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('ApprovalModeForBuiltinAdministratorAccountOnContent')}"
                     Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                     Toggled="{x:Bind OnApprovalModeForBuiltinAdministratorAccountSettingsToggled}" />
-            </Grid>
+            </customcontrol:SettingsCard>
         </StackPanel>
     </ScrollViewer>
 </Page>

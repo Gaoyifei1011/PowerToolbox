@@ -4,11 +4,11 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:animatedvisuals="using:Microsoft.UI.Xaml.Controls.AnimatedVisuals"
     xmlns:converter="using:PowerToolbox.Helpers.Converters"
+    xmlns:customcontrol="using:PowerToolbox.Views.CustomControls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:model="using:PowerToolbox.Models"
     xmlns:rootservice="using:PowerToolbox.Services.Root"
-    xmlns:system="using:System"
     NavigationCacheMode="Enabled"
     mc:Ignorable="d">
 
@@ -47,18 +47,10 @@
             VerticalScrollBarVisibility="Auto"
             VerticalScrollMode="Auto">
 
-            <Grid Margin="0,0,0,40">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+            <StackPanel Margin="0,0,0,30">
 
                 <!--  系统主题信息显示  -->
                 <Grid
-                    Grid.Row="0"
                     Width="335"
                     Height="188"
                     Margin="0,0,0,10"
@@ -129,9 +121,8 @@
 
                 <!--  未自动设置开机启动提示  -->
                 <InfoBar
-                    Grid.Row="1"
                     Height="50"
-                    Margin="30,0,30,3"
+                    Margin="30,0,30,2"
                     CloseButtonClick="{x:Bind OnCloseInfoBarClicked}"
                     IsOpen="True"
                     Message="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('StartupTaskNotEnabled')}"
@@ -148,72 +139,35 @@
                 </InfoBar>
 
                 <!--  系统主题设置  -->
-                <Expander
-                    Grid.Row="2"
-                    Margin="30,0,30,3"
-                    Padding="0"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    IsExpanded="True">
+                <customcontrol:SettingsExpander
+                    Margin="30,0,30,2"
+                    Header="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('SystemThemeSettings')}"
+                    IsExpanded="True"
+                    Style="{StaticResource DefaultSettingsExpanderStyle}">
 
-                    <Expander.Header>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
+                    <customcontrol:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE770;" />
+                    </customcontrol:SettingsExpander.HeaderIcon>
 
-                            <FontIcon
-                                Grid.Column="0"
-                                Margin="0,0,12,0"
-                                FontSize="16"
-                                Glyph="&#xE770;" />
+                    <SplitButton
+                        Margin="0,0,10,0"
+                        Click="{x:Bind OnRefreshClicked}"
+                        Content="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('Refresh')}">
 
-                            <TextBlock
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('SystemThemeSettings')}" />
+                        <SplitButton.Flyout>
+                            <MenuFlyout Placement="Bottom">
+                                <MenuFlyoutItem Click="{x:Bind OnOpenPersonalizeClicked}" Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('Personalize')}">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE771;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </SplitButton.Flyout>
+                    </SplitButton>
 
-                            <SplitButton
-                                Grid.Column="2"
-                                Click="{x:Bind OnRefreshClicked}"
-                                Content="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('Refresh')}">
-
-                                <SplitButton.Flyout>
-                                    <MenuFlyout Placement="Bottom">
-                                        <MenuFlyoutItem Click="{x:Bind OnOpenPersonalizeClicked}" Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('Personalize')}">
-                                            <MenuFlyoutItem.Icon>
-                                                <FontIcon Glyph="&#xE771;" />
-                                            </MenuFlyoutItem.Icon>
-                                        </MenuFlyoutItem>
-                                    </MenuFlyout>
-                                </SplitButton.Flyout>
-                            </SplitButton>
-                        </Grid>
-                    </Expander.Header>
-
-                    <StackPanel Padding="0">
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('SystemThemeStyle')}" />
-
+                    <customcontrol:SettingsExpander.Items>
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('SystemThemeStyle')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                             <ComboBox
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
                                 ItemsSource="{x:Bind SystemThemeStyleCollection}"
                                 SelectedItem="{x:Bind SelectedSystemThemeStyle, Mode=OneWay}"
                                 SelectionChanged="{x:Bind OnSystemThemeStyleSelectionChanged}"
@@ -225,29 +179,10 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                        </Grid>
+                        </customcontrol:SettingsCard>
 
-                        <MenuFlyoutSeparator />
-
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AppThemeStyle')}" />
-
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AppThemeStyle')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                             <ComboBox
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
                                 ItemsSource="{x:Bind AppThemeStyleCollection}"
                                 SelectedItem="{x:Bind SelectedAppThemeStyle, Mode=OneWay}"
                                 SelectionChanged="{x:Bind OnAppThemeStyleSelectionChanged}"
@@ -259,180 +194,95 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                        </Grid>
+                        </customcontrol:SettingsCard>
 
-                        <MenuFlyoutSeparator />
-
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('ShowThemeColorInStartAndTaskbar')}" />
-
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('ShowThemeColorInStartAndTaskbar')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                             <ToggleSwitch
-                                Grid.Column="1"
                                 IsEnabled="{x:Bind IsShowThemeColorInStartAndTaskbarEnabled, Mode=OneWay}"
                                 IsOn="{x:Bind IsShowThemeColorInStartAndTaskbar, Mode=OneWay}"
                                 OffContent="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('ShowThemeColorInStartAndTaskbarOffContent')}"
                                 OnContent="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('ShowThemeColorInStartAndTaskbarOnContent')}"
                                 Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                                 Toggled="{x:Bind OnShowThemeColorInStartAndTaskbarToggled}" />
-                        </Grid>
-                    </StackPanel>
-                </Expander>
+                        </customcontrol:SettingsCard>
+                    </customcontrol:SettingsExpander.Items>
+                </customcontrol:SettingsExpander>
 
                 <!--  自动切换主题设置  -->
-                <Expander
-                    Grid.Row="3"
-                    Margin="30,0,30,3"
-                    Padding="0"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    IsExpanded="True">
+                <customcontrol:SettingsExpander
+                    Margin="30,0,30,2"
+                    Header="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoThemeSwitchSettings')}"
+                    IsExpanded="True"
+                    Style="{StaticResource DefaultSettingsExpanderStyle}">
 
-                    <Expander.Header>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
+                    <customcontrol:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE790;" />
+                    </customcontrol:SettingsExpander.HeaderIcon>
 
-                            <FontIcon
-                                Grid.Column="0"
-                                Margin="0,0,12,0"
-                                FontSize="16"
-                                Glyph="&#xE790;" />
+                    <SplitButton
+                        Margin="0,0,10,0"
+                        Click="{x:Bind OnSaveClicked}"
+                        Content="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('Save')}"
+                        ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('SaveToolTip')}">
 
-                            <TextBlock
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoThemeSwitchSettings')}" />
+                        <SplitButton.Flyout>
+                            <MenuFlyout Placement="Bottom">
+                                <MenuFlyoutItem Click="{x:Bind OnRestoreDefaultClicked}" Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('RestoreDefault')}">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE777;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </SplitButton.Flyout>
+                    </SplitButton>
 
-                            <SplitButton
-                                Grid.Column="2"
-                                Click="{x:Bind OnSaveClicked}"
-                                Content="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('Save')}"
-                                ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('SaveToolTip')}">
-
-                                <SplitButton.Flyout>
-                                    <MenuFlyout Placement="Bottom">
-                                        <MenuFlyoutItem Click="{x:Bind OnRestoreDefaultClicked}" Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('RestoreDefault')}">
-                                            <MenuFlyoutItem.Icon>
-                                                <FontIcon Glyph="&#xE777;" />
-                                            </MenuFlyoutItem.Icon>
-                                        </MenuFlyoutItem>
-                                    </MenuFlyout>
-                                </SplitButton.Flyout>
-                            </SplitButton>
-                        </Grid>
-                    </Expander.Header>
-
-                    <StackPanel Padding="0">
+                    <customcontrol:SettingsExpander.Items>
                         <!--  是否启用自动切换主题模式  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoThemeSwitchEnable')}" />
-
-                            <HyperlinkButton
-                                Grid.Column="1"
-                                Margin="0,0,6,0"
-                                Click="{x:Bind OnOpenAutoSwitchProgramClicked}"
-                                Content="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('OpenAutoSwitchProgram')}"
-                                Visibility="{x:Bind IsAutoThemeSwitchEnable, Mode=OneWay}" />
-
-                            <ToggleSwitch
-                                Grid.Column="2"
-                                IsOn="{x:Bind IsAutoThemeSwitchEnable, Mode=OneWay}"
-                                OffContent="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoThemeSwitchEnableOffContent')}"
-                                OnContent="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoThemeSwitchEnableOnContent')}"
-                                Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
-                                Toggled="{x:Bind OnAutoThemeSwitchEnableToggled}" />
-                        </Grid>
-
-                        <StackPanel Visibility="{x:Bind IsAutoThemeSwitchEnable, Mode=OneWay}">
-
-                            <MenuFlyoutSeparator />
-
-                            <!--  自动切换主题类型  -->
-                            <Grid
-                                Height="52"
-                                Padding="44,0,16,0"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Center">
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock
-                                    Grid.Column="0"
-                                    VerticalAlignment="Center"
-                                    Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoThemeSwitchType')}" />
-
-                                <ComboBox
-                                    Grid.Column="1"
-                                    VerticalAlignment="Center"
-                                    ItemsSource="{x:Bind AutoThemeSwitchTypeCollection}"
-                                    SelectedItem="{x:Bind SelectedAutoThemeSwitchType, Mode=OneWay}"
-                                    SelectionChanged="{x:Bind OnAutoThemeSwitchTypeSelectionChanged}"
-                                    Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
-
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate x:DataType="model:ComboBoxItemModel">
-                                            <TextBlock Text="{x:Bind DisplayMember}" />
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                            </Grid>
-
-                            <MenuFlyoutSeparator />
-
-                            <!--  自动切换系统主题  -->
-                            <Grid
-                                Height="52"
-                                Padding="44,0,16,0"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Center">
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock
-                                    Grid.Column="0"
-                                    VerticalAlignment="Center"
-                                    Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoSwitchSystemTheme')}" />
-
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoThemeSwitchEnable')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
+                            <StackPanel Orientation="Horizontal">
                                 <HyperlinkButton
-                                    Grid.Column="1"
+                                    Margin="0,0,6,0"
+                                    Click="{x:Bind OnOpenAutoSwitchProgramClicked}"
+                                    Content="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('OpenAutoSwitchProgram')}"
+                                    Visibility="{x:Bind IsAutoThemeSwitchEnable, Mode=OneWay}" />
+
+                                <ToggleSwitch
+                                    IsOn="{x:Bind IsAutoThemeSwitchEnable, Mode=OneWay}"
+                                    OffContent="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoThemeSwitchEnableOffContent')}"
+                                    OnContent="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoThemeSwitchEnableOnContent')}"
+                                    Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
+                                    Toggled="{x:Bind OnAutoThemeSwitchEnableToggled}" />
+                            </StackPanel>
+                        </customcontrol:SettingsCard>
+
+                        <!--  自动切换主题类型  -->
+                        <customcontrol:SettingsCard
+                            Header="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoThemeSwitchType')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}"
+                            Visibility="{x:Bind IsAutoThemeSwitchEnable, Mode=OneWay}">
+
+                            <ComboBox
+                                ItemsSource="{x:Bind AutoThemeSwitchTypeCollection}"
+                                SelectedItem="{x:Bind SelectedAutoThemeSwitchType, Mode=OneWay}"
+                                SelectionChanged="{x:Bind OnAutoThemeSwitchTypeSelectionChanged}"
+                                Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
+
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="model:ComboBoxItemModel">
+                                        <TextBlock Text="{x:Bind DisplayMember}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </customcontrol:SettingsCard>
+
+                        <!--  自动切换系统主题  -->
+                        <customcontrol:SettingsCard
+                            Header="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoSwitchSystemTheme')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}"
+                            Visibility="{x:Bind IsAutoThemeSwitchEnable, Mode=OneWay}">
+
+                            <StackPanel Orientation="Horizontal">
+                                <HyperlinkButton
                                     Margin="0,0,6,0"
                                     Click="{x:Bind OnShowSetTimeFlyoutClicked}"
                                     Visibility="{x:Bind GetAutoSwitchSystemThemeTimeVisibility(SelectedAutoThemeSwitchType.SelectedValue, IsAutoSwitchSystemTheme), Mode=OneWay}">
@@ -593,36 +443,22 @@
                                 </HyperlinkButton>
 
                                 <ToggleSwitch
-                                    Grid.Column="2"
                                     IsOn="{x:Bind IsAutoSwitchSystemTheme, Mode=OneWay}"
                                     OffContent="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoSwitchSystemThemeOffContent')}"
                                     OnContent="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoSwitchSystemThemeOnContent')}"
                                     Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                                     Toggled="{x:Bind OnAutoSwitchSystemThemeToggled}" />
-                            </Grid>
+                            </StackPanel>
+                        </customcontrol:SettingsCard>
 
-                            <MenuFlyoutSeparator />
+                        <!--  自动切换应用主题  -->
+                        <customcontrol:SettingsCard
+                            Header="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoSwitchAppTheme')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}"
+                            Visibility="{x:Bind IsAutoThemeSwitchEnable, Mode=OneWay}">
 
-                            <!--  自动切换应用主题  -->
-                            <Grid
-                                Height="52"
-                                Padding="44,0,16,0"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Center">
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock
-                                    Grid.Column="0"
-                                    VerticalAlignment="Center"
-                                    Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoSwitchAppTheme')}" />
-
+                            <StackPanel Orientation="Horizontal">
                                 <HyperlinkButton
-                                    Grid.Column="1"
                                     Margin="0,0,6,0"
                                     Click="{x:Bind OnShowSetTimeFlyoutClicked}"
                                     Visibility="{x:Bind GetAutoSwitchAppThemeTimeVisibility(SelectedAutoThemeSwitchType.SelectedValue, IsAutoSwitchAppTheme), Mode=OneWay}">
@@ -783,70 +619,38 @@
                                 </HyperlinkButton>
 
                                 <ToggleSwitch
-                                    Grid.Column="2"
                                     IsOn="{x:Bind IsAutoSwitchAppTheme, Mode=OneWay}"
                                     OffContent="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoSwitchAppThemeOffContent')}"
                                     OnContent="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('AutoSwitchAppThemeOnContent')}"
                                     Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                                     Toggled="{x:Bind OnAutoSwitchAppThemeToggled}" />
-                            </Grid>
+                            </StackPanel>
+                        </customcontrol:SettingsCard>
 
-                            <MenuFlyoutSeparator />
+                        <!--  切换系统深色主题时显示主题色  -->
+                        <customcontrol:SettingsCard
+                            Header="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('ShowColorInDarkTheme')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}"
+                            Visibility="{x:Bind IsAutoThemeSwitchEnable, Mode=OneWay}">
 
-                            <!--  切换系统深色主题时显示主题色  -->
-                            <Grid
-                                Height="52"
-                                Padding="44,0,16,0"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Center">
+                            <ToggleSwitch
+                                IsOn="{x:Bind IsShowColorInDarkTheme, Mode=OneWay}"
+                                OffContent="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('ShowColorInDarkThemeOffContent')}"
+                                OnContent="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('ShowColorInDarkThemeOnContent')}"
+                                Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
+                                Toggled="{x:Bind OnShowColorInDarkThemeToggled}" />
+                        </customcontrol:SettingsCard>
 
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
+                        <!--  获取位置  -->
+                        <customcontrol:SettingsCard
+                            Header="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('DevicePosition')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}"
+                            Visibility="{x:Bind GetAutoThemeSwitchTypeVisibility(IsAutoThemeSwitchEnable, SelectedAutoThemeSwitchType.SelectedValue, AutoThemeSwitchTypeCollection[1].SelectedValue), Mode=OneWay}">
 
-                                <TextBlock
-                                    Grid.Column="0"
-                                    VerticalAlignment="Center"
-                                    Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('ShowColorInDarkTheme')}" />
-
-                                <ToggleSwitch
-                                    Grid.Column="1"
-                                    IsOn="{x:Bind IsShowColorInDarkTheme, Mode=OneWay}"
-                                    OffContent="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('ShowColorInDarkThemeOffContent')}"
-                                    OnContent="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('ShowColorInDarkThemeOnContent')}"
-                                    Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
-                                    Toggled="{x:Bind OnShowColorInDarkThemeToggled}" />
-                            </Grid>
-
-                            <MenuFlyoutSeparator Visibility="{x:Bind GetAutoThemeSwitchTypeVisibility(SelectedAutoThemeSwitchType.SelectedValue, AutoThemeSwitchTypeCollection[1].SelectedValue), Mode=OneWay}" />
-
-                            <!--  获取位置  -->
-                            <Grid
-                                Height="52"
-                                Padding="44,0,16,0"
-                                HorizontalAlignment="Stretch"
-                                Visibility="{x:Bind GetAutoThemeSwitchTypeVisibility(SelectedAutoThemeSwitchType.SelectedValue, AutoThemeSwitchTypeCollection[1].SelectedValue), Mode=OneWay}">
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock
-                                    Grid.Column="0"
-                                    VerticalAlignment="Center"
-                                    Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('DevicePosition')}" />
-
-                                <HyperlinkButton
-                                    Grid.Column="1"
-                                    Margin="0,0,4,0"
-                                    Click="{x:Bind OnSystemPositionSettingsClicked}"
-                                    Content="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('SystemPositionSettings')}" />
+                            <StackPanel Orientation="Horizontal">
+                                <HyperlinkButton Click="{x:Bind OnSystemPositionSettingsClicked}" Content="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('SystemPositionSettings')}" />
 
                                 <Button
-                                    Grid.Column="2"
                                     Width="32"
                                     Height="32"
                                     Margin="5,0,0,0"
@@ -859,38 +663,22 @@
 
                                     <FontIcon FontSize="14" Glyph="&#xECAF;" />
                                 </Button>
-                            </Grid>
+                            </StackPanel>
+                        </customcontrol:SettingsCard>
 
-                            <MenuFlyoutSeparator Visibility="{x:Bind GetAutoThemeSwitchTypeVisibility(SelectedAutoThemeSwitchType.SelectedValue, AutoThemeSwitchTypeCollection[1].SelectedValue), Mode=OneWay}" />
+                        <!--  时间偏移  -->
+                        <customcontrol:SettingsCard
+                            Header="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('TimeOffset')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}"
+                            Visibility="{x:Bind GetAutoThemeSwitchTypeVisibility(IsAutoThemeSwitchEnable, SelectedAutoThemeSwitchType.SelectedValue, AutoThemeSwitchTypeCollection[1].SelectedValue), Mode=OneWay}">
 
-                            <!--  时间偏移  -->
-                            <Grid
-                                Height="52"
-                                Padding="44,0,16,0"
-                                HorizontalAlignment="Stretch"
-                                Visibility="{x:Bind GetAutoThemeSwitchTypeVisibility(SelectedAutoThemeSwitchType.SelectedValue, AutoThemeSwitchTypeCollection[1].SelectedValue), Mode=OneWay}">
-
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-
+                            <StackPanel Orientation="Horizontal">
                                 <TextBlock
-                                    Grid.Column="0"
-                                    VerticalAlignment="Center"
-                                    Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('TimeOffset')}" />
-
-                                <TextBlock
-                                    Grid.Column="1"
                                     Margin="0,0,5,0"
                                     VerticalAlignment="Center"
                                     Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('Sunrise')}" />
 
                                 <NumberBox
-                                    Grid.Column="2"
                                     Margin="0,0,15,0"
                                     VerticalAlignment="Center"
                                     IsEnabled="{x:Bind GetIsNotPolarRegion(IsPolarDayRegion, IsPolarNightRegion), Mode=OneWay}"
@@ -901,13 +689,11 @@
                                     Value="{x:Bind SunriseOffset, Mode=OneWay}" />
 
                                 <TextBlock
-                                    Grid.Column="3"
                                     Margin="0,0,5,0"
                                     VerticalAlignment="Center"
                                     Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('Sunset')}" />
 
                                 <NumberBox
-                                    Grid.Column="4"
                                     VerticalAlignment="Center"
                                     IsEnabled="{x:Bind GetIsNotPolarRegion(IsPolarDayRegion, IsPolarNightRegion), Mode=OneWay}"
                                     LargeChange="1"
@@ -915,12 +701,17 @@
                                     SpinButtonPlacementMode="Inline"
                                     ValueChanged="{x:Bind OnSunsetOffsetValueChanged}"
                                     Value="{x:Bind SunsetOffset, Mode=OneWay}" />
-                            </Grid>
+                            </StackPanel>
+                        </customcontrol:SettingsCard>
 
-                            <MenuFlyoutSeparator Visibility="{x:Bind GetAutoThemeSwitchTypeVisibility(SelectedAutoThemeSwitchType.SelectedValue, AutoThemeSwitchTypeCollection[1].SelectedValue), Mode=OneWay}" />
+                        <customcontrol:SettingsCard
+                            Padding="56,0,0,0"
+                            HorizontalContentAlignment="Stretch"
+                            ContentAlignment="Vertical"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}"
+                            Visibility="{x:Bind GetAutoThemeSwitchTypeVisibility(IsAutoThemeSwitchEnable, SelectedAutoThemeSwitchType.SelectedValue, AutoThemeSwitchTypeCollection[1].SelectedValue), Mode=OneWay}">
 
-                            <!--  位置 / 日出日落信息展示  -->
-                            <Grid Height="140" Visibility="{x:Bind GetAutoThemeSwitchTypeVisibility(SelectedAutoThemeSwitchType.SelectedValue, AutoThemeSwitchTypeCollection[1].SelectedValue), Mode=OneWay}">
+                            <Grid Height="140">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
@@ -928,7 +719,6 @@
 
                                 <Grid
                                     Grid.Column="0"
-                                    Margin="44,0,0,0"
                                     VerticalAlignment="Center"
                                     RowSpacing="15">
                                     <Grid.RowDefinitions>
@@ -1033,67 +823,57 @@
                                         Y2="0" />
                                 </Grid>
                             </Grid>
-                        </StackPanel>
-                    </StackPanel>
-                </Expander>
+                        </customcontrol:SettingsCard>
+                    </customcontrol:SettingsExpander.Items>
+                </customcontrol:SettingsExpander>
 
                 <!--  小提示  -->
-                <Expander
-                    Grid.Row="4"
-                    Margin="30,0,30,3"
-                    Padding="0"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    IsExpanded="True">
+                <customcontrol:SettingsExpander
+                    Margin="30,0,30,2"
+                    Header="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('Tips')}"
+                    IsExpanded="True"
+                    Style="{StaticResource DefaultSettingsExpanderStyle}">
 
-                    <Expander.Header>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
+                    <customcontrol:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE82F;" />
+                    </customcontrol:SettingsExpander.HeaderIcon>
 
-                            <FontIcon
-                                Grid.Column="0"
-                                Margin="0,0,12,0"
-                                FontSize="16"
-                                Glyph="&#xE82F;" />
+                    <customcontrol:SettingsExpander.Items>
+                        <customcontrol:SettingsCard
+                            Padding="58,10,0,10"
+                            HorizontalContentAlignment="Left"
+                            ContentAlignment="Vertical"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
-                            <TextBlock
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('Tips')}" />
-                        </Grid>
-                    </Expander.Header>
+                            <StackPanel>
+                                <TextBlock
+                                    Margin="0,0,16,5"
+                                    FontSize="14"
+                                    FontWeight="Normal"
+                                    Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('TipContent1')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                    <StackPanel>
-                        <TextBlock
-                            Margin="44,10,16,5"
-                            FontSize="14"
-                            FontWeight="Normal"
-                            Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('TipContent1')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="0,0,16,5"
+                                    FontSize="14"
+                                    FontWeight="Normal"
+                                    Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('TipContent2')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                        <TextBlock
-                            Margin="44,0,16,5"
-                            FontSize="14"
-                            FontWeight="Normal"
-                            Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('TipContent2')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
-
-                        <TextBlock
-                            Margin="44,0,16,10"
-                            FontSize="14"
-                            FontWeight="Normal"
-                            Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('TipContent3')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
-                </Expander>
-            </Grid>
+                                <TextBlock
+                                    Margin="0,0,16,0"
+                                    FontSize="14"
+                                    FontWeight="Normal"
+                                    Text="{x:Bind rootservice:ResourceService.ThemeSwitchResource.GetString('TipContent3')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </customcontrol:SettingsCard>
+                    </customcontrol:SettingsExpander.Items>
+                </customcontrol:SettingsExpander>
+            </StackPanel>
         </ScrollViewer>
     </Grid>
 </Page>

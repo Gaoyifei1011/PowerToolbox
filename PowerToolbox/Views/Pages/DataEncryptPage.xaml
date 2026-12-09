@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converter="using:PowerToolbox.Helpers.Converters"
+    xmlns:customcontrol="using:PowerToolbox.Views.CustomControls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:model="using:PowerToolbox.Models"
@@ -63,7 +64,7 @@
             <Grid
                 Grid.Row="1"
                 Height="140"
-                Margin="0,5,0,3"
+                Margin="0,5,0,2"
                 AllowDrop="True"
                 Background="Transparent"
                 CornerRadius="{StaticResource ControlCornerRadius}"
@@ -127,7 +128,7 @@
             <TextBox
                 Grid.Row="1"
                 Height="140"
-                Margin="0,5,0,3"
+                Margin="0,5,0,2"
                 PlaceholderText="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('EncryptPHText')}"
                 Text="{x:Bind EncryptContent, Mode=OneWay}"
                 TextChanged="{x:Bind OnEncryptContentTextChanged}"
@@ -138,7 +139,7 @@
             <InfoBar
                 Grid.Row="2"
                 Height="50"
-                Margin="0,0,0,3"
+                Margin="0,0,0,2"
                 IsClosable="False"
                 IsIconVisible="True"
                 IsOpen="True"
@@ -275,286 +276,204 @@
             </InfoBar>
 
             <!--  数据加密类型  -->
-            <Expander
+            <customcontrol:SettingsExpander
                 Grid.Row="3"
-                Margin="0,0,0,3"
-                Padding="0"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Stretch"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                Margin="0,0,0,2"
+                Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('DataEncryptType')}"
                 IsExpanded="True">
 
-                <Expander.Header>
-                    <CommandBar
-                        Margin="0,0,-15,0"
+                <customcontrol:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE97C;" />
+                </customcontrol:SettingsExpander.HeaderIcon>
+
+                <CommandBar
+                    VerticalAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    CommandBarOverflowPresenterStyle="{StaticResource CommandBarOverflowPresenterWithSystemBackdropStyle}"
+                    DefaultLabelPosition="Right"
+                    IsDynamicOverflowEnabled="False">
+
+                    <CommandBar.PrimaryCommands>
+                        <AppBarButton
+                            Click="{x:Bind OnStartEncryptClicked}"
+                            IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
+                            Label="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('StartEncrypt')}">
+
+                            <AppBarButton.Icon>
+                                <FontIcon Glyph="&#xE768;" />
+                            </AppBarButton.Icon>
+                        </AppBarButton>
+                    </CommandBar.PrimaryCommands>
+                </CommandBar>
+
+                <customcontrol:SettingsExpander.Items>
+                    <customcontrol:SettingsCard
                         Padding="0"
-                        VerticalAlignment="Center"
-                        VerticalContentAlignment="Center"
-                        CommandBarOverflowPresenterStyle="{StaticResource CommandBarOverflowPresenterWithSystemBackdropStyle}"
-                        DefaultLabelPosition="Right"
-                        IsDynamicOverflowEnabled="False">
+                        HorizontalContentAlignment="Left"
+                        ContentAlignment="Vertical"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
-                        <CommandBar.Content>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
+                        <RadioButtons
+                            Margin="8,0,0,8"
+                            Padding="12,10,0,10"
+                            IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
+                            ItemsSource="{x:Bind DataEncryptTypeList}"
+                            SelectedItem="{x:Bind SelectedDataEncryptType, Mode=OneWay}"
+                            SelectionChanged="{x:Bind OnEncryptSelectionChanged}"
+                            Style="{StaticResource UniformGridRadioButtonsStyle}">
 
-                                <FontIcon
-                                    Grid.Column="0"
-                                    Margin="0,0,12,0"
-                                    FontSize="16"
-                                    Glyph="&#xE97C;" />
-
-                                <TextBlock
-                                    Grid.Column="1"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center"
-                                    Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('DataEncryptType')}" />
-                            </Grid>
-                        </CommandBar.Content>
-
-                        <CommandBar.PrimaryCommands>
-                            <AppBarButton
-                                Click="{x:Bind OnStartEncryptClicked}"
-                                IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
-                                Label="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('StartEncrypt')}">
-
-                                <AppBarButton.Icon>
-                                    <FontIcon Glyph="&#xE768;" />
-                                </AppBarButton.Icon>
-                            </AppBarButton>
-                        </CommandBar.PrimaryCommands>
-                    </CommandBar>
-                </Expander.Header>
-
-                <RadioButtons
-                    Margin="8,0,0,8"
-                    Padding="12,10,0,10"
-                    IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
-                    ItemsSource="{x:Bind DataEncryptTypeList}"
-                    SelectedItem="{x:Bind SelectedDataEncryptType, Mode=OneWay}"
-                    SelectionChanged="{x:Bind OnEncryptSelectionChanged}"
-                    Style="{StaticResource UniformGridRadioButtonsStyle}">
-
-                    <RadioButtons.ItemTemplate>
-                        <DataTemplate x:DataType="model:DataEncryptTypeModel">
-                            <RadioButton
-                                MinWidth="0"
-                                Margin="8,0,0,0"
-                                Content="{x:Bind Name}" />
-                        </DataTemplate>
-                    </RadioButtons.ItemTemplate>
-                </RadioButtons>
-            </Expander>
+                            <RadioButtons.ItemTemplate>
+                                <DataTemplate x:DataType="model:DataEncryptTypeModel">
+                                    <RadioButton
+                                        MinWidth="0"
+                                        Margin="8,0,0,0"
+                                        Content="{x:Bind Name}" />
+                                </DataTemplate>
+                            </RadioButtons.ItemTemplate>
+                        </RadioButtons>
+                    </customcontrol:SettingsCard>
+                </customcontrol:SettingsExpander.Items>
+            </customcontrol:SettingsExpander>
 
             <!--  加密算法选项  -->
-            <Expander
+            <customcontrol:SettingsExpander
                 Grid.Row="4"
-                Margin="0,0,0,3"
-                Padding="0"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Stretch"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                Margin="0,0,0,2"
+                Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('EncryptAlgorithmOption')}"
                 IsExpanded="True"
                 Visibility="{x:Bind HasEncryptOptions, Mode=OneWay}">
 
-                <Expander.Header>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                <customcontrol:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE90F;" />
+                </customcontrol:SettingsExpander.HeaderIcon>
 
-                        <FontIcon
-                            Grid.Column="0"
-                            Margin="0,0,12,0"
-                            FontSize="16"
-                            Glyph="&#xE90F;" />
-
-                        <TextBlock
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('EncryptAlgorithmOption')}" />
-                    </Grid>
-                </Expander.Header>
-
-                <StackPanel Padding="0">
+                <customcontrol:SettingsExpander.Items>
                     <!--  加密密钥  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
+                    <customcontrol:SettingsCard
+                        Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('EncryptKey')}"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                         Visibility="{x:Bind HasEncryptKey, Mode=OneWay}">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('StringEncodingType')}"
+                                Visibility="{x:Bind HasEncryptKeyStringType, Mode=OneWay}" />
 
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('EncryptKey')}" />
+                            <ComboBox
+                                Margin="2,0,0,0"
+                                VerticalAlignment="Center"
+                                IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
+                                ItemsSource="{x:Bind EncryptKeyStringTypeList}"
+                                SelectedItem="{x:Bind SelectedEncryptKeyStringType, Mode=OneWay}"
+                                SelectionChanged="{x:Bind OnEncryptKeyStringTypeSelectionChanged}"
+                                Style="{StaticResource ComboBoxWithSystemBackdropStyle}"
+                                Visibility="{x:Bind HasEncryptKeyStringType, Mode=OneWay}">
 
-                        <TextBlock
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('StringEncodingType')}"
-                            Visibility="{x:Bind HasEncryptKeyStringType, Mode=OneWay}" />
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="model:ComboBoxItemModel">
+                                        <TextBlock Text="{x:Bind DisplayMember}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
 
-                        <ComboBox
-                            Grid.Column="2"
-                            Margin="2,0,0,0"
-                            VerticalAlignment="Center"
-                            IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
-                            ItemsSource="{x:Bind EncryptKeyStringTypeList}"
-                            SelectedItem="{x:Bind SelectedEncryptKeyStringType, Mode=OneWay}"
-                            SelectionChanged="{x:Bind OnEncryptKeyStringTypeSelectionChanged}"
-                            Style="{StaticResource ComboBoxWithSystemBackdropStyle}"
-                            Visibility="{x:Bind HasEncryptKeyStringType, Mode=OneWay}">
+                            <TextBox
+                                Width="350"
+                                Margin="6,0,0,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
+                                PlaceholderText="{x:Bind EncryptKeyPHText, Mode=OneWay}"
+                                Text="{x:Bind EncryptKeyText, Mode=OneWay}"
+                                TextChanged="{x:Bind OnEncryptKeyTextChanged}"
+                                ToolTipService.ToolTip="{x:Bind system:String.Format(StringLengthString, EncryptKeyText.Length), Mode=OneWay}" />
 
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="model:ComboBoxItemModel">
-                                    <TextBlock Text="{x:Bind DisplayMember}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
+                            <Button
+                                Width="34"
+                                Height="34"
+                                Margin="6,0,0,0"
+                                Padding="0"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Click="{x:Bind OnGenerateRandomKeyClicked}"
+                                ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('GenerateRandomKey')}"
+                                Visibility="{x:Bind HasEncryptKeyStringType, Mode=OneWay}">
 
-                        <TextBox
-                            Grid.Column="3"
-                            Width="350"
-                            Margin="6,0,0,0"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
-                            PlaceholderText="{x:Bind EncryptKeyPHText, Mode=OneWay}"
-                            Text="{x:Bind EncryptKeyText, Mode=OneWay}"
-                            TextChanged="{x:Bind OnEncryptKeyTextChanged}"
-                            ToolTipService.ToolTip="{x:Bind system:String.Format(StringLengthString, EncryptKeyText.Length), Mode=OneWay}" />
-
-                        <Button
-                            Grid.Column="4"
-                            Width="34"
-                            Height="34"
-                            Margin="6,0,0,0"
-                            Padding="0"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Click="{x:Bind OnGenerateRandomKeyClicked}"
-                            ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('GenerateRandomKey')}"
-                            Visibility="{x:Bind HasEncryptKeyStringType, Mode=OneWay}">
-
-                            <FontIcon
-                                Margin="4"
-                                FontSize="16"
-                                Glyph="&#xE73F;" />
-                        </Button>
-                    </Grid>
-
-                    <MenuFlyoutSeparator Visibility="{x:Bind HasInitializationVector, Mode=OneWay}" />
+                                <FontIcon
+                                    Margin="4"
+                                    FontSize="16"
+                                    Glyph="&#xE73F;" />
+                            </Button>
+                        </StackPanel>
+                    </customcontrol:SettingsCard>
 
                     <!--  初始化向量  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
+                    <customcontrol:SettingsCard
+                        Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('InitializationVector')}"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                         Visibility="{x:Bind HasInitializationVector, Mode=OneWay}">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('StringEncodingType')}" />
 
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('InitializationVector')}" />
+                            <ComboBox
+                                Grid.Column="2"
+                                Margin="2,0,0,0"
+                                VerticalAlignment="Center"
+                                IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
+                                ItemsSource="{x:Bind InitializationVectorStringTypeList}"
+                                SelectedItem="{x:Bind SelectedInitializationVectorStringType, Mode=OneWay}"
+                                SelectionChanged="{x:Bind OnInitializationVectorStringTypeSelectionChanged}"
+                                Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
 
-                        <TextBlock
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('StringEncodingType')}" />
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="model:ComboBoxItemModel">
+                                        <TextBlock Text="{x:Bind DisplayMember}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
 
-                        <ComboBox
-                            Grid.Column="2"
-                            Margin="2,0,0,0"
-                            VerticalAlignment="Center"
-                            IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
-                            ItemsSource="{x:Bind InitializationVectorStringTypeList}"
-                            SelectedItem="{x:Bind SelectedInitializationVectorStringType, Mode=OneWay}"
-                            SelectionChanged="{x:Bind OnInitializationVectorStringTypeSelectionChanged}"
-                            Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
+                            <TextBox
+                                Grid.Column="3"
+                                Width="350"
+                                Margin="6,0,0,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
+                                PlaceholderText="{x:Bind InitializationVectorPHText, Mode=OneWay}"
+                                Text="{x:Bind InitializationVectorText, Mode=OneWay}"
+                                TextChanged="{x:Bind OnInitializationVectorTextChanged}"
+                                ToolTipService.ToolTip="{x:Bind system:String.Format(StringLengthString, InitializationVectorText.Length), Mode=OneWay}" />
 
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="model:ComboBoxItemModel">
-                                    <TextBlock Text="{x:Bind DisplayMember}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
+                            <Button
+                                Grid.Column="4"
+                                Width="34"
+                                Height="34"
+                                Margin="6,0,0,0"
+                                Padding="0"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Click="{x:Bind OnGenerateInitializationVectorClicked}"
+                                ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('GenerateInitializationVector')}">
 
-                        <TextBox
-                            Grid.Column="3"
-                            Width="350"
-                            Margin="6,0,0,0"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
-                            PlaceholderText="{x:Bind InitializationVectorPHText, Mode=OneWay}"
-                            Text="{x:Bind InitializationVectorText, Mode=OneWay}"
-                            TextChanged="{x:Bind OnInitializationVectorTextChanged}"
-                            ToolTipService.ToolTip="{x:Bind system:String.Format(StringLengthString, InitializationVectorText.Length), Mode=OneWay}" />
-
-                        <Button
-                            Grid.Column="4"
-                            Width="34"
-                            Height="34"
-                            Margin="6,0,0,0"
-                            Padding="0"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Click="{x:Bind OnGenerateInitializationVectorClicked}"
-                            ToolTipService.ToolTip="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('GenerateInitializationVector')}">
-
-                            <FontIcon
-                                Margin="4"
-                                FontSize="16"
-                                Glyph="&#xE73F;" />
-                        </Button>
-                    </Grid>
-
-                    <MenuFlyoutSeparator Visibility="{x:Bind HasEncryptedBlockCipherMode, Mode=OneWay}" />
+                                <FontIcon
+                                    Margin="4"
+                                    FontSize="16"
+                                    Glyph="&#xE73F;" />
+                            </Button>
+                        </StackPanel>
+                    </customcontrol:SettingsCard>
 
                     <!--  加密的块密码模式  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
+                    <customcontrol:SettingsCard
+                        Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('EncryptedBlockCipherMode')}"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                         Visibility="{x:Bind HasEncryptedBlockCipherMode, Mode=OneWay}">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('EncryptedBlockCipherMode')}" />
-
                         <ComboBox
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
                             IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
                             ItemsSource="{x:Bind EncryptedBlockCipherModeList}"
                             SelectedItem="{x:Bind SelectedEncryptedBlockCipherMode, Mode=OneWay}"
@@ -567,31 +486,15 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </Grid>
-
-                    <MenuFlyoutSeparator Visibility="{x:Bind HasPaddingMode, Mode=OneWay}" />
+                    </customcontrol:SettingsCard>
 
                     <!--  填充模式  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
+                    <customcontrol:SettingsCard
+                        Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('PaddingMode')}"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                         Visibility="{x:Bind HasPaddingMode, Mode=OneWay}">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('PaddingMode')}" />
-
                         <ComboBox
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
                             IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
                             ItemsSource="{x:Bind PaddingModeList}"
                             SelectedItem="{x:Bind SelectedPaddingMode, Mode=OneWay}"
@@ -604,31 +507,15 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </Grid>
-
-                    <MenuFlyoutSeparator Visibility="{x:Bind HasOffset, Mode=OneWay}" />
+                    </customcontrol:SettingsCard>
 
                     <!--  偏移量  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
+                    <customcontrol:SettingsCard
+                        Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('Offset')}"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                         Visibility="{x:Bind HasOffset, Mode=OneWay}">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('Offset')}" />
-
                         <NumberBox
-                            Grid.Column="1"
-                            Margin="6,0,0,0"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center"
                             IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
@@ -637,32 +524,16 @@
                             SpinButtonPlacementMode="Inline"
                             ValueChanged="{x:Bind OnOffsetValueChanged}"
                             Value="{x:Bind Offset, Mode=OneWay}" />
-                    </Grid>
-
-                    <MenuFlyoutSeparator Visibility="{x:Bind HasEncryptPublicKey, Mode=OneWay}" />
+                    </customcontrol:SettingsCard>
 
                     <!--  加密公钥（用于非对称加密）  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
+                    <customcontrol:SettingsCard
+                        Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('EncryptPublicKey')}"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                         Visibility="{x:Bind HasEncryptPublicKey, Mode=OneWay}">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('EncryptPublicKey')}" />
-
                         <TextBox
-                            Grid.Column="1"
                             Width="350"
-                            Margin="6,0,0,0"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center"
                             IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
@@ -670,32 +541,16 @@
                             Text="{x:Bind EncryptPublicKeyText, Mode=OneWay}"
                             TextChanged="{x:Bind OnEncryptPublicKeyTextChanged}"
                             ToolTipService.ToolTip="{x:Bind system:String.Format(StringLengthString, EncryptPublicKeyText.Length), Mode=OneWay}" />
-                    </Grid>
-
-                    <MenuFlyoutSeparator Visibility="{x:Bind HasEncryptPrivateKey, Mode=OneWay}" />
+                    </customcontrol:SettingsCard>
 
                     <!--  加密私钥（用于非对称加密）  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
+                    <customcontrol:SettingsCard
+                        Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('EncryptPrivateKey')}"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                         Visibility="{x:Bind HasEncryptPrivateKey, Mode=OneWay}">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('EncryptPrivateKey')}" />
-
                         <TextBox
-                            Grid.Column="1"
                             Width="350"
-                            Margin="6,0,0,0"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center"
                             IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
@@ -703,31 +558,15 @@
                             Text="{x:Bind EncryptPrivateKeyText, Mode=OneWay}"
                             TextChanged="{x:Bind OnEncryptPrivateKeyTextChanged}"
                             ToolTipService.ToolTip="{x:Bind system:String.Format(StringLengthString, EncryptPrivateKeyText.Length), Mode=OneWay}" />
-                    </Grid>
-
-                    <MenuFlyoutSeparator Visibility="{x:Bind HasRSAEncryptionPaddingMode, Mode=OneWay}" />
+                    </customcontrol:SettingsCard>
 
                     <!--  RSA 非对称加密填充模式  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
+                    <customcontrol:SettingsCard
+                        Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('RSAEncryptionPaddingMode')}"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                         Visibility="{x:Bind HasRSAEncryptionPaddingMode, Mode=OneWay}">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('RSAEncryptionPaddingMode')}" />
-
                         <ComboBox
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
                             IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
                             ItemsSource="{x:Bind RSAEncryptionPaddingModeList}"
                             SelectedItem="{x:Bind SelectedRSAEncryptionPaddingMode, Mode=OneWay}"
@@ -740,104 +579,48 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </Grid>
-
-                    <MenuFlyoutSeparator Visibility="{x:Bind HasRSAEncryptionOtherOptions, Mode=OneWay}" />
+                    </customcontrol:SettingsCard>
 
                     <!--  RSA 非对称加密其他选项  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
+                    <customcontrol:SettingsCard
+                        Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('OtherOptions')}"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                         Visibility="{x:Bind HasRSAEncryptionOtherOptions, Mode=OneWay}">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Button Click="{x:Bind OnGenerateRandomRSAKeyPairClicked}" Content="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('GenerateRandomRSAKeyPair')}" />
 
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('OtherOptions')}" />
+                            <Button
+                                Click="{x:Bind OnCopyRSAPublicKeyClicked}"
+                                Content="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('CopyRSAPublicKey')}"
+                                IsEnabled="{x:Bind converter:ValueConverterHelper.IsNotEmptyString(EncryptPublicKeyText), Mode=OneWay}" />
 
-                        <Button
-                            Grid.Column="1"
-                            Click="{x:Bind OnGenerateRandomRSAKeyPairClicked}"
-                            Content="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('GenerateRandomRSAKeyPair')}" />
-
-                        <Button
-                            Grid.Column="2"
-                            Margin="6,0,0,0"
-                            Click="{x:Bind OnCopyRSAPublicKeyClicked}"
-                            Content="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('CopyRSAPublicKey')}"
-                            IsEnabled="{x:Bind converter:ValueConverterHelper.IsNotEmptyString(EncryptPublicKeyText), Mode=OneWay}" />
-
-                        <Button
-                            Grid.Column="3"
-                            Margin="6,0,0,0"
-                            Click="{x:Bind OnCopyRSAPrivateKeyClicked}"
-                            Content="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('CopyRSAPrivateKey')}"
-                            IsEnabled="{x:Bind converter:ValueConverterHelper.IsNotEmptyString(EncryptPrivateKeyText), Mode=OneWay}" />
-                    </Grid>
-                </StackPanel>
-            </Expander>
+                            <Button
+                                Click="{x:Bind OnCopyRSAPrivateKeyClicked}"
+                                Content="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('CopyRSAPrivateKey')}"
+                                IsEnabled="{x:Bind converter:ValueConverterHelper.IsNotEmptyString(EncryptPrivateKeyText), Mode=OneWay}" />
+                        </StackPanel>
+                    </customcontrol:SettingsCard>
+                </customcontrol:SettingsExpander.Items>
+            </customcontrol:SettingsExpander>
 
             <!--  文字编码选项  -->
-            <Expander
+            <customcontrol:SettingsExpander
                 Grid.Row="5"
-                Margin="0,0,0,3"
-                Padding="0"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Stretch"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                Margin="0,0,0,2"
+                Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TextEncodingOptions')}"
                 IsExpanded="True"
+                Style="{StaticResource DefaultSettingsExpanderStyle}"
                 Visibility="{x:Bind GetTextEncodingVisibility(SelectedIndex, SelectedDataEncryptType.DataEncryptType), Mode=OneWay}">
 
-                <Expander.Header>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                <customcontrol:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE8D2;" />
+                </customcontrol:SettingsExpander.HeaderIcon>
 
-                        <FontIcon
-                            Grid.Column="0"
-                            Margin="0,0,12,0"
-                            FontSize="16"
-                            Glyph="&#xE8D2;" />
-
-                        <TextBlock
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TextEncodingOptions')}" />
-                    </Grid>
-                </Expander.Header>
-
-                <StackPanel Padding="0">
+                <customcontrol:SettingsExpander.Items>
                     <!--  文字编码类型  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TextEncodingType')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TextEncodingType')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                         <ComboBox
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
                             IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
                             ItemsSource="{x:Bind TextEncodingTypeList}"
                             SelectedItem="{x:Bind SelectedTextEncodingType, Mode=OneWay}"
@@ -850,127 +633,56 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                    </Grid>
-
-                    <MenuFlyoutSeparator Visibility="{x:Bind GetTextEncodingTypeVisibility(SelectedTextEncodingType.SelectedValue, TextEncodingTypeList[10].SelectedValue), Mode=OneWay}" />
+                    </customcontrol:SettingsCard>
 
                     <!--  文字编码类型为自定义时手动设置编码类型  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
+                    <customcontrol:SettingsCard
+                        Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TextEncodingCustomType')}"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                         Visibility="{x:Bind GetTextEncodingTypeVisibility(SelectedTextEncodingType.SelectedValue, TextEncodingTypeList[10].SelectedValue), Mode=OneWay}">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TextEncodingCustomType')}" />
-
                         <TextBox
-                            Grid.Column="1"
                             Width="350"
-                            Margin="6,0,0,0"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center"
                             IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsEncrypting), Mode=OneWay}"
                             PlaceholderText="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TextEncodingCustomTypePHText')}"
                             Text="{x:Bind TextEncodingCustomTypeText}"
                             TextChanged="{x:Bind OnTextEncodingCustomTypeTextChanged}" />
-                    </Grid>
-                </StackPanel>
-            </Expander>
+                    </customcontrol:SettingsCard>
+                </customcontrol:SettingsExpander.Items>
+            </customcontrol:SettingsExpander>
 
             <!--  保存选项  -->
-            <Expander
+            <customcontrol:SettingsExpander
                 Grid.Row="6"
-                Margin="0,0,0,3"
-                Padding="0"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Stretch"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                IsExpanded="True">
+                Margin="0,0,0,2"
+                Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('SaveOptions')}"
+                IsExpanded="True"
+                Style="{StaticResource DefaultSettingsExpanderStyle}">
 
-                <Expander.Header>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                <customcontrol:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE74E;" />
+                </customcontrol:SettingsExpander.HeaderIcon>
 
-                        <FontIcon
-                            Grid.Column="0"
-                            Margin="0,0,12,0"
-                            FontSize="16"
-                            Glyph="&#xE74E;" />
-
-                        <TextBlock
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataDecryptResource.GetString('SaveOptions')}" />
-                    </Grid>
-                </Expander.Header>
-
-                <StackPanel Padding="0">
+                <customcontrol:SettingsExpander.Items>
                     <!--  保存加密的数据到本地文件中  -->
-                    <Grid
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center">
-
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('SaveEncryptedDataToLocalFile')}" />
-
+                    <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('SaveEncryptedDataToLocalFile')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                         <ToggleSwitch
-                            Grid.Column="1"
                             IsOn="{x:Bind SaveEncryptedDataToLocalFile, Mode=OneWay}"
                             OffContent="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('SaveEncryptedDataToLocalFileOffContent')}"
                             OnContent="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('SaveEncryptedDataToLocalFileOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnSaveEncryptedDataToLocalFileToggled}" />
-                    </Grid>
-
-                    <MenuFlyoutSeparator Visibility="{x:Bind SaveEncryptedDataToLocalFile, Mode=OneWay}" />
+                    </customcontrol:SettingsCard>
 
                     <!--  设置要保存的文件  -->
-                    <Grid
-                        Grid.Row="0"
-                        Height="52"
-                        Padding="44,0,16,0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center"
-                        BorderThickness="1"
+                    <customcontrol:SettingsCard
+                        Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('FileStoragePath')}"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                         Visibility="{x:Bind SaveEncryptedDataToLocalFile, Mode=OneWay}">
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Orientation="Vertical">
-
-                            <TextBlock
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('FileStoragePath')}" />
-
+                        <customcontrol:SettingsCard.Description>
                             <TextBlock
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
@@ -993,48 +705,39 @@
                                     </ToolTip>
                                 </ToolTipService.ToolTip>
                             </TextBlock>
-                        </StackPanel>
+                        </customcontrol:SettingsCard.Description>
 
-                        <Button
-                            Grid.Column="1"
-                            Margin="6,0,0,0"
-                            Click="{x:Bind OnSetFilePathClicked}"
-                            Content="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('SetFilePath')}" />
-                    </Grid>
-                </StackPanel>
-            </Expander>
+                        <Button Click="{x:Bind OnSetFilePathClicked}" Content="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('SetFilePath')}" />
+                    </customcontrol:SettingsCard>
+                </customcontrol:SettingsExpander.Items>
+            </customcontrol:SettingsExpander>
 
             <!--  数据加密结果列表  -->
             <Expander
                 Grid.Row="7"
-                Margin="0,0,0,3"
+                Margin="0,0,0,2"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 IsExpanded="True"
+                Style="{StaticResource SettingsExpanderExpanderStyle}"
                 Visibility="{x:Bind GetEncryptResultVisibility(ResultSeverity), Mode=OneWay}">
 
                 <Expander.Header>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                    <customcontrol:SettingsCard
+                        Padding="{StaticResource SettingsExpanderHeaderPadding}"
+                        VerticalAlignment="Center"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('EncryptResult')}"
+                        Style="{StaticResource DefaultSettingsCardStyle}">
 
-                        <FontIcon
-                            Grid.Column="0"
-                            Margin="0,0,12,0"
-                            FontSize="16"
-                            Glyph="&#xE8BC;" />
-
-                        <TextBlock
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('EncryptResult')}" />
-                    </Grid>
+                        <customcontrol:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE8BC;" />
+                        </customcontrol:SettingsCard.HeaderIcon>
+                    </customcontrol:SettingsCard>
                 </Expander.Header>
 
-                <StackPanel>
+                <StackPanel Padding="58,8,0,8" Background="{ThemeResource SettingsCardBackground}">
                     <TextBlock
                         IsTextSelectionEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsLargeContent), Mode=OneWay}"
                         MaxLines="5"
@@ -1052,164 +755,156 @@
             </Expander>
 
             <!--  小提示  -->
-            <Expander
+            <customcontrol:SettingsExpander
                 Grid.Row="8"
-                Padding="0"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Stretch"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                IsExpanded="True">
+                Margin="0,0,0,2"
+                Header="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('Tips')}"
+                IsExpanded="True"
+                Style="{StaticResource DefaultSettingsExpanderStyle}">
 
-                <Expander.Header>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                <customcontrol:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE82F;" />
+                </customcontrol:SettingsExpander.HeaderIcon>
 
-                        <FontIcon
-                            Grid.Column="0"
-                            Margin="0,0,12,0"
-                            FontSize="16"
-                            Glyph="&#xE82F;" />
+                <customcontrol:SettingsExpander.Items>
+                    <customcontrol:SettingsCard
+                        Padding="58,10,0,10"
+                        HorizontalContentAlignment="Left"
+                        ContentAlignment="Vertical"
+                        Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
-                        <TextBlock
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('Tips')}" />
-                    </Grid>
-                </Expander.Header>
+                        <StackPanel>
+                            <TextBlock
+                                Margin="0,0,16,5"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent1')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
 
-                <StackPanel>
-                    <TextBlock
-                        Margin="44,10,16,5"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent1')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,0,16,5"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent2')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
 
-                    <TextBlock
-                        Margin="44,0,16,5"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent2')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,0,16,5"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent3')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
 
-                    <TextBlock
-                        Margin="44,0,16,5"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent3')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,0,16,5"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent4')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
 
-                    <TextBlock
-                        Margin="44,0,16,5"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent4')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,0,16,5"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent5')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
 
-                    <TextBlock
-                        Margin="44,0,16,5"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent5')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,0,16,5"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent6')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
 
-                    <TextBlock
-                        Margin="44,0,16,5"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent6')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,0,16,5"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent7')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
 
-                    <TextBlock
-                        Margin="44,0,16,5"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent7')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,0,16,5"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent8')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
 
-                    <TextBlock
-                        Margin="44,0,16,5"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent8')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,0,16,5"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent9')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
 
-                    <TextBlock
-                        Margin="44,0,16,5"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent9')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,0,16,5"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent10')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
 
-                    <TextBlock
-                        Margin="44,0,16,5"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent10')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,0,16,5"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent11')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
 
-                    <TextBlock
-                        Margin="44,0,16,5"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent11')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,0,16,5"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent12')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
 
-                    <TextBlock
-                        Margin="44,0,16,5"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent12')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,0,16,5"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent13')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
 
-                    <TextBlock
-                        Margin="44,0,16,5"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent13')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,0,16,5"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent14')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
 
-                    <TextBlock
-                        Margin="44,0,16,5"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent14')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="0,0,16,5"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent15')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
 
-                    <TextBlock
-                        Margin="44,0,16,5"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent15')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
-
-                    <TextBlock
-                        Margin="44,0,16,10"
-                        FontSize="14"
-                        FontWeight="Normal"
-                        Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent16')}"
-                        TextAlignment="Justify"
-                        TextWrapping="Wrap" />
-                </StackPanel>
-            </Expander>
+                            <TextBlock
+                                Margin="0,0,16,0"
+                                FontSize="14"
+                                FontWeight="Normal"
+                                Text="{x:Bind rootservice:ResourceService.DataEncryptResource.GetString('TipContent16')}"
+                                TextAlignment="Justify"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </customcontrol:SettingsCard>
+                </customcontrol:SettingsExpander.Items>
+            </customcontrol:SettingsExpander>
         </Grid>
     </ScrollViewer>
 </Page>

@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converter="using:PowerToolbox.Helpers.Converters"
+    xmlns:customcontrol="using:PowerToolbox.Views.CustomControls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:model="using:PowerToolbox.Models"
@@ -61,46 +62,29 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <Grid
+                <customcontrol:SettingsCard
                     Grid.Row="0"
-                    Height=" 48"
                     Margin="30,0,30,0"
-                    Padding="16,0,16,0"
-                    HorizontalAlignment="Stretch"
+                    Padding="{StaticResource SettingsExpanderHeaderPadding}"
                     VerticalAlignment="Center"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="4,4,0,0">
+                    CornerRadius="4,4,0,0"
+                    Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SelectRecoveryDisk')}"
+                    Style="{StaticResource DefaultSettingsCardStyle}">
 
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <FontIcon
-                        Grid.Column="0"
-                        Margin="0,0,12,0"
-                        FontSize="16"
-                        Glyph="&#xEDA2;" />
-
-                    <TextBlock
-                        Grid.Column="1"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Center"
-                        Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SelectRecoveryDisk')}" />
+                    <customcontrol:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xEDA2;" />
+                    </customcontrol:SettingsCard.HeaderIcon>
 
                     <Button
-                        Grid.Column="2"
+                        Margin="0,0,10,0"
                         Click="{x:Bind OnRefreshClicked}"
                         Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('Refresh')}" />
-                </Grid>
+                </customcontrol:SettingsCard>
 
                 <Grid
                     Grid.Row="1"
                     MaxHeight="280"
-                    Margin="30,0,30,3"
+                    Margin="30,0,30,2"
                     Padding="4,2,0,2"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -246,7 +230,7 @@
                 <InfoBar
                     Grid.Row="2"
                     Height="50"
-                    Margin="30,0,30,3"
+                    Margin="30,0,30,2"
                     CloseButtonClick="{x:Bind OnCloseInfoBarClicked}"
                     IsOpen="True"
                     Message="{x:Bind rootservice:ResourceService.WinFRResource.GetString('WinFRNotInstalled')}"
@@ -263,83 +247,43 @@
                 </InfoBar>
 
                 <!--  驱动器恢复设置  -->
-                <Expander
+                <customcontrol:SettingsExpander
                     Grid.Row="3"
-                    Margin="30,0,30,3"
-                    Padding="0"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    Margin="30,0,30,2"
+                    Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RecoverySettings')}"
                     IsExpanded="True">
 
-                    <Expander.Header>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
+                    <customcontrol:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE777;" />
+                    </customcontrol:SettingsExpander.HeaderIcon>
 
-                            <FontIcon
-                                Grid.Column="0"
-                                Margin="0,0,12,0"
-                                FontSize="16"
-                                Glyph="&#xE777;" />
+                    <SplitButton
+                        VerticalAlignment="Center"
+                        Click="{x:Bind OnRecoveryClicked}"
+                        Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('Recovery')}">
 
-                            <TextBlock
-                                Grid.Column="1"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RecoverySettings')}" />
+                        <SplitButton.Flyout>
+                            <MenuFlyout Placement="Bottom">
+                                <MenuFlyoutItem Click="{x:Bind OnCopyWinFRCommandClicked}" Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('CopyWinFRCommand')}">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE756;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
 
-                            <SplitButton
-                                Grid.Column="2"
-                                VerticalAlignment="Center"
-                                Click="{x:Bind OnRecoveryClicked}"
-                                Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('Recovery')}">
+                                <MenuFlyoutItem Click="{x:Bind OnLearnWinFRClicked}" Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('LearnWinFR')}">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE777;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </SplitButton.Flyout>
+                    </SplitButton>
 
-                                <SplitButton.Flyout>
-                                    <MenuFlyout Placement="Bottom">
-                                        <MenuFlyoutItem Click="{x:Bind OnCopyWinFRCommandClicked}" Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('CopyWinFRCommand')}">
-                                            <MenuFlyoutItem.Icon>
-                                                <FontIcon Glyph="&#xE756;" />
-                                            </MenuFlyoutItem.Icon>
-                                        </MenuFlyoutItem>
-
-                                        <MenuFlyoutItem Click="{x:Bind OnLearnWinFRClicked}" Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('LearnWinFR')}">
-                                            <MenuFlyoutItem.Icon>
-                                                <FontIcon Glyph="&#xE777;" />
-                                            </MenuFlyoutItem.Icon>
-                                        </MenuFlyoutItem>
-                                    </MenuFlyout>
-                                </SplitButton.Flyout>
-                            </SplitButton>
-                        </Grid>
-                    </Expander.Header>
-
-                    <StackPanel Padding="0">
+                    <customcontrol:SettingsExpander.Items>
                         <!--  保存的文件夹  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SaveFolder')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SaveFolder')}" />
-
+                            <customcontrol:SettingsCard.Description>
                                 <TextBlock
                                     HorizontalAlignment="Left"
                                     TextTrimming="CharacterEllipsis"
@@ -361,37 +305,14 @@
                                         </ToolTip>
                                     </ToolTipService.ToolTip>
                                 </TextBlock>
-                            </StackPanel>
+                            </customcontrol:SettingsCard.Description>
 
-                            <Button
-                                Grid.Column="1"
-                                Click="{x:Bind OnSelectFolderClicked}"
-                                Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SelectFolder')}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                            <Button Click="{x:Bind OnSelectFolderClicked}" Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SelectFolder')}" />
+                        </customcontrol:SettingsCard>
 
                         <!--  恢复模式  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RecoveryMode')}" />
-
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RecoveryMode')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                             <ComboBox
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
                                 ItemsSource="{x:Bind RecoveryModeList}"
                                 SelectedItem="{x:Bind SelectedRecoveryMode, Mode=OneWay}"
                                 SelectionChanged="{x:Bind OnRecoveryModeSelectionChanged}"
@@ -403,63 +324,25 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  使用自定义日志文件目录  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('UseCustomLogFolder')}" />
-
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('UseCustomLogFolder')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                             <ToggleSwitch
-                                Grid.Column="1"
                                 IsOn="{x:Bind UseCustomLogFolder, Mode=OneWay}"
                                 OffContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('UseCustomLogFolderOffContent')}"
                                 OnContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('UseCustomLogFolderOnContent')}"
                                 Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                                 Toggled="{x:Bind OnUseCustomLogFolderToggled}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator Visibility="{x:Bind UseCustomLogFolder, Mode=OneWay}" />
+                        </customcontrol:SettingsCard>
 
                         <!--  日志文件保存的文件夹  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center"
+                        <customcontrol:SettingsCard
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('LogFileSaveFolder')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                             Visibility="{x:Bind UseCustomLogFolder, Mode=OneWay}">
 
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('LogFileSaveFolder')}" />
-
+                            <customcontrol:SettingsCard.Description>
                                 <TextBlock
                                     HorizontalAlignment="Left"
                                     TextTrimming="CharacterEllipsis"
@@ -481,135 +364,47 @@
                                         </ToolTip>
                                     </ToolTipService.ToolTip>
                                 </TextBlock>
-                            </StackPanel>
+                            </customcontrol:SettingsCard.Description>
 
-                            <Button
-                                Grid.Column="1"
-                                Click="{x:Bind OnLogSelectFolderClicked}"
-                                Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SelectFolder')}" />
-                        </Grid>
-                    </StackPanel>
-                </Expander>
+                            <Button Click="{x:Bind OnLogSelectFolderClicked}" Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SelectFolder')}" />
+                        </customcontrol:SettingsCard>
+                    </customcontrol:SettingsExpander.Items>
+                </customcontrol:SettingsExpander>
 
                 <!--  常规模式恢复选项  -->
-                <Expander
+                <customcontrol:SettingsExpander
                     Grid.Row="4"
-                    Margin="30,0,30,3"
-                    Padding="0"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    Margin="30,0,30,2"
+                    Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RegularModeRecoveryOptions')}"
                     IsExpanded="True"
                     Visibility="{x:Bind GetRecoveryModeVisibility(SelectedRecoveryMode.SelectedValue, RecoveryModeList[0].SelectedValue), Mode=OneWay}">
 
-                    <Expander.Header>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
+                    <customcontrol:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE71D;" />
+                    </customcontrol:SettingsExpander.HeaderIcon>
 
-                            <FontIcon
-                                Grid.Column="0"
-                                Margin="0,0,12,0"
-                                FontSize="16"
-                                Glyph="&#xE71D;" />
-
-                            <TextBlock
-                                Grid.Column="1"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RegularModeRecoveryOptions')}" />
-                        </Grid>
-                    </Expander.Header>
-
-                    <StackPanel Padding="0">
+                    <customcontrol:SettingsExpander.Items>
                         <!--  恢复内容  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RegularRestoreContent')}" />
-
-                                <TextBlock
-                                    x:Name="RegularRestoreContentDescriptionTextBlock"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RegularRestoreContentDescription')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RegularRestoreContentDescription')}" Visibility="{x:Bind RegularRestoreContentDescriptionTextBlock. IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </StackPanel>
+                        <customcontrol:SettingsCard
+                            Description="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RegularRestoreContentDescription')}"
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RegularRestoreContent')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
                             <TextBox
-                                Grid.Column="1"
                                 MinWidth="240"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
                                 Text="{x:Bind RegularRestoreContent, Mode=OneWay}"
                                 TextChanged="{x:Bind OnRegularRestoreContentTextChanged}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  重复文件选项  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RegularDuplicatedFileOption')}" />
-
-                                <TextBlock
-                                    x:Name="RegularDuplicatedFileOptionDescriptionTextBlock"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RegularDuplicatedFileOptionDescription')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RegularDuplicatedFileOptionDescription')}" Visibility="{x:Bind RegularDuplicatedFileOptionDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </StackPanel>
+                        <customcontrol:SettingsCard
+                            Description="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RegularDuplicatedFileOptionDescription')}"
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RegularDuplicatedFileOption')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
                             <ComboBox
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
                                 ItemsSource="{x:Bind RegularDuplicatedFileOptionList}"
                                 SelectedItem="{x:Bind SelectedRegularDuplicatedFileOption, Mode=OneWay}"
                                 SelectionChanged="{x:Bind OnRegularDuplicatedFileOptionSelectionChanged}"
@@ -621,129 +416,44 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                        </Grid>
-                    </StackPanel>
-                </Expander>
+                        </customcontrol:SettingsCard>
+                    </customcontrol:SettingsExpander.Items>
+                </customcontrol:SettingsExpander>
 
                 <!--  广泛模式恢复选项  -->
-                <Expander
+                <customcontrol:SettingsExpander
                     Grid.Row="4"
-                    Margin="30,0,30,3"
-                    Padding="0"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    Margin="30,0,30,2"
+                    Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ExtensiveModeRecoveryOptions')}"
                     IsExpanded="True"
                     Visibility="{x:Bind GetRecoveryModeVisibility(SelectedRecoveryMode.SelectedValue, RecoveryModeList[1].SelectedValue), Mode=OneWay}">
 
-                    <Expander.Header>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
+                    <customcontrol:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE71D;" />
+                    </customcontrol:SettingsExpander.HeaderIcon>
 
-                            <FontIcon
-                                Grid.Column="0"
-                                Margin="0,0,12,0"
-                                FontSize="16"
-                                Glyph="&#xE71D;" />
-
-                            <TextBlock
-                                Grid.Column="1"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ExtensiveModeRecoveryOptions')}" />
-                        </Grid>
-                    </Expander.Header>
-
-                    <StackPanel Padding="0">
+                    <customcontrol:SettingsExpander.Items>
                         <!--  恢复内容  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ExtensiveRestoreContent')}" />
-
-                                <TextBlock
-                                    x:Name="ExtensiveRestoreContentDescriptionTextBlock"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ExtensiveRestoreContentDescription')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ExtensiveRestoreContentDescription')}" Visibility="{x:Bind ExtensiveRestoreContentDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </StackPanel>
+                        <customcontrol:SettingsCard
+                            Description="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ExtensiveRestoreContentDescription')}"
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ExtensiveRestoreContent')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
                             <TextBox
-                                Grid.Column="1"
                                 MinWidth="240"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
                                 Text="{x:Bind ExtensiveRestoreContent, Mode=OneWay}"
                                 TextChanged="{x:Bind OnExtensiveRestoreContentTextChanged}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  重复文件选项  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ExtensiveDuplicatedFileOption')}" />
-
-                                <TextBlock
-                                    x:Name="ExtensiveDuplicatedFileOptionDescriptionTextBlock"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ExtensiveDuplicatedFileOptionDescription')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ExtensiveDuplicatedFileOptionDescriptionText')}" Visibility="{x:Bind ExtensiveDuplicatedFileOptionDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </StackPanel>
+                        <customcontrol:SettingsCard
+                            Description="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ExtensiveDuplicatedFileOptionDescription')}"
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ExtensiveDuplicatedFileOption')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
                             <ComboBox
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
                                 ItemsSource="{x:Bind ExtensiveDuplicatedFileOptionList}"
                                 SelectedItem="{x:Bind SelectedExtensiveDuplicatedFileOption, Mode=OneWay}"
                                 SelectionChanged="{x:Bind OnExtensiveDuplicatedFileOptionSelectionChanged}"
@@ -755,189 +465,64 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                        </Grid>
-                    </StackPanel>
-                </Expander>
+                        </customcontrol:SettingsCard>
+                    </customcontrol:SettingsExpander.Items>
+                </customcontrol:SettingsExpander>
 
                 <!--  NTFS 模式恢复选项  -->
-                <Expander
+                <customcontrol:SettingsExpander
                     Grid.Row="4"
-                    Margin="30,0,30,3"
-                    Padding="0"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    Margin="30,0,30,2"
+                    Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSModeRecoveryOptions')}"
                     IsExpanded="True"
                     Visibility="{x:Bind GetRecoveryModeVisibility(SelectedRecoveryMode.SelectedValue, RecoveryModeList[2].SelectedValue), Mode=OneWay}">
 
-                    <Expander.Header>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
+                    <customcontrol:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE71D;" />
+                    </customcontrol:SettingsExpander.HeaderIcon>
 
-                            <FontIcon
-                                Grid.Column="0"
-                                Margin="0,0,12,0"
-                                FontSize="16"
-                                Glyph="&#xE71D;" />
-
-                            <TextBlock
-                                Grid.Column="1"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSModeRecoveryOptions')}" />
-                        </Grid>
-                    </Expander.Header>
-
-                    <StackPanel Padding="0">
+                    <customcontrol:SettingsExpander.Items>
                         <!--  恢复内容  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreContent')}" />
-
-                                <TextBlock
-                                    x:Name="NTFSRestoreContentDescriptionTextBlock"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreContentDescription')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreContentDescription')}" Visibility="{x:Bind NTFSRestoreContentDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </StackPanel>
+                        <customcontrol:SettingsCard
+                            Description="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreContentDescription')}"
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreContent')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
                             <TextBox
-                                Grid.Column="1"
                                 MinWidth="240"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
                                 Text="{x:Bind NTFSRestoreContent, Mode=OneWay}"
                                 TextChanged="{x:Bind OnNTFSRestoreContentTextChanged}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  从回收站中恢复删除的文件  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreFromRecyclebin')}" />
-
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreFromRecyclebin')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                             <ToggleSwitch
-                                Grid.Column="1"
                                 IsOn="{x:Bind NTFSRestoreFromRecyclebin, Mode=OneWay}"
                                 OffContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreFromRecyclebinOffContent')}"
                                 OnContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreFromRecyclebinOnContent')}"
                                 Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                                 Toggled="{x:Bind OnNTFSRestoreFromRecyclebinToggled}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  恢复系统文件  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreSystemFile')}" />
-
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreSystemFile')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                             <ToggleSwitch
-                                Grid.Column="1"
                                 IsOn="{x:Bind NTFSRestoreSystemFile, Mode=OneWay}"
                                 OffContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreSystemFileOffContent')}"
                                 OnContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreSystemFileOnContent')}"
                                 Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                                 Toggled="{x:Bind OnNTFSRestoreSystemFileToggled}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  重复文件选项  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSDuplicatedFileOption')}" />
-
-                                <TextBlock
-                                    x:Name="NTFSDuplicatedFileOptionDescriptionTextBlock"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSDuplicatedFileOptionDescription')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSDuplicatedFileOptionDescription')}" Visibility="{x:Bind NTFSDuplicatedFileOptionDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </StackPanel>
+                        <customcontrol:SettingsCard
+                            Description="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSDuplicatedFileOptionDescription')}"
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSDuplicatedFileOption')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
                             <ComboBox
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
                                 ItemsSource="{x:Bind NTFSDuplicatedFileOptionList}"
                                 SelectedItem="{x:Bind SelectedNTFSDuplicatedFileOption, Mode=OneWay}"
                                 SelectionChanged="{x:Bind OnNTFSDuplicatedFileOptionSelectionChanged}"
@@ -949,297 +534,99 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  恢复没有主数据流的文件  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreNonMainDataStream')}" />
-
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreNonMainDataStream')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                             <ToggleSwitch
-                                Grid.Column="1"
                                 IsOn="{x:Bind NTFSRestoreNonMainDataStream, Mode=OneWay}"
                                 OffContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreNonMainDataStreamOffContent')}"
                                 OnContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSRestoreNonMainDataStreamOnContent')}"
                                 Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                                 Toggled="{x:Bind OnNTFSRestoreNonMainDataStreamToggled}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  自定义文件筛选类型  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSUseCustomFileFilterType')}" />
-
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSUseCustomFileFilterType')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                             <ToggleSwitch
-                                Grid.Column="1"
                                 IsOn="{x:Bind NTFSUseCustomFileFilterType, Mode=OneWay}"
                                 OffContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSUseCustomFileFilterTypeOffContent')}"
                                 OnContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSUseCustomFileFilterTypeOnContent')}"
                                 Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                                 Toggled="{x:Bind OnNTFSUseCustomFileFilterTypeToggled}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator Visibility="{x:Bind NTFSUseCustomFileFilterType, Mode=OneWay}" />
+                        </customcontrol:SettingsCard>
 
                         <!--  文件筛选类型  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center"
+                        <customcontrol:SettingsCard
+                            Description="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSCustomFileFilterTypeDescription')}"
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSCustomFileFilterType')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                             Visibility="{x:Bind NTFSUseCustomFileFilterType, Mode=OneWay}">
 
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSCustomFileFilterType')}" />
-
-                                <TextBlock
-                                    x:Name="NTFSCustomFileFilterTypeDescriptionTextBlock"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSCustomFileFilterTypeDescription')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('NTFSCustomFileFilterTypeDescription')}" Visibility="{x:Bind NTFSCustomFileFilterTypeDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </StackPanel>
-
                             <TextBox
-                                Grid.Column="1"
                                 MinWidth="240"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
                                 Text="{x:Bind NTFSCustomFileFilterType, Mode=OneWay}"
                                 TextChanged="{x:Bind OnNTFSCustomFileFilterTypeTextChanged}" />
-                        </Grid>
-                    </StackPanel>
-                </Expander>
+                        </customcontrol:SettingsCard>
+                    </customcontrol:SettingsExpander.Items>
+                </customcontrol:SettingsExpander>
 
                 <!--  段模式恢复选项  -->
-                <Expander
+                <customcontrol:SettingsExpander
                     Grid.Row="4"
-                    Margin="30,0,30,3"
-                    Padding="0"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    Margin="30,0,30,2"
+                    Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentModeRecoveryOptions')}"
                     IsExpanded="True"
                     Visibility="{x:Bind GetRecoveryModeVisibility(SelectedRecoveryMode.SelectedValue, RecoveryModeList[3].SelectedValue), Mode=OneWay}">
 
-                    <Expander.Header>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
+                    <customcontrol:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE71D;" />
+                    </customcontrol:SettingsExpander.HeaderIcon>
 
-                            <FontIcon
-                                Grid.Column="0"
-                                Margin="0,0,12,0"
-                                FontSize="16"
-                                Glyph="&#xE71D;" />
-
-                            <TextBlock
-                                Grid.Column="1"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentModeRecoveryOptions')}" />
-                        </Grid>
-                    </Expander.Header>
-
-                    <StackPanel Padding="0">
+                    <customcontrol:SettingsExpander.Items>
                         <!--  恢复内容  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreContent')}" />
-
-                                <TextBlock
-                                    x:Name="SegmentRestoreContentDescriptionTextBlock"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreContentDescription')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreContentDescription')}" Visibility="{x:Bind SegmentRestoreContentDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </StackPanel>
+                        <customcontrol:SettingsCard
+                            Description="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreContentDescription')}"
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreContent')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
                             <TextBox
-                                Grid.Column="1"
                                 MinWidth="240"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
                                 Text="{x:Bind SegmentRestoreContent, Mode=OneWay}"
                                 TextChanged="{x:Bind OnSegmentRestoreContentTextChanged}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  从回收站中恢复删除的文件  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreFromRecyclebin')}" />
-
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreFromRecyclebin')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                             <ToggleSwitch
-                                Grid.Column="1"
                                 IsOn="{x:Bind SegmentRestoreFromRecyclebin, Mode=OneWay}"
                                 OffContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreFromRecyclebinOffContent')}"
                                 OnContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreFromRecyclebinOnContent')}"
                                 Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                                 Toggled="{x:Bind OnSegmentRestoreFromRecyclebinToggled}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  恢复系统文件  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreSystemFile')}" />
-
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreSystemFile')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                             <ToggleSwitch
-                                Grid.Column="1"
                                 IsOn="{x:Bind SegmentRestoreSystemFile, Mode=OneWay}"
                                 OffContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreSystemFileOffContent')}"
                                 OnContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreSystemFileOnContent')}"
                                 Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                                 Toggled="{x:Bind OnSegmentRestoreSystemFileToggled}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  重复文件选项  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentDuplicatedFileOption')}" />
-
-                                <TextBlock
-                                    x:Name="SegmentDuplicatedFileOptionDescriptionTextBlock"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentDuplicatedFileOptionDescription')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentDuplicatedFileOptionDescription')}" Visibility="{x:Bind SegmentDuplicatedFileOptionDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </StackPanel>
+                        <customcontrol:SettingsCard
+                            Description="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentDuplicatedFileOptionDescription')}"
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentDuplicatedFileOption')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
                             <ComboBox
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
                                 ItemsSource="{x:Bind SegmentDuplicatedFileOptionList}"
                                 SelectedItem="{x:Bind SelectedSegmentDuplicatedFileOption, Mode=OneWay}"
                                 SelectionChanged="{x:Bind OnSegmentDuplicatedFileOptionSelectionChanged}"
@@ -1251,775 +638,474 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  恢复没有主数据流的文件  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreNonMainDataStream')}" />
-
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreNonMainDataStream')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                             <ToggleSwitch
-                                Grid.Column="1"
                                 IsOn="{x:Bind SegmentRestoreNonMainDataStream, Mode=OneWay}"
                                 OffContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreNonMainDataStreamOffContent')}"
                                 OnContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentRestoreNonMainDataStreamOnContent')}"
                                 Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                                 Toggled="{x:Bind OnSegmentRestoreNonMainDataStreamToggled}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  自定义文件筛选类型  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentUseCustomFileFilterType')}" />
-
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentUseCustomFileFilterType')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                             <ToggleSwitch
-                                Grid.Column="1"
                                 IsOn="{x:Bind SegmentUseCustomFileFilterType, Mode=OneWay}"
                                 OffContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentUseCustomFileFilterTypeOffContent')}"
                                 OnContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentUseCustomFileFilterTypeOnContent')}"
                                 Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                                 Toggled="{x:Bind OnSegmentUseCustomFileFilterTypeToggled}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator Visibility="{x:Bind SegmentUseCustomFileFilterType, Mode=OneWay}" />
+                        </customcontrol:SettingsCard>
 
                         <!--  文件筛选类型  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center"
+                        <customcontrol:SettingsCard
+                            Description="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentCustomFileFilterTypeDescription')}"
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentCustomFileFilterType')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                             Visibility="{x:Bind SegmentUseCustomFileFilterType, Mode=OneWay}">
 
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentCustomFileFilterType')}" />
-
-                                <TextBlock
-                                    x:Name="SegmentCustomFileFilterTypeDescriptionTextBlock"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentCustomFileFilterTypeDescription')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentCustomFileFilterTypeDescription')}" Visibility="{x:Bind SegmentCustomFileFilterTypeDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </StackPanel>
-
                             <TextBox
-                                Grid.Column="1"
                                 MinWidth="240"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
                                 Text="{x:Bind SegmentCustomFileFilterType, Mode=OneWay}"
                                 TextChanged="{x:Bind OnSegmentCustomFileFilterTypeTextChanged}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  源设备扇区数  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentSourceDeviceNumberSectors')}" />
-
-                                <TextBlock
-                                    x:Name="SegmentSourceDeviceNumberSectorsDescriptionTextBlock"
-                                    HorizontalAlignment="Left"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentSourceDeviceNumberSectorsDescription')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentSourceDeviceNumberSectorsDescription')}" Visibility="{x:Bind SegmentSourceDeviceNumberSectorsDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </StackPanel>
+                        <customcontrol:SettingsCard
+                            Description="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentSourceDeviceNumberSectorsDescription')}"
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentSourceDeviceNumberSectors')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
                             <NumberBox
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
                                 LargeChange="1"
                                 SmallChange="1"
                                 SpinButtonPlacementMode="Inline"
                                 ValueChanged="{x:Bind OnSegmentSourceDeviceNumberSectorsValueChanged}"
                                 Value="{x:Bind SegmentSourceDeviceNumberSectors, Mode=OneWay}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  源设备群集大小  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentSourceDeviceClusterSize')}" />
-
-                                <TextBlock
-                                    x:Name="SegmentSourceDeviceClusterSizeDescriptionTextBlock"
-                                    HorizontalAlignment="Left"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentSourceDeviceClusterSizeDescription')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentSourceDeviceClusterSizeDescription')}" Visibility="{x:Bind SegmentSourceDeviceClusterSizeDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </StackPanel>
+                        <customcontrol:SettingsCard
+                            Description="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentSourceDeviceClusterSizeDescription')}"
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SegmentSourceDeviceClusterSize')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
                             <NumberBox
-                                Grid.Column="1"
                                 VerticalAlignment="Center"
                                 LargeChange="1"
                                 SmallChange="1"
                                 SpinButtonPlacementMode="Inline"
                                 ValueChanged="{x:Bind OnSegmentSourceDeviceClusterSizeValueChanged}"
                                 Value="{x:Bind SegmentSourceDeviceClusterSize, Mode=OneWay}" />
-                        </Grid>
-                    </StackPanel>
-                </Expander>
+                        </customcontrol:SettingsCard>
+                    </customcontrol:SettingsExpander.Items>
+                </customcontrol:SettingsExpander>
 
                 <!--  签名模式恢复选项  -->
-                <Expander
+                <customcontrol:SettingsExpander
                     Grid.Row="4"
-                    Margin="30,0,30,3"
-                    Padding="0"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    Margin="30,0,30,2"
+                    Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureModeRecoveryOptions')}"
                     IsExpanded="True"
                     Visibility="{x:Bind GetRecoveryModeVisibility(SelectedRecoveryMode.SelectedValue, RecoveryModeList[4].SelectedValue), Mode=OneWay}">
 
-                    <Expander.Header>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
+                    <customcontrol:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE71D;" />
+                    </customcontrol:SettingsExpander.HeaderIcon>
 
-                            <FontIcon
-                                Grid.Column="0"
-                                Margin="0,0,12,0"
-                                FontSize="16"
-                                Glyph="&#xE71D;" />
-
-                            <TextBlock
-                                Grid.Column="1"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureModeRecoveryOptions')}" />
-                        </Grid>
-                    </Expander.Header>
-
-                    <StackPanel Padding="0">
+                    <customcontrol:SettingsExpander.Items>
                         <!--  恢复特定扩展组  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureUseRestoreSpecificExtensionGroups')}" />
-
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureUseRestoreSpecificExtensionGroups')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                             <ToggleSwitch
-                                Grid.Column="1"
                                 IsOn="{x:Bind SignatureUseRestoreSpecificExtensionGroups, Mode=OneWay}"
                                 OffContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureUseRestoreSpecificExtensionGroupsOffContent')}"
                                 OnContent="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureUseRestoreSpecificExtensionGroupsOnContent')}"
                                 Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                                 Toggled="{x:Bind OnSignatureUseRestoreSpecificExtensionGroupsToggled}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator Visibility="{x:Bind SignatureUseRestoreSpecificExtensionGroups, Mode=OneWay}" />
+                        </customcontrol:SettingsCard>
 
                         <!--  恢复特定扩展组类型  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center"
+                        <customcontrol:SettingsCard
+                            Description="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureRestoreSpecificExtensionGroupsTypeDescription')}"
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureRestoreSpecificExtensionGroupsType')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}"
                             Visibility="{x:Bind SignatureUseRestoreSpecificExtensionGroups, Mode=OneWay}">
 
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureRestoreSpecificExtensionGroupsType')}" />
-
-                                <TextBlock
-                                    x:Name="SignatureRestoreSpecificExtensionGroupsTypeDescriptionTextBlock"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureRestoreSpecificExtensionGroupsTypeDescription')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureRestoreSpecificExtensionGroupsTypeDescription')}" Visibility="{x:Bind SignatureRestoreSpecificExtensionGroupsTypeDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </StackPanel>
-
                             <TextBox
-                                Grid.Column="1"
                                 MinWidth="240"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Center"
                                 Text="{x:Bind SignatureRestoreSpecificExtensionGroupsType, Mode=OneWay}"
                                 TextChanged="{x:Bind OnSignatureRestoreSpecificExtensionGroupsTypeTextChanged}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  源设备扇区数  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureSourceDeviceNumberSectors')}" />
-
-                                <TextBlock
-                                    x:Name="SignatureSourceDeviceNumberSectorsDescriptionTextBlock"
-                                    HorizontalAlignment="Left"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureSourceDeviceNumberSectorsDescription')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureSourceDeviceNumberSectorsDescription')}" Visibility="{x:Bind SignatureSourceDeviceNumberSectorsDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </StackPanel>
+                        <customcontrol:SettingsCard
+                            Description="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureSourceDeviceNumberSectorsDescription')}"
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureSourceDeviceNumberSectors')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
                             <NumberBox
-                                Grid.Column="1"
                                 VerticalAlignment="Center"
                                 LargeChange="1"
                                 SmallChange="1"
                                 SpinButtonPlacementMode="Inline"
                                 ValueChanged="{x:Bind OnSignatureSourceDeviceNumberSectorsValueChanged}"
                                 Value="{x:Bind SignatureSourceDeviceNumberSectors, Mode=OneWay}" />
-                        </Grid>
-
-                        <MenuFlyoutSeparator />
+                        </customcontrol:SettingsCard>
 
                         <!--  源设备群集大小  -->
-                        <Grid
-                            Height="52"
-                            Padding="44,0,16,0"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center">
-
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Vertical">
-
-                                <TextBlock
-                                    HorizontalAlignment="Left"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureSourceDeviceClusterSize')}" />
-
-                                <TextBlock
-                                    x:Name="SignatureSourceDeviceClusterSizeDescriptionTextBlock"
-                                    HorizontalAlignment="Left"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureSourceDeviceClusterSizeDescription')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
-
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureSourceDeviceClusterSizeDescription')}" Visibility="{x:Bind SignatureSourceDeviceClusterSizeDescriptionTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </StackPanel>
+                        <customcontrol:SettingsCard
+                            Description="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureSourceDeviceClusterSizeDescription')}"
+                            Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SignatureSourceDeviceClusterSize')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
                             <NumberBox
-                                Grid.Column="1"
                                 VerticalAlignment="Center"
                                 LargeChange="1"
                                 SmallChange="1"
                                 SpinButtonPlacementMode="Inline"
                                 ValueChanged="{x:Bind OnSignatureSourceDeviceClusterSizeValueChanged}"
                                 Value="{x:Bind SignatureSourceDeviceClusterSize, Mode=OneWay}" />
-                        </Grid>
-                    </StackPanel>
-                </Expander>
+                        </customcontrol:SettingsCard>
+                    </customcontrol:SettingsExpander.Items>
+                </customcontrol:SettingsExpander>
 
                 <!--  模式选择建议  -->
-                <Expander
+                <customcontrol:SettingsExpander
                     Grid.Row="5"
-                    Margin="30,0,30,3"
-                    Padding="0"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    Margin="30,0,30,2"
+                    Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RecoveryModeSuggestion')}"
                     IsExpanded="True">
 
-                    <Expander.Header>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
+                    <customcontrol:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE82F;" />
+                    </customcontrol:SettingsExpander.HeaderIcon>
 
-                            <FontIcon
-                                Grid.Column="0"
-                                Margin="0,0,12,0"
-                                FontSize="16"
-                                Glyph="&#xE82F;" />
+                    <customcontrol:SettingsExpander.Items>
+                        <customcontrol:SettingsCard
+                            Padding="14,0,0,0"
+                            HorizontalContentAlignment="Stretch"
+                            ContentAlignment="Vertical"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
-                            <TextBlock
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RecoveryModeSuggestion')}" />
-                        </Grid>
-                    </Expander.Header>
+                            <ListView
+                                CornerRadius="0"
+                                ItemsSource="{x:Bind RecoveryModeSuggestionList}"
+                                SelectionMode="None">
 
-                    <ListView
-                        CornerRadius="0"
-                        ItemsSource="{x:Bind RecoveryModeSuggestionList}"
-                        SelectionMode="None">
+                                <ListView.ItemContainerStyle>
+                                    <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Setter Property="Margin" Value="0" />
+                                        <Setter Property="MinHeight" Value="0" />
+                                        <Setter Property="Padding" Value="0" />
+                                    </Style>
+                                </ListView.ItemContainerStyle>
 
-                        <ListView.ItemContainerStyle>
-                            <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
-                                <Setter Property="Background" Value="Transparent" />
-                                <Setter Property="Margin" Value="0" />
-                                <Setter Property="MinHeight" Value="0" />
-                                <Setter Property="Padding" Value="0" />
-                            </Style>
-                        </ListView.ItemContainerStyle>
+                                <ListView.ItemContainerTransitions>
+                                    <TransitionCollection />
+                                </ListView.ItemContainerTransitions>
 
-                        <ListView.ItemContainerTransitions>
-                            <TransitionCollection />
-                        </ListView.ItemContainerTransitions>
+                                <ListView.Header>
+                                    <Grid Height="35">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
 
-                        <ListView.Header>
-                            <Grid Height="35">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            x:Name="FileSystemHeaderTextBlock"
+                                            Grid.Column="0"
+                                            Margin="44,0,0,0"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('FileSystem')}"
+                                            TextTrimming="CharacterEllipsis"
+                                            TextWrapping="NoWrap">
 
-                                <TextBlock
-                                    x:Name="FileSystemHeaderTextBlock"
-                                    Grid.Column="0"
-                                    Margin="44,0,0,0"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('FileSystem')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
+                                            <ToolTipService.ToolTip>
+                                                <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('FileSystem')}" Visibility="{x:Bind FileSystemHeaderTextBlock.IsTextTrimmed, Mode=OneWay}" />
+                                            </ToolTipService.ToolTip>
+                                        </TextBlock>
 
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('FileSystem')}" Visibility="{x:Bind FileSystemHeaderTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
+                                        <TextBlock
+                                            x:Name="CircumstancesHeaderTextBlock"
+                                            Grid.Column="1"
+                                            Margin="10,0,0,0"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('Circumstances')}"
+                                            TextTrimming="CharacterEllipsis"
+                                            TextWrapping="NoWrap">
 
-                                <TextBlock
-                                    x:Name="CircumstancesHeaderTextBlock"
-                                    Grid.Column="1"
-                                    Margin="10,0,0,0"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('Circumstances')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
+                                            <ToolTipService.ToolTip>
+                                                <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('Circumstances')}" Visibility="{x:Bind CircumstancesHeaderTextBlock.IsTextTrimmed, Mode=OneWay}" />
+                                            </ToolTipService.ToolTip>
+                                        </TextBlock>
 
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('Circumstances')}" Visibility="{x:Bind CircumstancesHeaderTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
+                                        <TextBlock
+                                            x:Name="RecommendedModeHeaderTextBlock"
+                                            Grid.Column="2"
+                                            Margin="10,0,0,0"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RecommendedMode')}"
+                                            TextTrimming="CharacterEllipsis"
+                                            TextWrapping="NoWrap">
 
-                                <TextBlock
-                                    x:Name="RecommendedModeHeaderTextBlock"
-                                    Grid.Column="2"
-                                    Margin="10,0,0,0"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center"
-                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RecommendedMode')}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap">
+                                            <ToolTipService.ToolTip>
+                                                <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RecommendedMode')}" Visibility="{x:Bind RecommendedModeHeaderTextBlock.IsTextTrimmed, Mode=OneWay}" />
+                                            </ToolTipService.ToolTip>
+                                        </TextBlock>
+                                    </Grid>
+                                </ListView.Header>
 
-                                    <ToolTipService.ToolTip>
-                                        <ToolTip Content="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RecommendedMode')}" Visibility="{x:Bind RecommendedModeHeaderTextBlock.IsTextTrimmed, Mode=OneWay}" />
-                                    </ToolTipService.ToolTip>
-                                </TextBlock>
-                            </Grid>
-                        </ListView.Header>
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="model:RecoveryModeSuggestionModel">
+                                        <Grid
+                                            Height="35"
+                                            HorizontalAlignment="Stretch"
+                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="0,1,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
 
-                        <ListView.ItemTemplate>
-                            <DataTemplate x:DataType="model:RecoveryModeSuggestionModel">
-                                <Grid
-                                    Height="35"
-                                    HorizontalAlignment="Stretch"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="0,1,0,0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
+                                            <TextBlock
+                                                x:Name="FileSystemTextBlock"
+                                                Grid.Column="0"
+                                                MinWidth="50"
+                                                Margin="44,0,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                FontSize="14"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{x:Bind FileSystem}"
+                                                TextAlignment="Left"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="NoWrap">
 
-                                    <TextBlock
-                                        x:Name="FileSystemTextBlock"
-                                        Grid.Column="0"
-                                        MinWidth="50"
-                                        Margin="44,0,0,0"
-                                        HorizontalAlignment="Left"
-                                        VerticalAlignment="Center"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind FileSystem}"
-                                        TextAlignment="Left"
-                                        TextTrimming="CharacterEllipsis"
-                                        TextWrapping="NoWrap">
+                                                <ToolTipService.ToolTip>
+                                                    <ToolTip Content="{x:Bind FileSystem}" Visibility="{Binding ElementName=FileSystemTextBlock, Path=IsTextTrimmed, Mode=OneWay}" />
+                                                </ToolTipService.ToolTip>
+                                            </TextBlock>
 
-                                        <ToolTipService.ToolTip>
-                                            <ToolTip Content="{x:Bind FileSystem}" Visibility="{Binding ElementName=FileSystemTextBlock, Path=IsTextTrimmed, Mode=OneWay}" />
-                                        </ToolTipService.ToolTip>
-                                    </TextBlock>
+                                            <TextBlock
+                                                x:Name="CircumstancesTextBlock"
+                                                Grid.Column="1"
+                                                MinWidth="50"
+                                                Margin="10,0,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                FontSize="14"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{x:Bind Circumstances}"
+                                                TextAlignment="Left"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="NoWrap">
 
-                                    <TextBlock
-                                        x:Name="CircumstancesTextBlock"
-                                        Grid.Column="1"
-                                        MinWidth="50"
-                                        Margin="10,0,0,0"
-                                        HorizontalAlignment="Left"
-                                        VerticalAlignment="Center"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind Circumstances}"
-                                        TextAlignment="Left"
-                                        TextTrimming="CharacterEllipsis"
-                                        TextWrapping="NoWrap">
+                                                <ToolTipService.ToolTip>
+                                                    <ToolTip Content="{x:Bind Circumstances}" Visibility="{Binding ElementName=CircumstancesTextBlock, Path=IsTextTrimmed, Mode=OneWay}" />
+                                                </ToolTipService.ToolTip>
+                                            </TextBlock>
 
-                                        <ToolTipService.ToolTip>
-                                            <ToolTip Content="{x:Bind Circumstances}" Visibility="{Binding ElementName=CircumstancesTextBlock, Path=IsTextTrimmed, Mode=OneWay}" />
-                                        </ToolTipService.ToolTip>
-                                    </TextBlock>
+                                            <TextBlock
+                                                x:Name="RecommendedModeTextBlock"
+                                                Grid.Column="2"
+                                                MinWidth="50"
+                                                Margin="10,0,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                FontSize="14"
+                                                IsTextSelectionEnabled="True"
+                                                Text="{x:Bind RecommendedMode}"
+                                                TextAlignment="Left"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="NoWrap">
 
-                                    <TextBlock
-                                        x:Name="RecommendedModeTextBlock"
-                                        Grid.Column="2"
-                                        MinWidth="50"
-                                        Margin="10,0,0,0"
-                                        HorizontalAlignment="Left"
-                                        VerticalAlignment="Center"
-                                        FontSize="14"
-                                        IsTextSelectionEnabled="True"
-                                        Text="{x:Bind RecommendedMode}"
-                                        TextAlignment="Left"
-                                        TextTrimming="CharacterEllipsis"
-                                        TextWrapping="NoWrap">
-
-                                        <ToolTipService.ToolTip>
-                                            <ToolTip Content="{x:Bind RecommendedMode}" Visibility="{Binding ElementName=RecommendedModeTextBlock, Path=IsTextTrimmed, Mode=OneWay}" />
-                                        </ToolTipService.ToolTip>
-                                    </TextBlock>
-                                </Grid>
-                            </DataTemplate>
-                        </ListView.ItemTemplate>
-                    </ListView>
-                </Expander>
+                                                <ToolTipService.ToolTip>
+                                                    <ToolTip Content="{x:Bind RecommendedMode}" Visibility="{Binding ElementName=RecommendedModeTextBlock, Path=IsTextTrimmed, Mode=OneWay}" />
+                                                </ToolTipService.ToolTip>
+                                            </TextBlock>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </customcontrol:SettingsCard>
+                    </customcontrol:SettingsExpander.Items>
+                </customcontrol:SettingsExpander>
 
                 <!--  其他选项说明  -->
-                <Expander
+                <customcontrol:SettingsExpander
                     Grid.Row="6"
-                    Margin="30,0,30,3"
-                    Padding="0"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    Margin="30,0,30,2"
+                    Header="{x:Bind rootservice:ResourceService.WinFRResource.GetString('OtherOptionsInstruction')}"
                     IsExpanded="True">
 
-                    <Expander.Header>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
+                    <customcontrol:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE82F;" />
+                    </customcontrol:SettingsExpander.HeaderIcon>
 
-                            <FontIcon
-                                Grid.Column="0"
-                                Margin="0,0,12,0"
-                                FontSize="16"
-                                Glyph="&#xE82F;" />
+                    <customcontrol:SettingsExpander.Items>
+                        <customcontrol:SettingsCard
+                            Padding="58,10,0,10"
+                            HorizontalContentAlignment="Left"
+                            ContentAlignment="Vertical"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
 
-                            <TextBlock
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('OtherOptionsInstruction')}" />
-                        </Grid>
-                    </Expander.Header>
+                            <StackPanel>
+                                <TextBlock
+                                    Margin="0,0,16,10"
+                                    FontSize="15"
+                                    FontWeight="Normal"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SaveFolderInstruction')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                    <StackPanel>
-                        <TextBlock
-                            Margin="44,10,16,10"
-                            FontSize="15"
-                            FontWeight="Normal"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SaveFolderInstruction')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="0,0,16,5"
+                                    FontSize="14"
+                                    FontWeight="Normal"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SaveFolderContent')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                        <TextBlock
-                            Margin="44,0,16,5"
-                            FontSize="14"
-                            FontWeight="Normal"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('SaveFolderContent')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
+                                <MenuFlyoutSeparator Margin="0,4,0,0" />
 
-                        <MenuFlyoutSeparator Margin="0,4,0,0" />
+                                <TextBlock
+                                    Margin="0,6,16,10"
+                                    FontSize="15"
+                                    FontWeight="Normal"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ReocveryModeInstruction')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                        <TextBlock
-                            Margin="44,6,16,10"
-                            FontSize="15"
-                            FontWeight="Normal"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ReocveryModeInstruction')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="0,0,16,5"
+                                    FontSize="14"
+                                    FontWeight="Normal"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ReocveryModeContent1')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                        <TextBlock
-                            Margin="44,0,16,5"
-                            FontSize="14"
-                            FontWeight="Normal"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ReocveryModeContent1')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="0,0,16,5"
+                                    FontSize="14"
+                                    FontWeight="Normal"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ReocveryModeContent2')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                        <TextBlock
-                            Margin="44,0,16,5"
-                            FontSize="14"
-                            FontWeight="Normal"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ReocveryModeContent2')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="0,0,16,5"
+                                    FontSize="14"
+                                    FontWeight="Normal"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ReocveryModeContent3')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                        <TextBlock
-                            Margin="44,0,16,5"
-                            FontSize="14"
-                            FontWeight="Normal"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('ReocveryModeContent3')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
+                                <MenuFlyoutSeparator Margin="0,4,0,0" />
 
-                        <MenuFlyoutSeparator Margin="0,4,0,0" />
+                                <TextBlock
+                                    Margin="0,6,16,10"
+                                    FontSize="15"
+                                    FontWeight="Normal"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RestoreContentInstruction')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                        <TextBlock
-                            Margin="44,6,16,10"
-                            FontSize="15"
-                            FontWeight="Normal"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RestoreContentInstruction')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="0,0,16,5"
+                                    FontSize="14"
+                                    FontWeight="Normal"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RestoreContent1')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                        <TextBlock
-                            Margin="44,0,16,5"
-                            FontSize="14"
-                            FontWeight="Normal"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RestoreContent1')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="0,0,16,5"
+                                    FontSize="14"
+                                    FontWeight="Normal"
+                                    IsTextSelectionEnabled="True"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RestoreContent2')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                        <TextBlock
-                            Margin="44,0,16,5"
-                            FontSize="14"
-                            FontWeight="Normal"
-                            IsTextSelectionEnabled="True"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RestoreContent2')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="0,0,16,5"
+                                    FontSize="14"
+                                    FontWeight="Normal"
+                                    IsTextSelectionEnabled="True"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RestoreContent3')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                        <TextBlock
-                            Margin="44,0,16,5"
-                            FontSize="14"
-                            FontWeight="Normal"
-                            IsTextSelectionEnabled="True"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RestoreContent3')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="0,0,16,5"
+                                    FontSize="14"
+                                    FontWeight="Normal"
+                                    IsTextSelectionEnabled="True"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RestoreContent4')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                        <TextBlock
-                            Margin="44,0,16,5"
-                            FontSize="14"
-                            FontWeight="Normal"
-                            IsTextSelectionEnabled="True"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RestoreContent4')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="0,0,16,5"
+                                    FontSize="14"
+                                    FontWeight="Normal"
+                                    IsTextSelectionEnabled="True"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RestoreContent5')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                        <TextBlock
-                            Margin="44,0,16,5"
-                            FontSize="14"
-                            FontWeight="Normal"
-                            IsTextSelectionEnabled="True"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RestoreContent5')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="0,0,16,5"
+                                    FontSize="14"
+                                    FontWeight="Normal"
+                                    IsTextSelectionEnabled="True"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RestoreContent6')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                        <TextBlock
-                            Margin="44,0,16,5"
-                            FontSize="14"
-                            FontWeight="Normal"
-                            IsTextSelectionEnabled="True"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('RestoreContent6')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
+                                <MenuFlyoutSeparator Margin="0,4,0,0" />
 
-                        <MenuFlyoutSeparator Margin="0,4,0,0" />
+                                <TextBlock
+                                    Margin="0,6,16,10"
+                                    FontSize="15"
+                                    FontWeight="Normal"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('FileFilterTypeInstruction')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                        <TextBlock
-                            Margin="44,6,16,10"
-                            FontSize="15"
-                            FontWeight="Normal"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('FileFilterTypeInstruction')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="0,0,16,5"
+                                    FontSize="14"
+                                    FontWeight="Normal"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('FileFilterTypeContent1')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
 
-                        <TextBlock
-                            Margin="44,0,16,5"
-                            FontSize="14"
-                            FontWeight="Normal"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('FileFilterTypeContent1')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
-
-                        <TextBlock
-                            Margin="44,0,16,10"
-                            FontSize="14"
-                            FontWeight="Normal"
-                            IsTextSelectionEnabled="True"
-                            Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('FileFilterTypeContent2')}"
-                            TextAlignment="Justify"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
-                </Expander>
+                                <TextBlock
+                                    Margin="0,0,16,10"
+                                    FontSize="14"
+                                    FontWeight="Normal"
+                                    IsTextSelectionEnabled="True"
+                                    Text="{x:Bind rootservice:ResourceService.WinFRResource.GetString('FileFilterTypeContent2')}"
+                                    TextAlignment="Justify"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </customcontrol:SettingsCard>
+                    </customcontrol:SettingsExpander.Items>
+                </customcontrol:SettingsExpander>
             </Grid>
         </ScrollViewer>
     </Grid>

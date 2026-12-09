@@ -23,6 +23,8 @@ namespace PowerToolbox.Services.Root
 
         internal static ResourceManager BarCodeGeneratorResource { get; } = new EmbeddedResourceManager("PowerToolbox.Strings.BarCodeGenerator", CurrentAssembly);
 
+        internal static ResourceManager BarCodeResource { get; } = new EmbeddedResourceManager("PowerToolbox.Strings.BarCode", CurrentAssembly);
+
         internal static ResourceManager ContextMenuManagerResource { get; } = new EmbeddedResourceManager("PowerToolbox.Strings.ContextMenuManager", CurrentAssembly);
 
         internal static ResourceManager DataDecryptResource { get; } = new EmbeddedResourceManager("PowerToolbox.Strings.DataDecrypt", CurrentAssembly);
@@ -60,6 +62,8 @@ namespace PowerToolbox.Services.Root
         internal static ResourceManager NotificationTipResource { get; } = new EmbeddedResourceManager("PowerToolbox.Strings.NotificationTip", CurrentAssembly);
 
         internal static ResourceManager PriExtractResource { get; } = new EmbeddedResourceManager("PowerToolbox.Strings.PriExtract", CurrentAssembly);
+
+        internal static ResourceManager QRCodeResource { get; } = new EmbeddedResourceManager("PowerToolbox.Strings.QRCode", CurrentAssembly);
 
         internal static ResourceManager ScheduledTaskManagerResource { get; } = new EmbeddedResourceManager("PowerToolbox.Strings.ScheduledTaskManager", CurrentAssembly);
 

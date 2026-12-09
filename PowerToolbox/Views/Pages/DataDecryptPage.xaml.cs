@@ -838,438 +838,10 @@ namespace PowerToolbox.Views.Pages
             if (sender is RadioButtons radioButtons && !Equals(SelectedDataDecryptType, radioButtons.SelectedItem))
             {
                 SelectedDataDecryptType = radioButtons.SelectedItem is DataDecryptTypeModel dataDecryptType ? dataDecryptType : null;
-                DecryptKeyText = string.Empty;
-                InitializationVectorText = string.Empty;
 
                 if (SelectedDataDecryptType is not null)
                 {
-                    switch (SelectedDataDecryptType.DataDecryptType)
-                    {
-                        case DataDecryptType.AES:
-                            {
-                                DecryptKeyPHText = DecryptKey162432SizeString;
-                                DecryptKeyText = string.Empty;
-                                SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector16SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
-                                Offset = 0;
-                                DecryptPrivateKeyText = string.Empty;
-                                HasDecryptOptions = true;
-                                HasDecryptKey = true;
-                                HasDecryptKeyStringType = true;
-                                HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasDecryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasDecryptPrivateKey = false;
-                                HasRSADecryptionPaddingMode = false;
-                                HasParseAsTextData = true;
-                                ParseAsTextData = false;
-                                SelectedTextEncodingType = TextEncodingTypeList[0];
-                                TextEncodingCustomTypeText = string.Empty;
-                                break;
-                            }
-                        case DataDecryptType.CaesarCipher:
-                            {
-                                DecryptKeyPHText = string.Empty;
-                                DecryptKeyText = string.Empty;
-                                SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
-                                InitializationVectorPHText = string.Empty;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
-                                Offset = 0;
-                                DecryptPrivateKeyText = string.Empty;
-                                HasDecryptOptions = true;
-                                HasDecryptKey = false;
-                                HasDecryptKeyStringType = false;
-                                HasInitializationVector = false;
-                                HasDecryptedBlockCipherMode = false;
-                                HasPaddingMode = false;
-                                HasOffset = true;
-                                HasDecryptPrivateKey = false;
-                                HasRSADecryptionPaddingMode = false;
-                                HasParseAsTextData = false;
-                                ParseAsTextData = false;
-                                SelectedTextEncodingType = TextEncodingTypeList[0];
-                                TextEncodingCustomTypeText = string.Empty;
-                                break;
-                            }
-                        case DataDecryptType.ChaCha20:
-                            {
-                                DecryptKeyPHText = DecryptKey32SizeString;
-                                DecryptKeyText = string.Empty;
-                                SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector12SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
-                                Offset = 0;
-                                DecryptPrivateKeyText = string.Empty;
-                                HasDecryptOptions = true;
-                                HasDecryptKey = true;
-                                HasDecryptKeyStringType = true;
-                                HasInitializationVector = true;
-                                HasDecryptedBlockCipherMode = false;
-                                HasPaddingMode = false;
-                                HasOffset = false;
-                                HasDecryptPrivateKey = false;
-                                HasRSADecryptionPaddingMode = false;
-                                HasParseAsTextData = false;
-                                ParseAsTextData = false;
-                                SelectedTextEncodingType = TextEncodingTypeList[0];
-                                TextEncodingCustomTypeText = string.Empty;
-                                break;
-                            }
-                        case DataDecryptType.DES:
-                            {
-                                DecryptKeyPHText = DecryptKey8SizeString;
-                                DecryptKeyText = string.Empty;
-                                SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector8SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
-                                Offset = 0;
-                                DecryptPrivateKeyText = string.Empty;
-                                HasDecryptOptions = true;
-                                HasDecryptKey = true;
-                                HasDecryptKeyStringType = true;
-                                HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasDecryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasDecryptPrivateKey = false;
-                                HasRSADecryptionPaddingMode = false;
-                                HasParseAsTextData = true;
-                                ParseAsTextData = false;
-                                SelectedTextEncodingType = TextEncodingTypeList[0];
-                                TextEncodingCustomTypeText = string.Empty;
-                                break;
-                            }
-                        case DataDecryptType.MorseCode:
-                            {
-                                DecryptKeyPHText = string.Empty;
-                                DecryptKeyText = string.Empty;
-                                SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
-                                InitializationVectorPHText = string.Empty;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
-                                Offset = 0;
-                                DecryptPrivateKeyText = string.Empty;
-                                HasDecryptOptions = false;
-                                HasDecryptKey = false;
-                                HasDecryptKeyStringType = false;
-                                HasInitializationVector = false;
-                                HasDecryptedBlockCipherMode = false;
-                                HasPaddingMode = false;
-                                HasOffset = false;
-                                HasDecryptPrivateKey = false;
-                                HasRSADecryptionPaddingMode = false;
-                                HasParseAsTextData = false;
-                                ParseAsTextData = false;
-                                SelectedTextEncodingType = TextEncodingTypeList[0];
-                                TextEncodingCustomTypeText = string.Empty;
-                                break;
-                            }
-                        case DataDecryptType.Rabbit:
-                            {
-                                DecryptKeyPHText = DecryptKey16SizeString;
-                                DecryptKeyText = string.Empty;
-                                SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector8SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
-                                Offset = 0;
-                                DecryptPrivateKeyText = string.Empty;
-                                HasDecryptOptions = true;
-                                HasDecryptKey = true;
-                                HasDecryptKeyStringType = true;
-                                HasInitializationVector = true;
-                                HasDecryptedBlockCipherMode = false;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasDecryptPrivateKey = false;
-                                HasRSADecryptionPaddingMode = false;
-                                HasParseAsTextData = true;
-                                ParseAsTextData = false;
-                                SelectedTextEncodingType = TextEncodingTypeList[0];
-                                TextEncodingCustomTypeText = string.Empty;
-                                break;
-                            }
-                        case DataDecryptType.RC2:
-                            {
-                                DecryptKeyPHText = DecryptKey16SizeString;
-                                DecryptKeyText = string.Empty;
-                                SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector8SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
-                                Offset = 0;
-                                DecryptPrivateKeyText = string.Empty;
-                                HasDecryptOptions = true;
-                                HasDecryptKey = true;
-                                HasDecryptKeyStringType = true;
-                                HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasDecryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasDecryptPrivateKey = false;
-                                HasRSADecryptionPaddingMode = false;
-                                HasParseAsTextData = true;
-                                ParseAsTextData = false;
-                                SelectedTextEncodingType = TextEncodingTypeList[0];
-                                TextEncodingCustomTypeText = string.Empty;
-                                break;
-                            }
-                        case DataDecryptType.RC4:
-                            {
-                                DecryptKeyPHText = DecryptKey16SizeString;
-                                DecryptKeyText = string.Empty;
-                                SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
-                                InitializationVectorPHText = string.Empty;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
-                                Offset = 0;
-                                DecryptPrivateKeyText = string.Empty;
-                                HasDecryptOptions = true;
-                                HasDecryptKey = true;
-                                HasDecryptKeyStringType = true;
-                                HasInitializationVector = false;
-                                HasDecryptedBlockCipherMode = false;
-                                HasPaddingMode = false;
-                                HasOffset = false;
-                                HasDecryptPrivateKey = false;
-                                HasRSADecryptionPaddingMode = false;
-                                HasParseAsTextData = false;
-                                ParseAsTextData = false;
-                                SelectedTextEncodingType = TextEncodingTypeList[0];
-                                TextEncodingCustomTypeText = string.Empty;
-                                break;
-                            }
-                        case DataDecryptType.RC5:
-                            {
-                                DecryptKeyPHText = DecryptKey16SizeString;
-                                DecryptKeyText = string.Empty;
-                                SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector8SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
-                                Offset = 0;
-                                DecryptPrivateKeyText = string.Empty;
-                                HasDecryptOptions = true;
-                                HasDecryptKey = true;
-                                HasDecryptKeyStringType = true;
-                                HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasDecryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasDecryptPrivateKey = false;
-                                HasRSADecryptionPaddingMode = false;
-                                HasParseAsTextData = true;
-                                ParseAsTextData = false;
-                                SelectedTextEncodingType = TextEncodingTypeList[0];
-                                TextEncodingCustomTypeText = string.Empty;
-                                break;
-                            }
-                        case DataDecryptType.RC6:
-                            {
-                                DecryptKeyPHText = DecryptKey16SizeString;
-                                DecryptKeyText = string.Empty;
-                                SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector16SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
-                                Offset = 0;
-                                DecryptPrivateKeyText = string.Empty;
-                                HasDecryptOptions = true;
-                                HasDecryptKey = true;
-                                HasDecryptKeyStringType = true;
-                                HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasDecryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasDecryptPrivateKey = false;
-                                HasRSADecryptionPaddingMode = false;
-                                HasParseAsTextData = true;
-                                ParseAsTextData = false;
-                                SelectedTextEncodingType = TextEncodingTypeList[0];
-                                TextEncodingCustomTypeText = string.Empty;
-                                break;
-                            }
-                        case DataDecryptType.Rijndael:
-                            {
-                                DecryptKeyPHText = DecryptKey162432SizeString;
-                                DecryptKeyText = string.Empty;
-                                SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector16SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
-                                Offset = 0;
-                                DecryptPrivateKeyText = string.Empty;
-                                HasDecryptOptions = true;
-                                HasDecryptKey = true;
-                                HasDecryptKeyStringType = true;
-                                HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasDecryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasDecryptPrivateKey = false;
-                                HasRSADecryptionPaddingMode = false;
-                                HasParseAsTextData = true;
-                                ParseAsTextData = false;
-                                SelectedTextEncodingType = TextEncodingTypeList[0];
-                                TextEncodingCustomTypeText = string.Empty;
-                                break;
-                            }
-                        case DataDecryptType.RSA:
-                            {
-                                DecryptKeyPHText = string.Empty;
-                                DecryptKeyText = string.Empty;
-                                SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
-                                InitializationVectorPHText = string.Empty;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
-                                Offset = 0;
-                                DecryptPrivateKeyText = string.Empty;
-                                HasDecryptOptions = true;
-                                HasDecryptKey = false;
-                                HasDecryptKeyStringType = false;
-                                HasInitializationVector = false;
-                                HasDecryptedBlockCipherMode = false;
-                                HasPaddingMode = false;
-                                HasOffset = false;
-                                HasDecryptPrivateKey = true;
-                                HasRSADecryptionPaddingMode = true;
-                                HasParseAsTextData = true;
-                                ParseAsTextData = false;
-                                SelectedTextEncodingType = TextEncodingTypeList[0];
-                                TextEncodingCustomTypeText = string.Empty;
-                                break;
-                            }
-                        case DataDecryptType.SM4:
-                            {
-                                DecryptKeyPHText = DecryptKey16SizeString;
-                                DecryptKeyText = string.Empty;
-                                SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector16SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
-                                Offset = 0;
-                                DecryptPrivateKeyText = string.Empty;
-                                HasDecryptOptions = true;
-                                HasDecryptKey = true;
-                                HasDecryptKeyStringType = true;
-                                HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasDecryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasDecryptPrivateKey = false;
-                                HasRSADecryptionPaddingMode = false;
-                                HasParseAsTextData = true;
-                                ParseAsTextData = false;
-                                SelectedTextEncodingType = TextEncodingTypeList[0];
-                                TextEncodingCustomTypeText = string.Empty;
-                                break;
-                            }
-                        case DataDecryptType.TripleDES:
-                            {
-                                DecryptKeyPHText = DecryptKey24SizeString;
-                                DecryptKeyText = string.Empty;
-                                SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
-                                InitializationVectorPHText = InitializationVector8SizeString;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
-                                Offset = 0;
-                                DecryptPrivateKeyText = string.Empty;
-                                HasDecryptOptions = true;
-                                HasDecryptKey = true;
-                                HasDecryptKeyStringType = true;
-                                HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
-                                HasDecryptedBlockCipherMode = true;
-                                HasPaddingMode = true;
-                                HasOffset = false;
-                                HasDecryptPrivateKey = false;
-                                HasRSADecryptionPaddingMode = false;
-                                HasParseAsTextData = true;
-                                ParseAsTextData = false;
-                                SelectedTextEncodingType = TextEncodingTypeList[0];
-                                TextEncodingCustomTypeText = string.Empty;
-                                break;
-                            }
-                        case DataDecryptType.XOR:
-                            {
-                                DecryptKeyPHText = string.Empty;
-                                DecryptKeyText = DecryptKeyInitializeString;
-                                SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
-                                InitializationVectorPHText = string.Empty;
-                                InitializationVectorText = string.Empty;
-                                SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
-                                SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
-                                SelectedPaddingMode = PaddingModeList[0];
-                                SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
-                                Offset = 0;
-                                DecryptPrivateKeyText = string.Empty;
-                                HasDecryptOptions = true;
-                                HasDecryptKey = true;
-                                HasDecryptKeyStringType = false;
-                                HasInitializationVector = false;
-                                HasDecryptedBlockCipherMode = false;
-                                HasPaddingMode = false;
-                                HasOffset = false;
-                                HasDecryptPrivateKey = false;
-                                HasRSADecryptionPaddingMode = false;
-                                HasParseAsTextData = false;
-                                ParseAsTextData = false;
-                                SelectedTextEncodingType = TextEncodingTypeList[0];
-                                TextEncodingCustomTypeText = string.Empty;
-                                break;
-                            }
-                        default:
-                            {
-                                break;
-                            }
-                    }
+                    UpdateDecryptOptions(SelectedDataDecryptType.DataDecryptType);
                 }
             }
         }
@@ -1722,6 +1294,7 @@ namespace PowerToolbox.Views.Pages
             InitializationVectorText = string.Empty;
             SaveDecryptedFilePath = string.Empty;
             ResultSeverity = InfoBarSeverity.Informational;
+            UpdateDecryptOptions(SelectedDataDecryptType.DataDecryptType);
             if (!IsDecrypting && SelectedIndex is 0 && ResultSeverity is InfoBarSeverity.Informational)
             {
                 ResultMessage = FileInitializeString;
@@ -1729,6 +1302,440 @@ namespace PowerToolbox.Views.Pages
             else if (!IsDecrypting && SelectedIndex is 1 && ResultSeverity is InfoBarSeverity.Informational)
             {
                 ResultMessage = ContentInitializeString;
+            }
+        }
+
+        /// <summary>
+        /// 更新解密选项
+        /// </summary>
+        private void UpdateDecryptOptions(DataDecryptType dataDecryptType)
+        {
+            switch (dataDecryptType)
+            {
+                case DataDecryptType.AES:
+                    {
+                        DecryptKeyPHText = DecryptKey162432SizeString;
+                        DecryptKeyText = string.Empty;
+                        SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector16SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
+                        Offset = 0;
+                        DecryptPrivateKeyText = string.Empty;
+                        HasDecryptOptions = true;
+                        HasDecryptKey = true;
+                        HasDecryptKeyStringType = true;
+                        HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasDecryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasDecryptPrivateKey = false;
+                        HasRSADecryptionPaddingMode = false;
+                        HasParseAsTextData = true;
+                        ParseAsTextData = false;
+                        SelectedTextEncodingType = TextEncodingTypeList[0];
+                        TextEncodingCustomTypeText = string.Empty;
+                        break;
+                    }
+                case DataDecryptType.CaesarCipher:
+                    {
+                        DecryptKeyPHText = string.Empty;
+                        DecryptKeyText = string.Empty;
+                        SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
+                        InitializationVectorPHText = string.Empty;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
+                        Offset = 0;
+                        DecryptPrivateKeyText = string.Empty;
+                        HasDecryptOptions = true;
+                        HasDecryptKey = false;
+                        HasDecryptKeyStringType = false;
+                        HasInitializationVector = false;
+                        HasDecryptedBlockCipherMode = false;
+                        HasPaddingMode = false;
+                        HasOffset = true;
+                        HasDecryptPrivateKey = false;
+                        HasRSADecryptionPaddingMode = false;
+                        HasParseAsTextData = false;
+                        ParseAsTextData = false;
+                        SelectedTextEncodingType = TextEncodingTypeList[0];
+                        TextEncodingCustomTypeText = string.Empty;
+                        break;
+                    }
+                case DataDecryptType.ChaCha20:
+                    {
+                        DecryptKeyPHText = DecryptKey32SizeString;
+                        DecryptKeyText = string.Empty;
+                        SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector12SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
+                        Offset = 0;
+                        DecryptPrivateKeyText = string.Empty;
+                        HasDecryptOptions = true;
+                        HasDecryptKey = true;
+                        HasDecryptKeyStringType = true;
+                        HasInitializationVector = true;
+                        HasDecryptedBlockCipherMode = false;
+                        HasPaddingMode = false;
+                        HasOffset = false;
+                        HasDecryptPrivateKey = false;
+                        HasRSADecryptionPaddingMode = false;
+                        HasParseAsTextData = false;
+                        ParseAsTextData = false;
+                        SelectedTextEncodingType = TextEncodingTypeList[0];
+                        TextEncodingCustomTypeText = string.Empty;
+                        break;
+                    }
+                case DataDecryptType.DES:
+                    {
+                        DecryptKeyPHText = DecryptKey8SizeString;
+                        DecryptKeyText = string.Empty;
+                        SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector8SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
+                        Offset = 0;
+                        DecryptPrivateKeyText = string.Empty;
+                        HasDecryptOptions = true;
+                        HasDecryptKey = true;
+                        HasDecryptKeyStringType = true;
+                        HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasDecryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasDecryptPrivateKey = false;
+                        HasRSADecryptionPaddingMode = false;
+                        HasParseAsTextData = true;
+                        ParseAsTextData = false;
+                        SelectedTextEncodingType = TextEncodingTypeList[0];
+                        TextEncodingCustomTypeText = string.Empty;
+                        break;
+                    }
+                case DataDecryptType.MorseCode:
+                    {
+                        DecryptKeyPHText = string.Empty;
+                        DecryptKeyText = string.Empty;
+                        SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
+                        InitializationVectorPHText = string.Empty;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
+                        Offset = 0;
+                        DecryptPrivateKeyText = string.Empty;
+                        HasDecryptOptions = false;
+                        HasDecryptKey = false;
+                        HasDecryptKeyStringType = false;
+                        HasInitializationVector = false;
+                        HasDecryptedBlockCipherMode = false;
+                        HasPaddingMode = false;
+                        HasOffset = false;
+                        HasDecryptPrivateKey = false;
+                        HasRSADecryptionPaddingMode = false;
+                        HasParseAsTextData = false;
+                        ParseAsTextData = false;
+                        SelectedTextEncodingType = TextEncodingTypeList[0];
+                        TextEncodingCustomTypeText = string.Empty;
+                        break;
+                    }
+                case DataDecryptType.Rabbit:
+                    {
+                        DecryptKeyPHText = DecryptKey16SizeString;
+                        DecryptKeyText = string.Empty;
+                        SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector8SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
+                        Offset = 0;
+                        DecryptPrivateKeyText = string.Empty;
+                        HasDecryptOptions = true;
+                        HasDecryptKey = true;
+                        HasDecryptKeyStringType = true;
+                        HasInitializationVector = true;
+                        HasDecryptedBlockCipherMode = false;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasDecryptPrivateKey = false;
+                        HasRSADecryptionPaddingMode = false;
+                        HasParseAsTextData = true;
+                        ParseAsTextData = false;
+                        SelectedTextEncodingType = TextEncodingTypeList[0];
+                        TextEncodingCustomTypeText = string.Empty;
+                        break;
+                    }
+                case DataDecryptType.RC2:
+                    {
+                        DecryptKeyPHText = DecryptKey16SizeString;
+                        DecryptKeyText = string.Empty;
+                        SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector8SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
+                        Offset = 0;
+                        DecryptPrivateKeyText = string.Empty;
+                        HasDecryptOptions = true;
+                        HasDecryptKey = true;
+                        HasDecryptKeyStringType = true;
+                        HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasDecryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasDecryptPrivateKey = false;
+                        HasRSADecryptionPaddingMode = false;
+                        HasParseAsTextData = true;
+                        ParseAsTextData = false;
+                        SelectedTextEncodingType = TextEncodingTypeList[0];
+                        TextEncodingCustomTypeText = string.Empty;
+                        break;
+                    }
+                case DataDecryptType.RC4:
+                    {
+                        DecryptKeyPHText = DecryptKey16SizeString;
+                        DecryptKeyText = string.Empty;
+                        SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
+                        InitializationVectorPHText = string.Empty;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
+                        Offset = 0;
+                        DecryptPrivateKeyText = string.Empty;
+                        HasDecryptOptions = true;
+                        HasDecryptKey = true;
+                        HasDecryptKeyStringType = true;
+                        HasInitializationVector = false;
+                        HasDecryptedBlockCipherMode = false;
+                        HasPaddingMode = false;
+                        HasOffset = false;
+                        HasDecryptPrivateKey = false;
+                        HasRSADecryptionPaddingMode = false;
+                        HasParseAsTextData = false;
+                        ParseAsTextData = false;
+                        SelectedTextEncodingType = TextEncodingTypeList[0];
+                        TextEncodingCustomTypeText = string.Empty;
+                        break;
+                    }
+                case DataDecryptType.RC5:
+                    {
+                        DecryptKeyPHText = DecryptKey16SizeString;
+                        DecryptKeyText = string.Empty;
+                        SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector8SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
+                        Offset = 0;
+                        DecryptPrivateKeyText = string.Empty;
+                        HasDecryptOptions = true;
+                        HasDecryptKey = true;
+                        HasDecryptKeyStringType = true;
+                        HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasDecryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasDecryptPrivateKey = false;
+                        HasRSADecryptionPaddingMode = false;
+                        HasParseAsTextData = true;
+                        ParseAsTextData = false;
+                        SelectedTextEncodingType = TextEncodingTypeList[0];
+                        TextEncodingCustomTypeText = string.Empty;
+                        break;
+                    }
+                case DataDecryptType.RC6:
+                    {
+                        DecryptKeyPHText = DecryptKey16SizeString;
+                        DecryptKeyText = string.Empty;
+                        SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector16SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
+                        Offset = 0;
+                        DecryptPrivateKeyText = string.Empty;
+                        HasDecryptOptions = true;
+                        HasDecryptKey = true;
+                        HasDecryptKeyStringType = true;
+                        HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasDecryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasDecryptPrivateKey = false;
+                        HasRSADecryptionPaddingMode = false;
+                        HasParseAsTextData = true;
+                        ParseAsTextData = false;
+                        SelectedTextEncodingType = TextEncodingTypeList[0];
+                        TextEncodingCustomTypeText = string.Empty;
+                        break;
+                    }
+                case DataDecryptType.Rijndael:
+                    {
+                        DecryptKeyPHText = DecryptKey162432SizeString;
+                        DecryptKeyText = string.Empty;
+                        SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector16SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
+                        Offset = 0;
+                        DecryptPrivateKeyText = string.Empty;
+                        HasDecryptOptions = true;
+                        HasDecryptKey = true;
+                        HasDecryptKeyStringType = true;
+                        HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasDecryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasDecryptPrivateKey = false;
+                        HasRSADecryptionPaddingMode = false;
+                        HasParseAsTextData = true;
+                        ParseAsTextData = false;
+                        SelectedTextEncodingType = TextEncodingTypeList[0];
+                        TextEncodingCustomTypeText = string.Empty;
+                        break;
+                    }
+                case DataDecryptType.RSA:
+                    {
+                        DecryptKeyPHText = string.Empty;
+                        DecryptKeyText = string.Empty;
+                        SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
+                        InitializationVectorPHText = string.Empty;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
+                        Offset = 0;
+                        DecryptPrivateKeyText = string.Empty;
+                        HasDecryptOptions = true;
+                        HasDecryptKey = false;
+                        HasDecryptKeyStringType = false;
+                        HasInitializationVector = false;
+                        HasDecryptedBlockCipherMode = false;
+                        HasPaddingMode = false;
+                        HasOffset = false;
+                        HasDecryptPrivateKey = true;
+                        HasRSADecryptionPaddingMode = true;
+                        HasParseAsTextData = true;
+                        ParseAsTextData = false;
+                        SelectedTextEncodingType = TextEncodingTypeList[0];
+                        TextEncodingCustomTypeText = string.Empty;
+                        break;
+                    }
+                case DataDecryptType.SM4:
+                    {
+                        DecryptKeyPHText = DecryptKey16SizeString;
+                        DecryptKeyText = string.Empty;
+                        SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector16SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
+                        Offset = 0;
+                        DecryptPrivateKeyText = string.Empty;
+                        HasDecryptOptions = true;
+                        HasDecryptKey = true;
+                        HasDecryptKeyStringType = true;
+                        HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasDecryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasDecryptPrivateKey = false;
+                        HasRSADecryptionPaddingMode = false;
+                        HasParseAsTextData = true;
+                        ParseAsTextData = false;
+                        SelectedTextEncodingType = TextEncodingTypeList[0];
+                        TextEncodingCustomTypeText = string.Empty;
+                        break;
+                    }
+                case DataDecryptType.TripleDES:
+                    {
+                        DecryptKeyPHText = DecryptKey24SizeString;
+                        DecryptKeyText = string.Empty;
+                        SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
+                        InitializationVectorPHText = InitializationVector8SizeString;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
+                        Offset = 0;
+                        DecryptPrivateKeyText = string.Empty;
+                        HasDecryptOptions = true;
+                        HasDecryptKey = true;
+                        HasDecryptKeyStringType = true;
+                        HasInitializationVector = SelectedDecryptedBlockCipherMode.SelectedValue is not CipherMode.ECB;
+                        HasDecryptedBlockCipherMode = true;
+                        HasPaddingMode = true;
+                        HasOffset = false;
+                        HasDecryptPrivateKey = false;
+                        HasRSADecryptionPaddingMode = false;
+                        HasParseAsTextData = true;
+                        ParseAsTextData = false;
+                        SelectedTextEncodingType = TextEncodingTypeList[0];
+                        TextEncodingCustomTypeText = string.Empty;
+                        break;
+                    }
+                case DataDecryptType.XOR:
+                    {
+                        DecryptKeyPHText = DecryptKeyInitializeString;
+                        DecryptKeyText = string.Empty;
+                        SelectedDecryptKeyStringType = DecryptKeyStringTypeList[0];
+                        InitializationVectorPHText = string.Empty;
+                        InitializationVectorText = string.Empty;
+                        SelectedInitializationVectorStringType = InitializationVectorStringTypeList[0];
+                        SelectedDecryptedBlockCipherMode = DecryptedBlockCipherModeList[0];
+                        SelectedPaddingMode = PaddingModeList[0];
+                        SelectedRSADecryptionPaddingMode = RSADecryptionPaddingModeList[0];
+                        Offset = 0;
+                        DecryptPrivateKeyText = string.Empty;
+                        HasDecryptOptions = true;
+                        HasDecryptKey = true;
+                        HasDecryptKeyStringType = false;
+                        HasInitializationVector = false;
+                        HasDecryptedBlockCipherMode = false;
+                        HasPaddingMode = false;
+                        HasOffset = false;
+                        HasDecryptPrivateKey = false;
+                        HasRSADecryptionPaddingMode = false;
+                        HasParseAsTextData = false;
+                        ParseAsTextData = false;
+                        SelectedTextEncodingType = TextEncodingTypeList[0];
+                        TextEncodingCustomTypeText = string.Empty;
+                        break;
+                    }
+                default:
+                    {
+                        break;
+                    }
             }
         }
 

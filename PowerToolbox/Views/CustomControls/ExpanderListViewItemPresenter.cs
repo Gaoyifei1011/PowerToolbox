@@ -26,7 +26,7 @@ namespace PowerToolbox.Views.CustomControls
                     if (VisualTreeHelper.GetChild(this, 2) is Border checkBoxListViewItemPresenterBorder)
                     {
                         checkBoxListViewItemPresenterBorder.VerticalAlignment = VerticalAlignment.Top;
-                        checkBoxListViewItemPresenterBorder.Margin = ThicknessHelper.FromLengths(14, 0, 20, 0);
+                        checkBoxListViewItemPresenterBorder.Margin = ThicknessHelper.FromLengths(14, 20, 0, 0);
                     }
                 }
             };
