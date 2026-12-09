@@ -281,7 +281,7 @@ namespace PowerToolbox.Views.Windows
         /// <summary>
         /// 当后退按钮收到交互（如单击或点击）时发生
         /// </summary>
-        private void OnBackClicked(object sender, RoutedEventArgs args)
+        private void OnBackClicked(TitleBar sender, object args)
         {
             NavigationFrom();
         }
