@@ -84,6 +84,7 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Spacing="10">
+
                             <ProgressRing
                                 Width="60"
                                 Height="60"

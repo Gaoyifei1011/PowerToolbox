@@ -42,8 +42,6 @@ namespace PowerToolbox.Views.Pages
         private const string packageComPackageKey = @"SOFTWARE\Classes\PackagedCom\Package";
         private const string blockedKey = @"Software\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked";
         private readonly string ContextMenuCountInfoString = ResourceService.ContextMenuManagerResource.GetString("ContextMenuCountInfo");
-        private readonly string MenuEmptyDescriptionString = ResourceService.ContextMenuManagerResource.GetString("MenuEmptyDescription");
-        private readonly string MenuEmptyWithConditionDescriptionString = ResourceService.ContextMenuManagerResource.GetString("MenuEmptyWithConditionDescription");
         private readonly SynchronizationContext synchronizationContext = SynchronizationContext.Current;
         private readonly BitmapImage emptyImage = new();
         private bool isInitialized;
@@ -76,20 +74,6 @@ namespace PowerToolbox.Views.Pages
                 {
                     field = value;
                     PropertyChanged?.Invoke(this, new(nameof(ContextMenuResultKind)));
-                }
-            }
-        }
-
-        private string ContextMenuFailedContent
-        {
-            get;
-
-            set
-            {
-                if (!string.Equals(field, value))
-                {
-                    field = value;
-                    PropertyChanged?.Invoke(this, new(nameof(ContextMenuFailedContent)));
                 }
             }
         }
@@ -250,8 +234,7 @@ namespace PowerToolbox.Views.Pages
                         continue;
                     }
                 }
-                ContextMenuResultKind = ContextMenuCollection.Count is 0 ? ContextMenuResultKind.Failed : ContextMenuResultKind.HasResult;
-                ContextMenuFailedContent = ContextMenuCollection.Count is 0 ? MenuEmptyWithConditionDescriptionString : string.Empty;
+                ContextMenuResultKind = ContextMenuCollection.Count is 0 ? ContextMenuResultKind.SearchEmpty : ContextMenuResultKind.HasResult;
                 UpdateAnimatedVisualState(false);
             }
         }
@@ -271,8 +254,7 @@ namespace PowerToolbox.Views.Pages
                 {
                     ContextMenuCollection.Add(contextMenuItem);
                 }
-                ContextMenuResultKind = ContextMenuCollection.Count is 0 ? ContextMenuResultKind.Failed : ContextMenuResultKind.HasResult;
-                ContextMenuFailedContent = ContextMenuCollection.Count is 0 ? MenuEmptyWithConditionDescriptionString : string.Empty;
+                ContextMenuResultKind = ContextMenuCollection.Count is 0 ? ContextMenuResultKind.SearchEmpty : ContextMenuResultKind.HasResult;
                 UpdateAnimatedVisualState(false);
             }
         }
@@ -329,7 +311,6 @@ namespace PowerToolbox.Views.Pages
                 if (contextMenuCollection.Count is 0)
                 {
                     ContextMenuResultKind = ContextMenuResultKind.Failed;
-                    ContextMenuFailedContent = MenuEmptyDescriptionString;
                     UpdateAnimatedVisualState(false);
                 }
                 else
@@ -367,8 +348,7 @@ namespace PowerToolbox.Views.Pages
                             }
                         }
                     }
-                    ContextMenuResultKind = ContextMenuCollection.Count is 0 ? ContextMenuResultKind.Failed : ContextMenuResultKind.HasResult;
-                    ContextMenuFailedContent = ContextMenuCollection.Count is 0 ? MenuEmptyWithConditionDescriptionString : string.Empty;
+                    ContextMenuResultKind = ContextMenuCollection.Count is 0 ? ContextMenuResultKind.SearchEmpty : ContextMenuResultKind.HasResult;
                     UpdateAnimatedVisualState(false);
                 }
             }
