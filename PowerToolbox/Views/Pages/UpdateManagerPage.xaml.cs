@@ -457,12 +457,19 @@ namespace PowerToolbox.Views.Pages
         }
 
         /// <summary>
-        /// 可用更新：安装
+        /// 可用更新：安装更新 / 取消安装更新
         /// </summary>
         private async void OnAvailableInstallExecuteRequested(object sender, ExecuteRequestedEventArgs args)
         {
             if (args.Parameter is UpdateModel availableUpdate)
             {
+                if (availableUpdate.IsUpdating)
+                {
+                    availableUpdate.UpdateProgress = UpdateCancelingString;
+                    availableUpdate.IsUpdateCanceled = true;
+                    UpdateAvailableSelectedItemsState();
+                    CancelUpdate(availableUpdate.UpdateID);
+                }
                 if (!availableUpdate.IsUpdating)
                 {
                     availableUpdate.IsUpdating = true;

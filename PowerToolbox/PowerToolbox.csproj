@@ -330,7 +330,6 @@
     <None Remove="Styles\CommandBar.xaml" />
     <None Remove="Styles\ContentDialog.xaml" />
     <None Remove="Styles\DatePicker.xaml" />
-    <None Remove="Styles\Expander.xaml" />
     <None Remove="Styles\InfoBar.xaml" />
     <None Remove="Styles\ListView.xaml" />
     <None Remove="Styles\NavigationView.xaml" />
@@ -339,6 +338,7 @@
     <None Remove="Styles\RepeatButton.xaml" />
     <None Remove="Styles\SettingsCard.xaml" />
     <None Remove="Styles\SettingsExpander.xaml" />
+    <None Remove="Styles\SplitButton.xaml" />
     <None Remove="Styles\TabView.xaml" />
     <None Remove="Styles\TimePicker.xaml" />
     <None Remove="Styles\TitleBar.xaml" />
@@ -416,7 +416,6 @@
     <Page Include="Styles\CommandBar.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\ContentDialog.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\DatePicker.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
-    <Page Include="Styles\Expander.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\InfoBar.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\ListView.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\NavigationView.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
@@ -426,6 +425,7 @@
     <Page Include="Styles\RepeatButton.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\SettingsCard.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\SettingsExpander.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
+    <Page Include="Styles\SplitButton.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\TabView.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\TimePicker.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\TitleBar.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
