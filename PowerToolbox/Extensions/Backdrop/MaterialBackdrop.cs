@@ -3,7 +3,6 @@ using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using PowerToolbox.Services.Root;
-using System;
 using System.Diagnostics;
 
 namespace PowerToolbox.Extensions.Backdrop

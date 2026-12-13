@@ -1,5 +1,5 @@
-﻿using System.Globalization;
-using System.Drawing;
+﻿using System.Drawing;
+using System.Globalization;
 
 namespace PowerToolbox.Extensions.BarCodeGenerator
 {

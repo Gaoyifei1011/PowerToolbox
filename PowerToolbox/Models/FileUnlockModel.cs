@@ -1,5 +1,4 @@
 ﻿using PowerToolbox.Extensions.DataType.Enums;
-using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
 

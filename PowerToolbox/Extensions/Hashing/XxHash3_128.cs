@@ -947,17 +947,17 @@ namespace PowerToolbox.Extensions.Hashing
             /// <summary>
             /// The accumulators. Length is AccumulatorCount
             /// </summary>
-            internal fixed ulong Accumulators[AccumulatorCount];
+            internal ulong Accumulators[AccumulatorCount];
 
             /// <summary>
             /// Used to store a custom secret generated from a seed. Length is SecretLengthBytes
             /// </summary>
-            internal fixed byte Secret[SecretLengthBytes];
+            internal byte Secret[SecretLengthBytes];
 
             /// <summary>
             /// The internal buffer. Length is InternalBufferLengthBytes
             /// </summary>
-            internal fixed byte Buffer[InternalBufferLengthBytes];
+            internal byte Buffer[InternalBufferLengthBytes];
 
             /// <summary>
             /// The amount of memory in Buffer

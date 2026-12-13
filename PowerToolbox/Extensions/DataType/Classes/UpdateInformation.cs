@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using WUApiLib;
+﻿using WUApiLib;
 
 namespace PowerToolbox.Extensions.DataType.Classes
 {

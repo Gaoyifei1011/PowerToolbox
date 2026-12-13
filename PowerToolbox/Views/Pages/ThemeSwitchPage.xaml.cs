@@ -13,7 +13,6 @@ using PowerToolbox.Models;
 using PowerToolbox.Services.Position;
 using PowerToolbox.Services.Root;
 using PowerToolbox.Services.Settings;
-using PowerToolbox.Views.NotificationTips;
 using PowerToolbox.Views.Windows;
 using PowerToolbox.WindowsAPI.ComTypes;
 using PowerToolbox.WindowsAPI.PInvoke.Kernel32;

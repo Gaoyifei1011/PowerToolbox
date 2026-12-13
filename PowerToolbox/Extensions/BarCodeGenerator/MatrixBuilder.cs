@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Text;
 
 namespace PowerToolbox.Extensions.BarCodeGenerator
 {
