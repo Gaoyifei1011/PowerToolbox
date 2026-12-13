@@ -39,13 +39,15 @@ namespace PowerToolbox.Views.Pages
         private readonly string ContentEmptyString = ResourceService.BarCodeResource.GetString("ContentEmpty");
         private readonly string Ean13String = ResourceService.BarCodeResource.GetString("Ean13");
         private readonly string Ean8String = ResourceService.BarCodeResource.GetString("Ean8");
+        private readonly string GeneratingString = ResourceService.BarCodeResource.GetString("Generating");
         private readonly string ItfString = ResourceService.BarCodeResource.GetString("Itf");
         private readonly string PngFileString = ResourceService.BarCodeResource.GetString("PngFile");
         private readonly string PngString = ResourceService.BarCodeResource.GetString("Png");
-        private readonly string SaveString = ResourceService.QRCodeResource.GetString("Save");
+        private readonly string SaveString = ResourceService.BarCodeResource.GetString("Save");
+        private readonly string SavingString = ResourceService.BarCodeResource.GetString("Saving");
         private readonly string SvgFileString = ResourceService.BarCodeResource.GetString("SvgFile");
         private readonly string SvgString = ResourceService.BarCodeResource.GetString("Svg");
-        private readonly string UnknownString = ResourceService.QRCodeResource.GetString("Unknown");
+        private readonly string UnknownString = ResourceService.BarCodeResource.GetString("Unknown");
         private readonly string UpcAString = ResourceService.BarCodeResource.GetString("UpcA");
 
         #region 第二部分：属性、列表与事件
@@ -583,6 +585,9 @@ namespace PowerToolbox.Views.Pages
                 return;
             }
 
+            IsGenerating = true;
+            ResultSeverity = InfoBarSeverity.Informational;
+            ResultMessage = GeneratingString;
             (Barcode barcode, Exception exception) = await CreateBarCodeAsync((BarcodeType)SelectedBarCodeType.SelectedValue, BarCodeText, IncludeCheckSum, SupplementCode, SelectedStartCharacter, SelectedEndCharacter);
 
             if (barcode is not null)
@@ -600,6 +605,7 @@ namespace PowerToolbox.Views.Pages
                 {
                     ImageSource = barcodeImage;
                     IsImageEmpty = false;
+                    IsGenerating = false;
                     ResultSeverity = InfoBarSeverity.Success;
                     ResultMessage = BarCodeCreateSuccessfullyString;
                 }
@@ -607,6 +613,7 @@ namespace PowerToolbox.Views.Pages
                 {
                     ImageSource = null;
                     IsImageEmpty = true;
+                    IsGenerating = false;
                     ResultSeverity = InfoBarSeverity.Error;
                     ResultMessage = exception is not null && exception.Message is not null ? string.Format(BarCodeCreateFailedString, exception.Message.Replace("\r", "").Replace("\n", "")) : string.Format(BarCodeCreateFailedString, UnknownString);
                 }
@@ -615,6 +622,7 @@ namespace PowerToolbox.Views.Pages
             {
                 ImageSource = null;
                 IsImageEmpty = true;
+                IsGenerating = false;
                 ResultSeverity = InfoBarSeverity.Error;
                 ResultMessage = exception is not null && exception.Message is not null ? string.Format(BarCodeCreateFailedString, exception.Message.Replace("\r", "").Replace("\n", "")) : string.Format(BarCodeCreateFailedString, UnknownString);
             }
@@ -649,6 +657,9 @@ namespace PowerToolbox.Views.Pages
             };
             if (saveFileDialog.ShowDialog() is DialogResult.OK && !string.IsNullOrEmpty(saveFileDialog.FileName))
             {
+                IsGenerating = true;
+                ResultSeverity = InfoBarSeverity.Informational;
+                ResultMessage = SavingString;
                 (Barcode barcode, _) = await CreateBarCodeAsync((BarcodeType)SelectedBarCodeType.SelectedValue, BarCodeText, IncludeCheckSum, SupplementCode, SelectedStartCharacter, SelectedEndCharacter);
 
                 if (barcode is not null)
@@ -699,11 +710,13 @@ namespace PowerToolbox.Views.Pages
                 (bool result, Exception exception) = await SaveBarCodeAsync(barcode, Convert.ToString(SelectedIconFormat.SelectedValue), saveFileDialog.FileName, barcodePngOptions, barcodeSvgOptions);
                 if (result)
                 {
+                    IsGenerating = false;
                     ResultSeverity = InfoBarSeverity.Success;
                     ResultMessage = BarCodeSaveSuccessfullyString;
                 }
                 else
                 {
+                    IsGenerating = false;
                     ResultSeverity = InfoBarSeverity.Error;
                     ResultMessage = exception is not null && exception.Message is not null ? string.Format(BarCodeSaveFailedString, exception.Message.Replace("\r", "").Replace("\n", "")) : string.Format(BarCodeCreateFailedString, UnknownString);
                 }

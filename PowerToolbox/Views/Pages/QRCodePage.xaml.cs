@@ -30,6 +30,7 @@ namespace PowerToolbox.Views.Pages
         #region 第一部分：常量、资源与状态字段
 
         private readonly string ContentEmptyString = ResourceService.QRCodeResource.GetString("ContentEmpty");
+        private readonly string GeneratingString = ResourceService.QRCodeResource.GetString("Generating");
         private readonly string HighString = ResourceService.QRCodeResource.GetString("High");
         private readonly string LowString = ResourceService.QRCodeResource.GetString("Low");
         private readonly string MediumString = ResourceService.QRCodeResource.GetString("Medium");
@@ -44,6 +45,7 @@ namespace PowerToolbox.Views.Pages
         private readonly string QuartileString = ResourceService.QRCodeResource.GetString("Quartile");
         private readonly string RMQRString = ResourceService.QRCodeResource.GetString("RMQR");
         private readonly string SaveString = ResourceService.QRCodeResource.GetString("Save");
+        private readonly string SavingString = ResourceService.QRCodeResource.GetString("Saving");
         private readonly string StandardString = ResourceService.QRCodeResource.GetString("Standard");
         private readonly string SvgFileString = ResourceService.QRCodeResource.GetString("SvgFile");
         private readonly string SvgString = ResourceService.QRCodeResource.GetString("Svg");
@@ -551,6 +553,9 @@ namespace PowerToolbox.Views.Pages
                 return;
             }
 
+            IsGenerating = true;
+            ResultSeverity = InfoBarSeverity.Informational;
+            ResultMessage = GeneratingString;
             (QRCode qrcode, Exception exception) = await CreateQRCodeAsync((QRCodeType)SelectedQRCodeType.SelectedValue, (ErrorCorrectionLevel)SelectedErrorCorrectionLevel.SelectedValue, QRCodeText);
 
             if (qrcode is not null)
@@ -567,6 +572,7 @@ namespace PowerToolbox.Views.Pages
                 {
                     ImageSource = qrcodeImage;
                     IsImageEmpty = false;
+                    IsGenerating = false;
                     ResultSeverity = InfoBarSeverity.Success;
                     ResultMessage = QRCodeCreateSuccessfullyString;
                 }
@@ -574,6 +580,7 @@ namespace PowerToolbox.Views.Pages
                 {
                     ImageSource = null;
                     IsImageEmpty = true;
+                    IsGenerating = false;
                     ResultSeverity = InfoBarSeverity.Error;
                     ResultMessage = exception is not null && exception.Message is not null ? string.Format(QRCodeCreateFailedString, exception.Message.Replace("\r", "").Replace("\n", "")) : string.Format(QRCodeCreateFailedString, UnknownString);
                 }
@@ -582,6 +589,7 @@ namespace PowerToolbox.Views.Pages
             {
                 ImageSource = null;
                 IsImageEmpty = true;
+                IsGenerating = false;
                 ResultSeverity = InfoBarSeverity.Error;
                 ResultMessage = exception is not null && exception.Message is not null ? string.Format(QRCodeCreateFailedString, exception.Message.Replace("\r", "").Replace("\n", "")) : string.Format(QRCodeCreateFailedString, UnknownString);
             }
@@ -616,6 +624,9 @@ namespace PowerToolbox.Views.Pages
             };
             if (saveFileDialog.ShowDialog() is DialogResult.OK && !string.IsNullOrEmpty(saveFileDialog.FileName))
             {
+                IsGenerating = true;
+                ResultSeverity = InfoBarSeverity.Informational;
+                ResultMessage = SavingString;
                 (QRCode qrcode, _) = await CreateQRCodeAsync((QRCodeType)SelectedQRCodeType.SelectedValue, (ErrorCorrectionLevel)SelectedErrorCorrectionLevel.SelectedValue, QRCodeText);
 
                 if (qrcode is not null)
@@ -665,11 +676,13 @@ namespace PowerToolbox.Views.Pages
                 (bool result, Exception exception) = await SaveQRCodeAsync(qrcode, Convert.ToString(SelectedIconFormat.SelectedValue), saveFileDialog.FileName, qrcodePngOptions, qrcodeSvgOptions);
                 if (result)
                 {
+                    IsGenerating = false;
                     ResultSeverity = InfoBarSeverity.Success;
                     ResultMessage = QRCodeSaveSuccessfullyString;
                 }
                 else
                 {
+                    IsGenerating = false;
                     ResultSeverity = InfoBarSeverity.Error;
                     ResultMessage = exception is not null && exception.Message is not null ? string.Format(QRCodeSaveFailedString, exception.Message.Replace("\r", "").Replace("\n", "")) : string.Format(QRCodeCreateFailedString, UnknownString);
                 }
