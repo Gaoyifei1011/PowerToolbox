@@ -270,7 +270,6 @@
 
                     <!--  桌面快捷箭头  -->
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsPersonalizationResource.GetString('DesktopShortcutArrow')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
-
                         <StackPanel Orientation="Horizontal" Spacing="5">
                             <Button Click="{x:Bind OnShowDesktopShortcutArrowClicked}" Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsPersonalizationResource.GetString('Show')}" />
                             <Button Click="{x:Bind OnHideDesktopShortcutArrowClicked}" Content="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsPersonalizationResource.GetString('Hide')}" />

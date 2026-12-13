@@ -2015,7 +2015,7 @@
 
                 <!--  更新需要重启提示  -->
                 <InfoBar
-                    Height="50"
+                    MinHeight="50"
                     Margin="0,0,0,2"
                     IsClosable="True"
                     IsIconVisible="True"

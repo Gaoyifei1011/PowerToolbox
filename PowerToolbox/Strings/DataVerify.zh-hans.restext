@@ -1,7 +1,7 @@
 ﻿Blake2b=Blake2b
 Blake3=Blake3
 Content=内容
-ContentEmpty=Text content is empty
+ContentEmpty=文本内容为空
 ContentInitialize=请输入文本内容进行校验
 ContentVerifyFailed=文本内容校验失败
 ContentVerifyPartSuccessfully=文本内容共有{0}个类型校验成功，{1}个类型校验失败

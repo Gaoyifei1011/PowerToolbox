@@ -137,7 +137,7 @@
             <!--  数据解密验证栏  -->
             <InfoBar
                 Grid.Row="2"
-                Height="50"
+                MinHeight="50"
                 Margin="0,0,0,2"
                 IsClosable="False"
                 IsIconVisible="True"

@@ -150,6 +150,7 @@
                         </ResourceDictionary>
 
                         <ResourceDictionary Source="ms-appx:///Styles/BreadcrumbBar.xaml" />
+                        <ResourceDictionary Source="ms-appx:///Styles/ColorPicker.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/ComboBox.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/CommandBar.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/ContentDialog.xaml" />
@@ -163,7 +164,6 @@
                         <ResourceDictionary Source="ms-appx:///Styles/RepeatButton.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/SettingsCard.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/SettingsExpander.xaml" />
-                        <ResourceDictionary Source="ms-appx:///Styles/SplitButton.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/TabView.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/TimePicker.xaml" />
                         <ResourceDictionary Source="ms-appx:///Styles/TitleBar.xaml" />

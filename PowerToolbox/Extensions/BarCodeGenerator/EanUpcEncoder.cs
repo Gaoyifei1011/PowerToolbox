@@ -154,7 +154,7 @@ namespace PowerToolbox.Extensions.BarCodeGenerator
         {
             int sum = 0;
             bool useWeight3 = true;
-            for (var i = data.Length - 1; i >= 0; i--)
+            for (int i = data.Length - 1; i >= 0; i--)
             {
                 int digit = DigitToInt(data[i], nameof(data), "UPC/EAN");
                 sum += digit * (useWeight3 ? 3 : 1);

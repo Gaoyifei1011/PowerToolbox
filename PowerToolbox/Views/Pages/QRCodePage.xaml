@@ -1,0 +1,431 @@
+<Page
+    x:Class="PowerToolbox.Views.Pages.QRCodePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converter="using:PowerToolbox.Helpers.Converters"
+    xmlns:customcontrol="using:PowerToolbox.Views.CustomControls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:model="using:PowerToolbox.Models"
+    xmlns:rootservice="using:PowerToolbox.Services.Root"
+    NavigationCacheMode="Enabled"
+    mc:Ignorable="d">
+
+    <Grid>
+        <ScrollViewer
+            HorizontalScrollBarVisibility="Disabled"
+            HorizontalScrollMode="Disabled"
+            VerticalScrollBarVisibility="Auto"
+            VerticalScrollMode="Enabled">
+
+            <Grid Margin="0,0,300,30">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!--  要生成的二维码内容  -->
+                <TextBox
+                    Grid.Row="0"
+                    Height="140"
+                    Margin="0,0,0,2"
+                    PlaceholderText="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('QRCodePHText')}"
+                    Text="{x:Bind QRCodeText, Mode=OneWay}"
+                    TextChanged="{x:Bind OnTextChanged}"
+                    TextWrapping="Wrap" />
+
+                <!--  二维码生成结果栏  -->
+                <InfoBar
+                    Grid.Row="1"
+                    MinHeight="50"
+                    Margin="0,0,0,2"
+                    IsClosable="False"
+                    IsIconVisible="True"
+                    IsOpen="True"
+                    Message="{x:Bind ResultMessage, Mode=OneWay}"
+                    Severity="{x:Bind ResultSeverity, Mode=OneWay}"
+                    Style="{StaticResource InfoBarStyle}">
+
+                    <InfoBar.ActionButton>
+                        <Button
+                            Margin="0"
+                            Padding="0"
+                            HorizontalAlignment="Right"
+                            Background="Transparent"
+                            BorderBrush="Transparent"
+                            BorderThickness="0"
+                            IsHitTestVisible="False"
+                            Visibility="{x:Bind IsGenerating, Mode=OneWay}">
+
+                            <ProgressRing IsActive="{x:Bind IsGenerating, Mode=OneWay}" IsIndeterminate="True" />
+                        </Button>
+                    </InfoBar.ActionButton>
+                </InfoBar>
+
+                <!--  二维码生成选项  -->
+                <customcontrol:SettingsExpander
+                    Grid.Row="2"
+                    Margin="0,0,0,2"
+                    Header="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('GenerationOptions')}"
+                    IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGenerating), Mode=OneWay}"
+                    IsExpanded="True"
+                    Style="{StaticResource DefaultSettingsExpanderStyle}">
+
+                    <customcontrol:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE90F;" />
+                    </customcontrol:SettingsExpander.HeaderIcon>
+
+                    <customcontrol:SettingsExpander.Items>
+                        <!--  二维码类型  -->
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('QRCodeType')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
+                            <ComboBox
+                                ItemsSource="{x:Bind QRCodeTypeList}"
+                                SelectedItem="{x:Bind SelectedQRCodeType, Mode=OneWay}"
+                                SelectionChanged="{x:Bind OnQRCodeTypeSelectionChanged}"
+                                Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
+
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="model:ComboBoxItemModel">
+                                        <TextBlock Text="{x:Bind DisplayMember}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </customcontrol:SettingsCard>
+
+                        <!--  纠错级别  -->
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('ErrorCorrectionLevel')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
+                            <ComboBox
+                                ItemsSource="{x:Bind ErrorCorrectionLevelList}"
+                                SelectedItem="{x:Bind SelectedErrorCorrectionLevel, Mode=OneWay}"
+                                SelectionChanged="{x:Bind OnErrorCorrectionLevelSelectionChanged}"
+                                Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
+
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="model:ComboBoxItemModel">
+                                        <TextBlock Text="{x:Bind DisplayMember}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </customcontrol:SettingsCard>
+                    </customcontrol:SettingsExpander.Items>
+                </customcontrol:SettingsExpander>
+
+                <!--  二维码保存选项  -->
+                <customcontrol:SettingsExpander
+                    Grid.Row="3"
+                    Margin="0,0,0,2"
+                    Header="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('SaveOptions')}"
+                    IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGenerating), Mode=OneWay}"
+                    IsExpanded="True"
+                    Style="{StaticResource DefaultSettingsExpanderStyle}">
+
+                    <customcontrol:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE74E;" />
+                    </customcontrol:SettingsExpander.HeaderIcon>
+
+                    <customcontrol:SettingsExpander.Items>
+                        <!--  图标格式  -->
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('IconFormat')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
+                            <ComboBox
+                                ItemsSource="{x:Bind IconFormatList}"
+                                SelectedItem="{x:Bind SelectedIconFormat, Mode=OneWay}"
+                                SelectionChanged="{x:Bind OnIconFormatSelectionChanged}"
+                                Style="{StaticResource ComboBoxWithSystemBackdropStyle}">
+
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="model:ComboBoxItemModel">
+                                        <TextBlock Text="{x:Bind DisplayMember}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </customcontrol:SettingsCard>
+
+                        <!--  模块大小  -->
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('ModuleSize')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
+                            <NumberBox
+                                VerticalAlignment="Center"
+                                LargeChange="1"
+                                SmallChange="1"
+                                SpinButtonPlacementMode="Inline"
+                                ValueChanged="{x:Bind OnModuleSizeValueChanged}"
+                                Value="{x:Bind ModuleSize, Mode=OneWay}" />
+                        </customcontrol:SettingsCard>
+
+                        <!--  二维码周围静区模块的数量  -->
+                        <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('QuietZoneModule')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
+                            <NumberBox
+                                VerticalAlignment="Center"
+                                LargeChange="1"
+                                SmallChange="1"
+                                SpinButtonPlacementMode="Inline"
+                                ValueChanged="{x:Bind OnQuietZoneModuleValueChanged}"
+                                Value="{x:Bind QuietZoneModule, Mode=OneWay}" />
+                        </customcontrol:SettingsCard>
+
+                        <!--  深块颜色  -->
+                        <customcontrol:SettingsCard
+                            VerticalContentAlignment="Center"
+                            Header="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('DarkColor')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
+
+                            <SplitButton Padding="1,1,0,1" VerticalAlignment="Center">
+
+                                <Border
+                                    Width="35"
+                                    Height="32"
+                                    CornerRadius="4,0,0,4">
+
+                                    <Border.Background>
+                                        <SolidColorBrush Color="{x:Bind DarkColor, Mode=OneWay}" />
+                                    </Border.Background>
+                                </Border>
+
+                                <SplitButton.Flyout>
+                                    <Flyout
+                                        x:Name="DarkColorFlyout"
+                                        Opening="{x:Bind OnDarkColorFlyoutOpening}"
+                                        Placement="Bottom"
+                                        ShouldConstrainToRootBounds="False">
+
+                                        <Flyout.FlyoutPresenterStyle>
+                                            <Style BasedOn="{StaticResource DefaultFlyoutPresenterStyle}" TargetType="FlyoutPresenter">
+                                                <Setter Property="Padding" Value="0" />
+                                                <Setter Property="MinHeight" Value="0" />
+                                                <Setter Property="Background" Value="Transparent" />
+                                            </Style>
+                                        </Flyout.FlyoutPresenterStyle>
+
+                                        <Grid>
+                                            <SystemBackdropElement CornerRadius="{StaticResource OverlayCornerRadius}" SystemBackdrop="{StaticResource AcrylicBackgroundFillColorDefaultBackdrop}" />
+
+                                            <Grid Padding="12,5">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+
+                                                <ColorPicker Grid.Row="0" Color="{x:Bind SelectedDarkColor, Mode=TwoWay}" />
+
+                                                <MenuFlyoutSeparator Grid.Row="1" Margin="0,0,0,10" />
+
+                                                <Grid
+                                                    Grid.Row="2"
+                                                    Margin="0,0,0,5"
+                                                    ColumnSpacing="5">
+
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Button
+                                                        Grid.Column="0"
+                                                        HorizontalAlignment="Stretch"
+                                                        Click="{x:Bind OnDarkColorOkClicked}"
+                                                        Content="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('OK')}"
+                                                        Style="{StaticResource AccentButtonStyle}" />
+
+                                                    <Button
+                                                        Grid.Column="1"
+                                                        HorizontalAlignment="Stretch"
+                                                        Click="{x:Bind OnDarkColorRestoreDefaultClicked}"
+                                                        Content="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('RestoreDefault')}" />
+
+                                                    <Button
+                                                        Grid.Column="2"
+                                                        HorizontalAlignment="Stretch"
+                                                        Click="{x:Bind OnDarkColorCancelClicked}"
+                                                        Content="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('Cancel')}" />
+                                                </Grid>
+                                            </Grid>
+                                        </Grid>
+                                    </Flyout>
+                                </SplitButton.Flyout>
+                            </SplitButton>
+                        </customcontrol:SettingsCard>
+
+                        <!--  浅块颜色  -->
+                        <customcontrol:SettingsCard
+                            VerticalContentAlignment="Center"
+                            Header="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('LightColor')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}">
+
+                            <SplitButton Padding="1,1,0,1" VerticalAlignment="Center">
+
+                                <Border
+                                    Width="35"
+                                    Height="32"
+                                    CornerRadius="4,0,0,4">
+
+                                    <Border.Background>
+                                        <SolidColorBrush Color="{x:Bind LightColor, Mode=OneWay}" />
+                                    </Border.Background>
+                                </Border>
+
+                                <SplitButton.Flyout>
+                                    <Flyout
+                                        x:Name="LightColorFlyout"
+                                        Opening="{x:Bind OnLightColorFlyoutOpening}"
+                                        Placement="Bottom"
+                                        ShouldConstrainToRootBounds="False">
+
+                                        <Flyout.FlyoutPresenterStyle>
+                                            <Style BasedOn="{StaticResource DefaultFlyoutPresenterStyle}" TargetType="FlyoutPresenter">
+                                                <Setter Property="Padding" Value="0" />
+                                                <Setter Property="MinHeight" Value="0" />
+                                                <Setter Property="Background" Value="Transparent" />
+                                            </Style>
+                                        </Flyout.FlyoutPresenterStyle>
+
+                                        <Grid>
+                                            <SystemBackdropElement CornerRadius="{StaticResource OverlayCornerRadius}" SystemBackdrop="{StaticResource AcrylicBackgroundFillColorDefaultBackdrop}" />
+
+                                            <Grid Padding="12,5">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+
+                                                <ColorPicker Grid.Row="0" Color="{x:Bind SelectedLightColor, Mode=TwoWay}" />
+
+                                                <MenuFlyoutSeparator Grid.Row="1" Margin="0,0,0,10" />
+
+                                                <Grid
+                                                    Grid.Row="2"
+                                                    Margin="0,0,0,5"
+                                                    ColumnSpacing="5">
+
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Button
+                                                        Grid.Column="0"
+                                                        HorizontalAlignment="Stretch"
+                                                        Click="{x:Bind OnLightColorOkClicked}"
+                                                        Content="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('OK')}"
+                                                        Style="{StaticResource AccentButtonStyle}" />
+
+                                                    <Button
+                                                        Grid.Column="1"
+                                                        HorizontalAlignment="Stretch"
+                                                        Click="{x:Bind OnLightColorRestoreDefaultClicked}"
+                                                        Content="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('RestoreDefault')}" />
+
+                                                    <Button
+                                                        Grid.Column="2"
+                                                        HorizontalAlignment="Stretch"
+                                                        Click="{x:Bind OnLightColorCancelClicked}"
+                                                        Content="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('Cancel')}" />
+                                                </Grid>
+                                            </Grid>
+                                        </Grid>
+                                    </Flyout>
+                                </SplitButton.Flyout>
+                            </SplitButton>
+                        </customcontrol:SettingsCard>
+
+                        <!--  居中徽标图像源  -->
+                        <customcontrol:SettingsCard
+                            Header="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('LogoImageHref')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}"
+                            Visibility="{x:Bind GetSelectedIconFormatVisibility(SelectedIconFormat, IconFormatList[1]), Mode=OneWay}">
+
+                            <TextBox
+                                MinWidth="200"
+                                VerticalAlignment="Center"
+                                Text="{x:Bind LogoImageHref, Mode=OneWay}"
+                                TextChanged="{x:Bind OnLogoImageHrefTextChanged}" />
+                        </customcontrol:SettingsCard>
+
+                        <!--  居中徽标大小  -->
+                        <customcontrol:SettingsCard
+                            Header="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('LogoSizePercent')}"
+                            Style="{StaticResource DefaultSettingsExpanderItemStyle}"
+                            Visibility="{x:Bind GetSelectedIconFormatVisibility(SelectedIconFormat, IconFormatList[1]), Mode=OneWay}">
+
+                            <NumberBox
+                                VerticalAlignment="Center"
+                                LargeChange="1"
+                                SmallChange="1"
+                                SpinButtonPlacementMode="Inline"
+                                ValueChanged="{x:Bind OnLogoSizePercentValueChanged}"
+                                Value="{x:Bind LogoSizePercent, Mode=OneWay}" />
+                        </customcontrol:SettingsCard>
+                    </customcontrol:SettingsExpander.Items>
+                </customcontrol:SettingsExpander>
+            </Grid>
+        </ScrollViewer>
+
+        <Grid
+            Margin="0,0,30,0"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!--  二维码生成结果右侧显示栏  -->
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid
+                    Grid.Row="0"
+                    Width="260"
+                    Height="260"
+                    Margin="0,0,0,2"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Top"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource ControlCornerRadius}">
+
+                    <Image
+                        MaxWidth="256"
+                        MaxHeight="256"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Source="{x:Bind ImageSource, Mode=OneWay}"
+                        Stretch="Uniform" />
+
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="20"
+                        Text="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('NoQRCodeGenerated')}"
+                        TextWrapping="Wrap"
+                        Visibility="{x:Bind IsImageEmpty, Mode=OneWay}" />
+                </Grid>
+
+                <Button
+                    Grid.Row="1"
+                    Margin="0,0,0,2"
+                    HorizontalAlignment="Stretch"
+                    Click="{x:Bind OnGenerateQRCodeClicked}"
+                    Content="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('GenerateQRCode')}"
+                    IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGenerating), Mode=OneWay}" />
+
+                <Button
+                    Grid.Row="2"
+                    HorizontalAlignment="Stretch"
+                    Click="{x:Bind OnSaveQRCodeClicked}"
+                    Content="{x:Bind rootservice:ResourceService.QRCodeResource.GetString('SaveQRCode')}"
+                    IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGenerating), Mode=OneWay}" />
+            </Grid>
+        </Grid>
+    </Grid>
+</Page>

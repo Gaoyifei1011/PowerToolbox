@@ -211,6 +211,9 @@
     <EmbeddedResource Include="Strings\AllTools.en-us.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
     <EmbeddedResource Include="Strings\AllTools.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
     <EmbeddedResource Include="Strings\AllTools.zh-hans.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
+    <EmbeddedResource Include="Strings\BarCode.en-us.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
+    <EmbeddedResource Include="Strings\BarCode.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
+    <EmbeddedResource Include="Strings\BarCode.zh-hans.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
     <EmbeddedResource Include="Strings\BarCodeGenerator.en-us.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
     <EmbeddedResource Include="Strings\BarCodeGenerator.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
     <EmbeddedResource Include="Strings\BarCodeGenerator.zh-hans.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
@@ -271,6 +274,9 @@
     <EmbeddedResource Include="Strings\PriExtract.en-us.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
     <EmbeddedResource Include="Strings\PriExtract.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
     <EmbeddedResource Include="Strings\PriExtract.zh-hans.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
+    <EmbeddedResource Include="Strings\QRCode.en-us.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
+    <EmbeddedResource Include="Strings\QRCode.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
+    <EmbeddedResource Include="Strings\QRCode.zh-hans.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
     <EmbeddedResource Include="Strings\Resources.resx" Generator="PublicResXFileCodeGenerator" LastGenOutput="Resources.Designer.cs" />
     <EmbeddedResource Include="Strings\ScheduledTaskManager.en-us.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
     <EmbeddedResource Include="Strings\ScheduledTaskManager.restext" WithCulture="false" LogicalName="$(AssemblyName).Strings.%(FileName).resources" />
@@ -326,6 +332,7 @@
     <None Remove="MainApp.xaml" />
     <None Remove="Microsoft.UI.Xaml.winmd" />
     <None Remove="Styles\BreadcrumbBar.xaml" />
+    <None Remove="Styles\ColorPicker.xaml" />
     <None Remove="Styles\ComboBox.xaml" />
     <None Remove="Styles\CommandBar.xaml" />
     <None Remove="Styles\ContentDialog.xaml" />
@@ -338,7 +345,6 @@
     <None Remove="Styles\RepeatButton.xaml" />
     <None Remove="Styles\SettingsCard.xaml" />
     <None Remove="Styles\SettingsExpander.xaml" />
-    <None Remove="Styles\SplitButton.xaml" />
     <None Remove="Styles\TabView.xaml" />
     <None Remove="Styles\TimePicker.xaml" />
     <None Remove="Styles\TitleBar.xaml" />
@@ -412,6 +418,7 @@
     <PackageReference Include="System.Runtime.WindowsRuntime" Version="4.7.0" />
 
     <Page Include="Styles\BreadcrumbBar.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
+    <Page Include="Styles\ColorPicker.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\ComboBox.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\CommandBar.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\ContentDialog.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
@@ -425,7 +432,6 @@
     <Page Include="Styles\RepeatButton.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\SettingsCard.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\SettingsExpander.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
-    <Page Include="Styles\SplitButton.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\TabView.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\TimePicker.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Styles\TitleBar.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
@@ -470,7 +476,7 @@
     <Page Include="Views\Pages\LoafPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\LoopbackManagerPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\PriExtractPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
-    <Page Include="Views\Pages\QRCode.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
+    <Page Include="Views\Pages\QRCodePage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\ScheduledTaskManagerPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\SettingsAboutPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />
     <Page Include="Views\Pages\SettingsAdvancedPage.xaml" XamlRuntime="$(DefaultXamlRuntime)" />

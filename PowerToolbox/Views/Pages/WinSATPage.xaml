@@ -493,7 +493,7 @@
         <!--  系统评估状态信息栏  -->
         <InfoBar
             Grid.Row="2"
-            Height="50"
+            MinHeight="50"
             Margin="30,0,30,3"
             IsClosable="False"
             IsIconVisible="True"

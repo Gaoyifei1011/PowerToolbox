@@ -43,7 +43,7 @@ namespace PowerToolbox.Views.Pages
 
         private StringCollection BarCodeGeneratorRadioCollection { get; } = [];
 
-        private ReadOnlyCollection<Type> PageCollection { get; } = new([typeof(BarCodePage), typeof(QRCode)]);
+        private ReadOnlyCollection<Type> PageCollection { get; } = new([typeof(BarCodePage), typeof(QRCodePage)]);
 
         public event PropertyChangedEventHandler PropertyChanged;
 

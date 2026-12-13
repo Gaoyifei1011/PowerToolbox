@@ -124,7 +124,7 @@ namespace PowerToolbox.Extensions.BarCodeGenerator
         private static QRCode BuildStandardMatrix(byte[] allCodewords, int version, ErrorCorrectionLevel errorCorrectionLevel)
         {
             int bestMask = MaskEvaluator.FindBestMask(allCodewords, version, errorCorrectionLevel);
-            MatrixBuilder builder = new MatrixBuilder(version);
+            MatrixBuilder builder = new(version);
             builder.Build(allCodewords, errorCorrectionLevel, bestMask);
             return new(builder.Modules, version, QRCodeType.Standard);
         }

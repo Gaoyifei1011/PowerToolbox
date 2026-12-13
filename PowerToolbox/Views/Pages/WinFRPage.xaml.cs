@@ -690,7 +690,7 @@ namespace PowerToolbox.Views.Pages
             {
                 string winFRCommand = await GetWinFRCommandAsync(false);
                 bool copyResult = CopyPasteHelper.CopyTextToClipboard(winFRCommand);
-                await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipBoard,copyResult));
+                await MainWindow.Current.ShowNotificationAsync(new(OperationKind.CopyToClipBoard, copyResult));
             }
         }
 
@@ -944,6 +944,7 @@ namespace PowerToolbox.Views.Pages
                 int value = Convert.ToInt32(sender.Value);
                 if (!Equals(SegmentSourceDeviceNumberSectors, value))
                 {
+                    SegmentSourceDeviceNumberSectors = value;
                     SegmentSourceDeviceNumberSectors = Math.Abs(Convert.ToInt32(args.NewValue));
                 }
             }
@@ -963,6 +964,7 @@ namespace PowerToolbox.Views.Pages
                 int value = Convert.ToInt32(sender.Value);
                 if (!Equals(SegmentSourceDeviceClusterSize, value))
                 {
+                    SegmentSourceDeviceClusterSize = value;
                     SegmentSourceDeviceClusterSize = Math.Abs(Convert.ToInt32(args.NewValue));
                 }
             }
@@ -1004,6 +1006,7 @@ namespace PowerToolbox.Views.Pages
                 int value = Convert.ToInt32(sender.Value);
                 if (!Equals(SignatureSourceDeviceNumberSectors, value))
                 {
+                    SignatureSourceDeviceNumberSectors = value;
                     SignatureSourceDeviceNumberSectors = Math.Abs(Convert.ToInt32(args.NewValue));
                 }
             }
@@ -1023,6 +1026,7 @@ namespace PowerToolbox.Views.Pages
                 int value = Convert.ToInt32(sender.Value);
                 if (!Equals(SignatureSourceDeviceClusterSize, value))
                 {
+                    SignatureSourceDeviceClusterSize = value;
                     SignatureSourceDeviceClusterSize = Math.Abs(Convert.ToInt32(args.NewValue));
                 }
             }

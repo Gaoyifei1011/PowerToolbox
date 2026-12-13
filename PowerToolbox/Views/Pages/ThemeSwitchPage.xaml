@@ -121,7 +121,7 @@
 
                 <!--  未自动设置开机启动提示  -->
                 <InfoBar
-                    Height="50"
+                    MinHeight="50"
                     Margin="30,0,30,2"
                     CloseButtonClick="{x:Bind OnCloseInfoBarClicked}"
                     IsOpen="True"

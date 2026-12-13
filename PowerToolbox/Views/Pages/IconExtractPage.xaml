@@ -602,7 +602,7 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Source="{x:Bind ImageSource, Mode=OneWay}"
-                        Stretch="None" />
+                        Stretch="Uniform" />
 
                     <TextBlock
                         HorizontalAlignment="Center"
