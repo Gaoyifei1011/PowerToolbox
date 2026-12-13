@@ -6,11 +6,11 @@ using System.Runtime.CompilerServices;
 [assembly: AssemblyCompany("高怡飞")]
 [assembly: AssemblyCopyright("Copyright 2023-2026 高怡飞 版权所有")]
 [assembly: AssemblyDescription("PowerToolbox 右键菜单扩展")]
-[assembly: AssemblyFileVersion("5.0.1123.0")]
-[assembly: AssemblyInformationalVersion("5.0.1123.0")]
+[assembly: AssemblyFileVersion("5.1.1214.0")]
+[assembly: AssemblyInformationalVersion("5.1.1214.0")]
 [assembly: AssemblyProduct("PowerToolbox 右键菜单扩展")]
 [assembly: AssemblyTitle("PowerToolbox 右键菜单扩展")]
-[assembly: AssemblyVersion("5.0.1123.0")]
+[assembly: AssemblyVersion("5.1.1214.0")]
 
 // 应用程序默认区域性的资源控制器设置
 [assembly: NeutralResourcesLanguage("en-us")]
