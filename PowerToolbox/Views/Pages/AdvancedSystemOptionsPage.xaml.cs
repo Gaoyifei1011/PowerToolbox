@@ -147,7 +147,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnItemClicked(BreadcrumbBar sender, BreadcrumbBarItemClickedEventArgs args)
         {
-            if (args.Item is DictionaryEntry bread && BreadcrumbBarCollection.Count is 2 && Equals(bread.Key, BreadcrumbBarCollection[0].Key))
+            if (args.Item is DictionaryEntry breadcrumbBarItem && BreadcrumbBarCollection.Count is 2 && Equals(breadcrumbBarItem.Key, BreadcrumbBarCollection[0].Key))
             {
                 NavigateTo(PageCollection[0], this, false);
             }
