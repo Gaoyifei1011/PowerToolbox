@@ -399,68 +399,61 @@
             </Grid>
         </ScrollViewer>
 
+        <!--  条形码生成结果右侧显示栏  -->
         <Grid
             Margin="0,0,30,0"
             HorizontalAlignment="Right"
             VerticalAlignment="Top">
 
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-            <!--  二维码生成结果右侧显示栏  -->
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+            <Grid
+                Grid.Row="0"
+                Width="260"
+                Height="260"
+                Margin="0,0,0,2"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Top"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{StaticResource ControlCornerRadius}">
 
-                <Grid
-                    Grid.Row="0"
-                    Width="260"
-                    Height="260"
-                    Margin="0,0,0,2"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Top"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="{StaticResource ControlCornerRadius}">
+                <Image
+                    MaxWidth="256"
+                    MaxHeight="256"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Source="{x:Bind ImageSource, Mode=OneWay}"
+                    Stretch="Uniform" />
 
-                    <Image
-                        MaxWidth="256"
-                        MaxHeight="256"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Source="{x:Bind ImageSource, Mode=OneWay}"
-                        Stretch="Uniform" />
-
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        FontSize="20"
-                        Text="{x:Bind rootservice:ResourceService.BarCodeResource.GetString('NoBarCodeGenerated')}"
-                        TextWrapping="Wrap"
-                        Visibility="{x:Bind IsImageEmpty, Mode=OneWay}" />
-                </Grid>
-
-                <Button
-                    Grid.Row="1"
-                    Margin="0,0,0,2"
-                    HorizontalAlignment="Stretch"
-                    Click="{x:Bind OnGenerateBarCodeClicked}"
-                    Content="{x:Bind rootservice:ResourceService.BarCodeResource.GetString('GenerateBarCode')}"
-                    IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGenerating), Mode=OneWay}" />
-
-                <Button
-                    Grid.Row="2"
-                    HorizontalAlignment="Stretch"
-                    Click="{x:Bind OnSaveBarCodeClicked}"
-                    Content="{x:Bind rootservice:ResourceService.BarCodeResource.GetString('SaveBarCode')}"
-                    IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGenerating), Mode=OneWay}" />
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    FontSize="20"
+                    Text="{x:Bind rootservice:ResourceService.BarCodeResource.GetString('NoBarCodeGenerated')}"
+                    TextWrapping="Wrap"
+                    Visibility="{x:Bind IsImageEmpty, Mode=OneWay}" />
             </Grid>
+
+            <Button
+                Grid.Row="1"
+                Margin="0,0,0,2"
+                HorizontalAlignment="Stretch"
+                Click="{x:Bind OnGenerateBarCodeClicked}"
+                Content="{x:Bind rootservice:ResourceService.BarCodeResource.GetString('GenerateBarCode')}"
+                IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGenerating), Mode=OneWay}" />
+
+            <Button
+                Grid.Row="2"
+                HorizontalAlignment="Stretch"
+                Click="{x:Bind OnSaveBarCodeClicked}"
+                Content="{x:Bind rootservice:ResourceService.BarCodeResource.GetString('SaveBarCode')}"
+                IsEnabled="{x:Bind converter:ValueConverterHelper.BooleanReverseConvert(IsGenerating), Mode=OneWay}" />
         </Grid>
     </Grid>
 </Page>

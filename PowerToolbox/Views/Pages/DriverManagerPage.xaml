@@ -344,7 +344,7 @@
                             TextWrapping="Wrap" />
                     </StackPanel>
 
-                    <!--  加载失败（包含搜索结果为空）  -->
+                    <!--  加载失败  -->
                     <StackPanel Spacing="20" Visibility="{x:Bind CheckDriverResultKindVisibility(DriverResultKind, enum:DriverResultKind.Failed), Mode=OneWay}">
                         <Image
                             Width="120"

@@ -12,9 +12,6 @@
     mc:Ignorable="d">
 
     <Page.Resources>
-        <Thickness x:Key="BreadcrumbBarChevronPadding">6,0</Thickness>
-        <x:Double x:Key="BreadcrumbBarChevronFontSize">16</x:Double>
-
         <TransitionCollection x:Name="SuppressNavigationTransitionCollection">
             <NavigationThemeTransition>
                 <NavigationThemeTransition.DefaultNavigationTransitionInfo>

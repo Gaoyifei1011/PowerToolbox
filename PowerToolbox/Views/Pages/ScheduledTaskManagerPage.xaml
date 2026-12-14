@@ -243,7 +243,7 @@
                             TextWrapping="Wrap" />
                     </StackPanel>
 
-                    <!--  加载失败（包含搜索结果为空）  -->
+                    <!--  加载失败  -->
                     <StackPanel Spacing="20" Visibility="{x:Bind CheckScheduledTaskResultKindVisibility(ScheduledTaskResultKind, enum:ScheduledTaskResultKind.Failed), Mode=OneWay}">
                         <Image
                             Width="120"
@@ -434,7 +434,7 @@
 
                                 <customcontrol:SettingsExpander.Items>
                                     <customcontrol:SettingsCard
-                                        Padding="94,8,16,8"
+                                        Padding="98,8,16,8"
                                         HorizontalContentAlignment="Left"
                                         ContentAlignment="Vertical"
                                         Style="{StaticResource DefaultSettingsExpanderItemStyle}">
