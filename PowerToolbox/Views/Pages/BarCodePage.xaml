@@ -31,7 +31,7 @@
                 <TextBox
                     Grid.Row="0"
                     Height="140"
-                    Margin="0,0,0,3"
+                    Margin="0,0,0,2"
                     PlaceholderText="{x:Bind rootservice:ResourceService.BarCodeResource.GetString('BarCodePHText')}"
                     Text="{x:Bind BarCodeText, Mode=OneWay}"
                     TextChanged="{x:Bind OnTextChanged}"
@@ -41,7 +41,7 @@
                 <InfoBar
                     Grid.Row="1"
                     MinHeight="50"
-                    Margin="0,0,0,3"
+                    Margin="0,0,0,2"
                     IsClosable="False"
                     IsIconVisible="True"
                     IsOpen="True"
