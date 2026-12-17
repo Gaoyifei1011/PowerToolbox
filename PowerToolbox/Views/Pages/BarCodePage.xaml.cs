@@ -27,6 +27,8 @@ namespace PowerToolbox.Views.Pages
     /// </summary>
     internal sealed partial class BarCodePage : Page, INotifyPropertyChanged
     {
+        #region 第一部分：常量、资源与状态字段
+
         private readonly string BarCodeCreateFailedString = ResourceService.BarCodeResource.GetString("BarCodeCreateFailed");
         private readonly string BarCodeCreateSuccessfullyString = ResourceService.BarCodeResource.GetString("BarCodeCreateSuccessfully");
         private readonly string BarCodeSaveFailedString = ResourceService.BarCodeResource.GetString("BarCodeSaveFailed");
@@ -49,6 +51,8 @@ namespace PowerToolbox.Views.Pages
         private readonly string SvgString = ResourceService.BarCodeResource.GetString("Svg");
         private readonly string UnknownString = ResourceService.BarCodeResource.GetString("Unknown");
         private readonly string UpcAString = ResourceService.BarCodeResource.GetString("UpcA");
+
+        #endregion 第一部分：常量、资源与状态字段
 
         #region 第二部分：属性、列表与事件
 
