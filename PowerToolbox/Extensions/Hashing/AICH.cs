@@ -1,12 +1,12 @@
-﻿// AICH 文件根哈希，适用于 .NET Framework 4.5 及以上版本。
-// 仅使用框架内置的 SHA-1。单个实例请勿并发使用。
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 
 namespace PowerToolbox.Extensions.Hashing
 {
     /// <summary>
+    /// AICH 文件根哈希，适用于 .NET Framework 4.5 及以上版本。
+    /// 仅使用框架内置的 SHA-1。单个实例请勿并发使用。
     /// 计算 eMule AICH 根哈希。支持 ComputeHash 和增量 TransformBlock 接口。
     /// 可处理未知长度的流，不要求流支持 Seek。
     /// </summary>
@@ -19,19 +19,6 @@ namespace PowerToolbox.Extensions.Hashing
         private const int BlocksPerPart = (PartSize + BlockSize - 1) / BlockSize;
         private const string Base32Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
         private static readonly byte[] Empty = [];
-
-        // 分片处在左分支或右分支时，内部的块树可能不同。
-        private readonly struct PartRoots
-        {
-            internal readonly byte[] Left;
-            internal readonly byte[] Right;
-
-            internal PartRoots(byte[] left, byte[] right)
-            {
-                Left = left;
-                Right = right;
-            }
-        }
 
         private readonly SHA1 sha1 = SHA1.Create();
         private readonly List<PartRoots> parts = [];

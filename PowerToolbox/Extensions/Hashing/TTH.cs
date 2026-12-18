@@ -142,18 +142,6 @@ namespace PowerToolbox.Extensions.Hashing
             return Tiger(1 + 2 * DigestSize);
         }
 
-        private struct Node
-        {
-            internal ulong A, B, C;
-
-            internal readonly void WriteTo(byte[] target, int offset)
-            {
-                WriteUInt64(target, offset, A);
-                WriteUInt64(target, offset + 8, B);
-                WriteUInt64(target, offset + 16, C);
-            }
-        }
-
         // 节点的消息长度包含前缀。标准 Tiger 使用 0x01 填充，Tiger2 才用 0x80。
         private Node Tiger(int length)
         {
