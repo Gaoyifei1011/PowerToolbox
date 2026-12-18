@@ -433,6 +433,10 @@
                                     </Style>
                                 </GridView.ItemContainerStyle>
 
+                                <GridView.ItemContainerTransitions>
+                                    <TransitionCollection />
+                                </GridView.ItemContainerTransitions>
+
                                 <GridView.ItemTemplate>
                                     <DataTemplate x:DataType="model:NavigationPaneIconDisplayModel">
                                         <TextBlock Width="80" Text="{x:Bind DisplayName}" />
