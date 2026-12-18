@@ -23,7 +23,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(CanTrigger),
             typeof(bool),
             typeof(ControlSizeTrigger),
-            new PropertyMetadata(true, (d, e) => ((ControlSizeTrigger)d).UpdateTrigger()));
+            new(true, (d, e) => ((ControlSizeTrigger)d).UpdateTrigger()));
 
         /// <summary>
         /// Gets or sets the max width at which to trigger
@@ -42,7 +42,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(MaxWidth),
             typeof(double),
             typeof(ControlSizeTrigger),
-            new PropertyMetadata(double.PositiveInfinity, (d, e) => ((ControlSizeTrigger)d).UpdateTrigger()));
+            new(double.PositiveInfinity, (d, e) => ((ControlSizeTrigger)d).UpdateTrigger()));
 
         /// <summary>
         /// Gets or sets the min width at which to trigger
@@ -61,7 +61,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(MinWidth),
             typeof(double),
             typeof(ControlSizeTrigger),
-            new PropertyMetadata(0.0, (d, e) => ((ControlSizeTrigger)d).UpdateTrigger()));
+            new(0.0, (d, e) => ((ControlSizeTrigger)d).UpdateTrigger()));
 
         /// <summary>
         /// Gets or sets the max height at which to trigger
@@ -80,7 +80,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(MaxHeight),
             typeof(double),
             typeof(ControlSizeTrigger),
-            new PropertyMetadata(double.PositiveInfinity, (d, e) => ((ControlSizeTrigger)d).UpdateTrigger()));
+            new(double.PositiveInfinity, (d, e) => ((ControlSizeTrigger)d).UpdateTrigger()));
 
         /// <summary>
         /// Gets or sets the min height at which to trigger
@@ -99,7 +99,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(MinHeight),
             typeof(double),
             typeof(ControlSizeTrigger),
-            new PropertyMetadata(0.0, (d, e) => ((ControlSizeTrigger)d).UpdateTrigger()));
+            new(0.0, (d, e) => ((ControlSizeTrigger)d).UpdateTrigger()));
 
         /// <summary>
         /// Gets or sets the element whose width will observed for the trigger
@@ -120,7 +120,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(TargetElement),
             typeof(FrameworkElement),
             typeof(ControlSizeTrigger),
-            new PropertyMetadata(null, OnTargetElementPropertyChanged));
+            new(null, OnTargetElementPropertyChanged));
 
         /// <summary>
         /// Gets a value indicating whether the trigger is active

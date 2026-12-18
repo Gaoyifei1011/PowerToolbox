@@ -77,7 +77,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(Header),
             typeof(object),
             typeof(SettingsCard),
-            new PropertyMetadata(null, (d, e) => ((SettingsCard)d).OnHeaderPropertyChanged(e.OldValue, e.NewValue)));
+            new(null, (d, e) => ((SettingsCard)d).OnHeaderPropertyChanged(e.OldValue, e.NewValue)));
 
         /// <summary>
         /// Gets or sets the description
@@ -96,7 +96,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(Description),
             typeof(object),
             typeof(SettingsCard),
-            new PropertyMetadata(null, (d, e) => ((SettingsCard)d).OnDescriptionPropertyChanged(e.OldValue, e.NewValue)));
+            new(null, (d, e) => ((SettingsCard)d).OnDescriptionPropertyChanged(e.OldValue, e.NewValue)));
 
         /// <summary>
         /// Gets or sets the icon on the left
@@ -114,7 +114,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(HeaderIcon),
             typeof(IconElement),
             typeof(SettingsCard),
-            new PropertyMetadata(null, (d, e) => ((SettingsCard)d).OnHeaderIconPropertyChanged((IconElement)e.OldValue, (IconElement)e.NewValue)));
+            new(null, (d, e) => ((SettingsCard)d).OnHeaderIconPropertyChanged((IconElement)e.OldValue, (IconElement)e.NewValue)));
 
         /// <summary>
         /// Gets or sets the icon that is shown when IsClickEnabled is set to true
@@ -132,7 +132,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(ActionIcon),
             typeof(IconElement),
             typeof(SettingsCard),
-            new PropertyMetadata(null));
+            new(null));
 
         /// <summary>
         /// Gets or sets the tooltip of the ActionIcon
@@ -150,7 +150,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(ActionIconToolTip),
             typeof(string),
             typeof(SettingsCard),
-            new PropertyMetadata(null));
+            new(null));
 
         /// <summary>
         /// Gets or sets if the card can be clicked
@@ -168,7 +168,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(IsClickEnabled),
             typeof(bool),
             typeof(SettingsCard),
-            new PropertyMetadata(false, (d, e) => ((SettingsCard)d).OnIsClickEnabledPropertyChanged((bool)e.OldValue, (bool)e.NewValue)));
+            new(false, (d, e) => ((SettingsCard)d).OnIsClickEnabledPropertyChanged((bool)e.OldValue, (bool)e.NewValue)));
 
         /// <summary>
         /// Gets or sets the alignment of the Content
@@ -186,7 +186,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(ContentAlignment),
             typeof(ContentAlignment),
             typeof(SettingsCard),
-            new PropertyMetadata(ContentAlignment.Right));
+            new(ContentAlignment.Right));
 
         /// <summary>
         /// Gets or sets if the ActionIcon is shown
@@ -204,7 +204,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(IsActionIconVisible),
             typeof(bool),
             typeof(SettingsCard),
-            new PropertyMetadata(true, (d, e) => ((SettingsCard)d).OnIsActionIconVisiblePropertyChanged((bool)e.OldValue, (bool)e.NewValue)));
+            new(true, (d, e) => ((SettingsCard)d).OnIsActionIconVisiblePropertyChanged((bool)e.OldValue, (bool)e.NewValue)));
 
         /// <summary>
         /// Creates a new instance of the SettingsCard class

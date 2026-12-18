@@ -5,8 +5,10 @@
     /// </summary>
     internal enum DataVerifyType
     {
+        AICH,
         Blake2b,
         Blake3,
+        BTIH,
         CRC_32,
         CRC_64,
         ED2K,
@@ -14,6 +16,10 @@
         EdonR256,
         EdonR384,
         EdonR512,
+        GOST12256,
+        GOST12512,
+        GOST94,
+        GOST94CryptoPro,
         HAS160,
         Keccak224,
         Keccak256,
@@ -40,6 +46,7 @@
         Snefru256,
         TIGER,
         TIGER2,
+        TTH,
         WHIRLPOOL,
         XXH32,
         XXH64,

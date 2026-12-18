@@ -167,7 +167,7 @@ namespace PowerToolbox.Extensions.BarCodeGenerator
 
             // Framework DeflateStream 生成原始 DEFLATE 数据。
             // leaveOpen 必须为 true，ZLIB 尾部校验值还需要写入底层流。
-            _deflateStream = new DeflateStream(_baseStream, compressionLevel, true);
+            _deflateStream = new(_baseStream, compressionLevel, true);
         }
 
         private void InitializeDecompression()

@@ -39,7 +39,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(Header),
             typeof(object),
             typeof(SettingsExpander),
-            new PropertyMetadata(defaultValue: null));
+            new(defaultValue: null));
 
         /// <summary>
         /// Gets or sets the Description
@@ -57,7 +57,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(Description),
             typeof(object),
             typeof(SettingsExpander),
-            new PropertyMetadata(defaultValue: null));
+            new(defaultValue: null));
 
         /// <summary>
         /// Gets or sets the HeaderIcon
@@ -75,7 +75,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(HeaderIcon),
             typeof(IconElement),
             typeof(SettingsExpander),
-            new PropertyMetadata(defaultValue: null));
+            new(defaultValue: null));
 
         /// <summary>
         /// Gets or sets the Content
@@ -93,7 +93,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(Content),
             typeof(object),
             typeof(SettingsExpander),
-            new PropertyMetadata(defaultValue: null));
+            new(defaultValue: null));
 
         /// <summary>
         /// Gets or sets the ItemsFooter
@@ -111,7 +111,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(ItemsHeader),
             typeof(UIElement),
             typeof(SettingsExpander),
-            new PropertyMetadata(defaultValue: null));
+            new(defaultValue: null));
 
         /// <summary>
         /// Gets or sets the ItemsFooter
@@ -129,7 +129,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(ItemsFooter),
             typeof(UIElement),
             typeof(SettingsExpander),
-            new PropertyMetadata(defaultValue: null));
+            new(defaultValue: null));
 
         /// <summary>
         /// Gets or sets the IsExpanded state
@@ -147,7 +147,7 @@ namespace PowerToolbox.Views.CustomControls
             nameof(IsExpanded),
             typeof(bool),
             typeof(SettingsExpander),
-            new PropertyMetadata(defaultValue: false, (d, e) => ((SettingsExpander)d).OnIsExpandedPropertyChanged((bool)e.OldValue, (bool)e.NewValue)));
+            new(defaultValue: false, (d, e) => ((SettingsExpander)d).OnIsExpandedPropertyChanged((bool)e.OldValue, (bool)e.NewValue)));
 
         /// <summary>
         /// Gets or sets the collection of items to display.
@@ -161,7 +161,7 @@ namespace PowerToolbox.Views.CustomControls
         /// <summary>
         /// Identifies the Items DependencyProperty
         /// </summary>
-        public static readonly DependencyProperty ItemsProperty = DependencyProperty.Register(nameof(Items), typeof(IList<object>), typeof(SettingsExpander), new PropertyMetadata(null, OnItemsConnectedPropertyChanged));
+        public static readonly DependencyProperty ItemsProperty = DependencyProperty.Register(nameof(Items), typeof(IList<object>), typeof(SettingsExpander), new(null, OnItemsConnectedPropertyChanged));
 
         /// <summary>
         /// Gets or sets the value to use for the inner ItemsRepeater.ItemsSource
@@ -175,7 +175,7 @@ namespace PowerToolbox.Views.CustomControls
         /// <summary>
         /// Identifies the ItemsSource DependencyProperty
         /// </summary>
-        public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(nameof(ItemsSource), typeof(object), typeof(SettingsExpander), new PropertyMetadata(null, OnItemsConnectedPropertyChanged));
+        public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(nameof(ItemsSource), typeof(object), typeof(SettingsExpander), new(null, OnItemsConnectedPropertyChanged));
 
         /// <summary>
         /// Gets or sets the value to use for the inner ItemsRepeater.ItemTemplate
@@ -189,7 +189,7 @@ namespace PowerToolbox.Views.CustomControls
         /// <summary>
         /// Identifies the ItemTemplate DependencyProperty
         /// </summary>
-        public static readonly DependencyProperty ItemTemplateProperty = DependencyProperty.Register(nameof(ItemTemplate), typeof(object), typeof(SettingsExpander), new PropertyMetadata(null));
+        public static readonly DependencyProperty ItemTemplateProperty = DependencyProperty.Register(nameof(ItemTemplate), typeof(object), typeof(SettingsExpander), new(null));
 
         /// <summary>
         /// Gets or sets the value to use for the ItemContainerStyle applied to the inner ItemsRepeater
@@ -203,7 +203,7 @@ namespace PowerToolbox.Views.CustomControls
         /// <summary>
         /// Identifies the ItemContainerStyleSelector DependencyProperty.
         /// </summary>
-        public static readonly DependencyProperty ItemContainerStyleSelectorProperty = DependencyProperty.Register(nameof(ItemContainerStyleSelector), typeof(StyleSelector), typeof(SettingsExpander), new PropertyMetadata(null));
+        public static readonly DependencyProperty ItemContainerStyleSelectorProperty = DependencyProperty.Register(nameof(ItemContainerStyleSelector), typeof(StyleSelector), typeof(SettingsExpander), new(null));
 
         /// <summary>
         /// Fires when the SettingsExpander is opened

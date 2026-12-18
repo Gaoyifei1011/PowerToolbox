@@ -202,7 +202,6 @@
                             <TextBlock
                                 x:Name="FileFolderNameTextBlock"
                                 Grid.Column="0"
-                                MinWidth="50"
                                 Margin="10,0,0,0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
@@ -223,7 +222,6 @@
                             <TextBlock
                                 x:Name="FileFolderTypeTextBlock"
                                 Grid.Column="1"
-                                MinWidth="50"
                                 Margin="10,0,0,0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
@@ -244,7 +242,6 @@
                             <TextBlock
                                 x:Name="FileFolderAmountTextBlock"
                                 Grid.Column="2"
-                                MinWidth="50"
                                 Margin="10,0,0,0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
@@ -265,7 +262,6 @@
                             <TextBlock
                                 x:Name="FileFolderNotStartedTextBlock"
                                 Grid.Column="3"
-                                MinWidth="50"
                                 Margin="10,0,0,0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
@@ -302,7 +298,6 @@
                                 <TextBlock
                                     x:Name="FileFolderProcessingTextBlock"
                                     Grid.Column="3"
-                                    MinWidth="50"
                                     HorizontalAlignment="Left"
                                     VerticalAlignment="Center"
                                     FontSize="14"
@@ -331,7 +326,6 @@
                             <TextBlock
                                 x:Name="FileFolderCancelledTextBlock"
                                 Grid.Column="3"
-                                MinWidth="50"
                                 Margin="10,0,0,0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
@@ -353,7 +347,6 @@
                             <TextBlock
                                 x:Name="FileFolderFailedTextBlock"
                                 Grid.Column="3"
-                                MinWidth="50"
                                 Margin="10,0,0,0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
@@ -375,7 +368,6 @@
                             <TextBlock
                                 x:Name="FileFolderSuccessfullyTextBlock"
                                 Grid.Column="3"
-                                MinWidth="50"
                                 Margin="10,0,0,0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"

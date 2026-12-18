@@ -31,7 +31,7 @@ namespace PowerToolbox.Views.CustomControls
         /// <summary>
         /// Identifies the Value DependencyProperty
         /// </summary>
-        public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(nameof(Value), typeof(object), typeof(IsEqualStateTrigger), new PropertyMetadata(null, OnValuePropertyChanged));
+        public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(nameof(Value), typeof(object), typeof(IsEqualStateTrigger), new(null, OnValuePropertyChanged));
 
         /// <summary>
         /// Gets or sets the value to compare equality to
@@ -45,7 +45,7 @@ namespace PowerToolbox.Views.CustomControls
         /// <summary>
         /// Identifies the To DependencyProperty
         /// </summary>
-        public static readonly DependencyProperty ToProperty = DependencyProperty.Register(nameof(To), typeof(object), typeof(IsEqualStateTrigger), new PropertyMetadata(null, OnValuePropertyChanged));
+        public static readonly DependencyProperty ToProperty = DependencyProperty.Register(nameof(To), typeof(object), typeof(IsEqualStateTrigger), new(null, OnValuePropertyChanged));
 
         private static void OnValuePropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs args)
         {

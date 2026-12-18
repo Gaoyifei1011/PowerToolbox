@@ -281,8 +281,8 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerShape is not null) { return _containerShape; }
                 CompositionContainerShape result = _containerShape = _c.CreateContainerShape();
-                result.CenterPoint = new Vector2(240F, 240F);
-                result.Offset = new Vector2(10F, 10F);
+                result.CenterPoint = new(240F, 240F);
+                result.Offset = new(10F, 10F);
                 CompositionShapeCollection shapes = result.Shapes;
                 // Transforms:  RotationDegrees:135, Offset:<200, 0>
                 shapes.Add(SpriteShape_00());
@@ -308,8 +308,8 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_ellipse_40 is not null) { return _ellipse_40; }
                 CompositionEllipseGeometry result = _ellipse_40 = _c.CreateEllipseGeometry();
-                result.Center = new Vector2(40F, 40F);
-                result.Radius = new Vector2(40F, 40F);
+                result.Center = new(40F, 40F);
+                result.Radius = new(40F, 40F);
                 return result;
             }
 
@@ -322,9 +322,9 @@ namespace PowerToolbox.Views.Animations
                 // Scale:<0.99999994, 0.99999994>
                 CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_00 is not null) { return _spriteShape_00; }
-                CompositionSpriteShape result = _spriteShape_00 = CreateSpriteShape(geometry, new Matrix3x2(-0.707106769F, 0.707106769F, -0.707106769F, -0.707106769F, 437.989899F, 381.421356F), ColorBrush_AlmostYellowGreen_FF83CC16()); ;
-                result.CenterPoint = new Vector2(40F, 40F);
-                result.Offset = new Vector2(0F, 400F);
+                CompositionSpriteShape result = _spriteShape_00 = CreateSpriteShape(geometry, new(-0.707106769F, 0.707106769F, -0.707106769F, -0.707106769F, 437.989899F, 381.421356F), ColorBrush_AlmostYellowGreen_FF83CC16()); ;
+                result.CenterPoint = new(40F, 40F);
+                result.Offset = new(0F, 400F);
                 return result;
             }
 
@@ -336,9 +336,9 @@ namespace PowerToolbox.Views.Animations
                 // Offset:<480, 200>, Rotation:90 degrees
                 CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_01 is not null) { return _spriteShape_01; }
-                CompositionSpriteShape result = _spriteShape_01 = CreateSpriteShape(geometry, new Matrix3x2(0F, 1F, -1F, 0F, 480F, 200F), ColorBrush_AlmostMediumSeaGreen_FF21C45D()); ;
-                result.CenterPoint = new Vector2(40F, 40F);
-                result.Offset = new Vector2(0F, 400F);
+                CompositionSpriteShape result = _spriteShape_01 = CreateSpriteShape(geometry, new(0F, 1F, -1F, 0F, 480F, 200F), ColorBrush_AlmostMediumSeaGreen_FF21C45D()); ;
+                result.CenterPoint = new(40F, 40F);
+                result.Offset = new(0F, 400F);
                 return result;
             }
 
@@ -351,9 +351,9 @@ namespace PowerToolbox.Views.Animations
                 // Scale:<0.99999994, 0.99999994>
                 CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_02 is not null) { return _spriteShape_02; }
-                CompositionSpriteShape result = _spriteShape_02 = CreateSpriteShape(geometry, new Matrix3x2(0.707106769F, 0.707106769F, -0.707106769F, 0.707106769F, 381.421356F, 42.0101013F), ColorBrush_AlmostLightSeaGreen_FF13B8A6()); ;
-                result.CenterPoint = new Vector2(40F, 40F);
-                result.Offset = new Vector2(0F, 400F);
+                CompositionSpriteShape result = _spriteShape_02 = CreateSpriteShape(geometry, new(0.707106769F, 0.707106769F, -0.707106769F, 0.707106769F, 381.421356F, 42.0101013F), ColorBrush_AlmostLightSeaGreen_FF13B8A6()); ;
+                result.CenterPoint = new(40F, 40F);
+                result.Offset = new(0F, 400F);
                 return result;
             }
 
@@ -365,9 +365,9 @@ namespace PowerToolbox.Views.Animations
                 // Offset:<200, 0>
                 CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_03 is not null) { return _spriteShape_03; }
-                CompositionSpriteShape result = _spriteShape_03 = CreateSpriteShape(geometry, new Matrix3x2(1F, 0F, 0F, 1F, 200F, 0F), ColorBrush_AlmostDarkTurquoise_FF05B5D4()); ;
-                result.CenterPoint = new Vector2(40F, 40F);
-                result.Offset = new Vector2(0F, 400F);
+                CompositionSpriteShape result = _spriteShape_03 = CreateSpriteShape(geometry, new(1F, 0F, 0F, 1F, 200F, 0F), ColorBrush_AlmostDarkTurquoise_FF05B5D4()); ;
+                result.CenterPoint = new(40F, 40F);
+                result.Offset = new(0F, 400F);
                 return result;
             }
 
@@ -380,8 +380,8 @@ namespace PowerToolbox.Views.Animations
                 // Scale:<0.99999994, 0.99999994>
                 CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_04 is not null) { return _spriteShape_04; }
-                CompositionSpriteShape result = _spriteShape_04 = CreateSpriteShape(geometry, new Matrix3x2(-0.707106769F, 0.707106769F, -0.707106769F, -0.707106769F, 437.989899F, 381.421356F), ColorBrush_AlmostDodgerBlue_FF0DA5E8()); ;
-                result.CenterPoint = new Vector2(40F, 40F);
+                CompositionSpriteShape result = _spriteShape_04 = CreateSpriteShape(geometry, new(-0.707106769F, 0.707106769F, -0.707106769F, -0.707106769F, 437.989899F, 381.421356F), ColorBrush_AlmostDodgerBlue_FF0DA5E8()); ;
+                result.CenterPoint = new(40F, 40F);
                 return result;
             }
 
@@ -393,8 +393,8 @@ namespace PowerToolbox.Views.Animations
                 // Offset:<480, 200>, Rotation:90 degrees
                 CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_05 is not null) { return _spriteShape_05; }
-                CompositionSpriteShape result = _spriteShape_05 = CreateSpriteShape(geometry, new Matrix3x2(0F, 1F, -1F, 0F, 480F, 200F), ColorBrush_AlmostRoyalBlue_FF3B81F5()); ;
-                result.CenterPoint = new Vector2(40F, 40F);
+                CompositionSpriteShape result = _spriteShape_05 = CreateSpriteShape(geometry, new(0F, 1F, -1F, 0F, 480F, 200F), ColorBrush_AlmostRoyalBlue_FF3B81F5()); ;
+                result.CenterPoint = new(40F, 40F);
                 return result;
             }
 
@@ -407,8 +407,8 @@ namespace PowerToolbox.Views.Animations
                 // Scale:<0.99999994, 0.99999994>
                 CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_06 is not null) { return _spriteShape_06; }
-                CompositionSpriteShape result = _spriteShape_06 = CreateSpriteShape(geometry, new Matrix3x2(0.707106769F, 0.707106769F, -0.707106769F, 0.707106769F, 381.421356F, 42.0101013F), ColorBrush_AlmostMediumSlateBlue_FF6266F1()); ;
-                result.CenterPoint = new Vector2(40F, 40F);
+                CompositionSpriteShape result = _spriteShape_06 = CreateSpriteShape(geometry, new(0.707106769F, 0.707106769F, -0.707106769F, 0.707106769F, 381.421356F, 42.0101013F), ColorBrush_AlmostMediumSlateBlue_FF6266F1()); ;
+                result.CenterPoint = new(40F, 40F);
                 return result;
             }
 
@@ -420,8 +420,8 @@ namespace PowerToolbox.Views.Animations
                 // Offset:<200, 0>
                 CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_07 is not null) { return _spriteShape_07; }
-                CompositionSpriteShape result = _spriteShape_07 = CreateSpriteShape(geometry, new Matrix3x2(1F, 0F, 0F, 1F, 200F, 0F), ColorBrush_AlmostRoyalBlue_FF4E45E4()); ;
-                result.CenterPoint = new Vector2(40F, 40F);
+                CompositionSpriteShape result = _spriteShape_07 = CreateSpriteShape(geometry, new(1F, 0F, 0F, 1F, 200F, 0F), ColorBrush_AlmostRoyalBlue_FF4E45E4()); ;
+                result.CenterPoint = new(40F, 40F);
                 return result;
             }
 
@@ -435,8 +435,8 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_spriteShape_08 is not null) { return _spriteShape_08; }
                 CompositionSpriteShape result = _spriteShape_08 = _c.CreateSpriteShape(Ellipse_40());
-                result.CenterPoint = new Vector2(40F, 40F);
-                result.Offset = new Vector2(0F, 400F);
+                result.CenterPoint = new(40F, 40F);
+                result.Offset = new(0F, 400F);
                 result.FillBrush = ColorBrush_AlmostYellowGreen_FF83CC16();
                 return result;
             }
@@ -451,8 +451,8 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_spriteShape_09 is not null) { return _spriteShape_09; }
                 CompositionSpriteShape result = _spriteShape_09 = _c.CreateSpriteShape(Ellipse_40());
-                result.CenterPoint = new Vector2(40F, 40F);
-                result.Offset = new Vector2(0F, 400F);
+                result.CenterPoint = new(40F, 40F);
+                result.Offset = new(0F, 400F);
                 result.FillBrush = ColorBrush_AlmostMediumSeaGreen_FF21C45D();
                 return result;
             }
@@ -468,9 +468,9 @@ namespace PowerToolbox.Views.Animations
                 // Offset:<1, 0>
                 CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_10 is not null) { return _spriteShape_10; }
-                CompositionSpriteShape result = _spriteShape_10 = CreateSpriteShape(geometry, new Matrix3x2(1F, 0F, 0F, 1F, 1F, 0F), ColorBrush_AlmostLightSeaGreen_FF13B8A6()); ;
-                result.CenterPoint = new Vector2(40F, 40F);
-                result.Offset = new Vector2(0F, 400F);
+                CompositionSpriteShape result = _spriteShape_10 = CreateSpriteShape(geometry, new(1F, 0F, 0F, 1F, 1F, 0F), ColorBrush_AlmostLightSeaGreen_FF13B8A6()); ;
+                result.CenterPoint = new(40F, 40F);
+                result.Offset = new(0F, 400F);
                 return result;
             }
 
@@ -484,8 +484,8 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_spriteShape_11 is not null) { return _spriteShape_11; }
                 CompositionSpriteShape result = _spriteShape_11 = _c.CreateSpriteShape(Ellipse_40());
-                result.CenterPoint = new Vector2(40F, 40F);
-                result.Offset = new Vector2(0F, 400F);
+                result.CenterPoint = new(40F, 40F);
+                result.Offset = new(0F, 400F);
                 result.FillBrush = ColorBrush_AlmostDarkTurquoise_FF05B5D4();
                 return result;
             }
@@ -501,8 +501,8 @@ namespace PowerToolbox.Views.Animations
                 // Offset:<1, 0>
                 CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_12 is not null) { return _spriteShape_12; }
-                CompositionSpriteShape result = _spriteShape_12 = CreateSpriteShape(geometry, new Matrix3x2(1F, 0F, 0F, 1F, 1F, 0F), ColorBrush_AlmostDodgerBlue_FF0DA5E8()); ;
-                result.CenterPoint = new Vector2(40F, 40F);
+                CompositionSpriteShape result = _spriteShape_12 = CreateSpriteShape(geometry, new(1F, 0F, 0F, 1F, 1F, 0F), ColorBrush_AlmostDodgerBlue_FF0DA5E8()); ;
+                result.CenterPoint = new(40F, 40F);
                 return result;
             }
 
@@ -516,7 +516,7 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_spriteShape_13 is not null) { return _spriteShape_13; }
                 CompositionSpriteShape result = _spriteShape_13 = _c.CreateSpriteShape(Ellipse_40());
-                result.CenterPoint = new Vector2(40F, 40F);
+                result.CenterPoint = new(40F, 40F);
                 result.FillBrush = ColorBrush_AlmostRoyalBlue_FF3B81F5();
                 return result;
             }
@@ -531,7 +531,7 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_spriteShape_14 is not null) { return _spriteShape_14; }
                 CompositionSpriteShape result = _spriteShape_14 = _c.CreateSpriteShape(Ellipse_40());
-                result.CenterPoint = new Vector2(40F, 40F);
+                result.CenterPoint = new(40F, 40F);
                 result.FillBrush = ColorBrush_AlmostMediumSlateBlue_FF6266F1();
                 return result;
             }
@@ -547,8 +547,8 @@ namespace PowerToolbox.Views.Animations
                 // Offset:<1, 1>
                 CompositionEllipseGeometry geometry = Ellipse_40();
                 if (_spriteShape_15 is not null) { return _spriteShape_15; }
-                CompositionSpriteShape result = _spriteShape_15 = CreateSpriteShape(geometry, new Matrix3x2(1F, 0F, 0F, 1F, 1F, 1F), ColorBrush_AlmostRoyalBlue_FF4E45E4()); ;
-                result.CenterPoint = new Vector2(40F, 40F);
+                CompositionSpriteShape result = _spriteShape_15 = CreateSpriteShape(geometry, new(1F, 0F, 0F, 1F, 1F, 1F), ColorBrush_AlmostRoyalBlue_FF4E45E4()); ;
+                result.CenterPoint = new(40F, 40F);
                 return result;
             }
 
@@ -558,7 +558,7 @@ namespace PowerToolbox.Views.Animations
                 if (_containerVisual_00 is not null) { return _containerVisual_00; }
                 ContainerVisual result = _containerVisual_00 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
                 result.Children.InsertAtTop(ContainerVisual_01());
                 return result;
@@ -570,7 +570,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_02());
                 return result;
@@ -583,8 +583,8 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_02 is not null) { return _containerVisual_02; }
                 ContainerVisual result = _containerVisual_02 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(240F, 240F, 0F);
-                result.Offset = new Vector3(10F, 10F, 0F);
+                result.CenterPoint = new(240F, 240F, 0F);
+                result.Offset = new(10F, 10F, 0F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_03());
                 return result;
@@ -598,9 +598,9 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_03 is not null) { return _containerVisual_03; }
                 ContainerVisual result = _containerVisual_03 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(40F, 240F, 0F);
-                result.Offset = new Vector3(200F, 0F, 0F);
-                result.Scale = new Vector3(1F, 1F, 0F);
+                result.CenterPoint = new(40F, 240F, 0F);
+                result.Offset = new(200F, 0F, 0F);
+                result.Scale = new(1F, 1F, 0F);
                 result.Children.InsertAtTop(ContainerVisual_04());
                 return result;
             }
@@ -613,7 +613,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
-                result.Size = new Vector2(81F, 480F);
+                result.Size = new(81F, 480F);
                 // Shape tree root for layer:
                 result.Children.InsertAtTop(ShapeVisual_1());
                 return result;
@@ -625,7 +625,7 @@ namespace PowerToolbox.Views.Animations
                 if (_containerVisual_05 is not null) { return _containerVisual_05; }
                 ContainerVisual result = _containerVisual_05 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
                 result.Children.InsertAtTop(ContainerVisual_06());
                 return result;
@@ -637,7 +637,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_07());
                 return result;
@@ -650,8 +650,8 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_07 is not null) { return _containerVisual_07; }
                 ContainerVisual result = _containerVisual_07 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(240F, 240F, 0F);
-                result.Offset = new Vector3(10F, 10F, 0F);
+                result.CenterPoint = new(240F, 240F, 0F);
+                result.Offset = new(10F, 10F, 0F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_08());
                 return result;
@@ -665,9 +665,9 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_08 is not null) { return _containerVisual_08; }
                 ContainerVisual result = _containerVisual_08 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(40F, 240F, 0F);
-                result.Offset = new Vector3(200F, 0F, 0F);
-                result.Scale = new Vector3(1F, 1F, 0F);
+                result.CenterPoint = new(40F, 240F, 0F);
+                result.Offset = new(200F, 0F, 0F);
+                result.Scale = new(1F, 1F, 0F);
                 result.Children.InsertAtTop(ContainerVisual_09());
                 return result;
             }
@@ -680,7 +680,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
-                result.Size = new Vector2(81F, 481F);
+                result.Size = new(81F, 481F);
                 // Shape tree root for layer:
                 result.Children.InsertAtTop(ShapeVisual_2());
                 return result;
@@ -692,7 +692,7 @@ namespace PowerToolbox.Views.Animations
                 if (_containerVisual_10 is not null) { return _containerVisual_10; }
                 ContainerVisual result = _containerVisual_10 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
                 result.Children.InsertAtTop(ContainerVisual_11());
                 return result;
@@ -704,7 +704,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_12());
                 return result;
@@ -717,8 +717,8 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_12 is not null) { return _containerVisual_12; }
                 ContainerVisual result = _containerVisual_12 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(240F, 240F, 0F);
-                result.Offset = new Vector3(10F, 10F, 0F);
+                result.CenterPoint = new(240F, 240F, 0F);
+                result.Offset = new(10F, 10F, 0F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_13());
                 return result;
@@ -732,9 +732,9 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_13 is not null) { return _containerVisual_13; }
                 ContainerVisual result = _containerVisual_13 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(41F, 240F, 0F);
-                result.Offset = new Vector3(199F, 0F, 0F);
-                result.Scale = new Vector3(1F, 1F, 0F);
+                result.CenterPoint = new(41F, 240F, 0F);
+                result.Offset = new(199F, 0F, 0F);
+                result.Scale = new(1F, 1F, 0F);
                 result.Children.InsertAtTop(ContainerVisual_14());
                 return result;
             }
@@ -747,7 +747,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
-                result.Size = new Vector2(81F, 480F);
+                result.Size = new(81F, 480F);
                 // Shape tree root for layer:
                 result.Children.InsertAtTop(ShapeVisual_3());
                 return result;
@@ -759,7 +759,7 @@ namespace PowerToolbox.Views.Animations
                 if (_containerVisual_15 is not null) { return _containerVisual_15; }
                 ContainerVisual result = _containerVisual_15 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
                 result.Children.InsertAtTop(ContainerVisual_16());
                 return result;
@@ -771,7 +771,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_17());
                 return result;
@@ -784,8 +784,8 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_17 is not null) { return _containerVisual_17; }
                 ContainerVisual result = _containerVisual_17 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(240F, 240F, 0F);
-                result.Offset = new Vector3(10F, 10F, 0F);
+                result.CenterPoint = new(240F, 240F, 0F);
+                result.Offset = new(10F, 10F, 0F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_18());
                 return result;
@@ -799,9 +799,9 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_18 is not null) { return _containerVisual_18; }
                 ContainerVisual result = _containerVisual_18 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(40F, 240F, 0F);
-                result.Offset = new Vector3(200F, 0F, 0F);
-                result.Scale = new Vector3(1F, 1F, 0F);
+                result.CenterPoint = new(40F, 240F, 0F);
+                result.Offset = new(200F, 0F, 0F);
+                result.Scale = new(1F, 1F, 0F);
                 result.Children.InsertAtTop(ContainerVisual_19());
                 return result;
             }
@@ -814,7 +814,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
-                result.Size = new Vector2(80F, 480F);
+                result.Size = new(80F, 480F);
                 // Shape tree root for layer:
                 result.Children.InsertAtTop(ShapeVisual_4());
                 return result;
@@ -826,7 +826,7 @@ namespace PowerToolbox.Views.Animations
                 if (_containerVisual_20 is not null) { return _containerVisual_20; }
                 ContainerVisual result = _containerVisual_20 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
                 result.Children.InsertAtTop(ContainerVisual_21());
                 return result;
@@ -838,7 +838,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_22());
                 return result;
@@ -851,8 +851,8 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_22 is not null) { return _containerVisual_22; }
                 ContainerVisual result = _containerVisual_22 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(240F, 240F, 0F);
-                result.Offset = new Vector3(10F, 10F, 0F);
+                result.CenterPoint = new(240F, 240F, 0F);
+                result.Offset = new(10F, 10F, 0F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_23());
                 return result;
@@ -866,9 +866,9 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_23 is not null) { return _containerVisual_23; }
                 ContainerVisual result = _containerVisual_23 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(41F, 240F, 0F);
-                result.Offset = new Vector3(199F, 0F, 0F);
-                result.Scale = new Vector3(1F, 1F, 0F);
+                result.CenterPoint = new(41F, 240F, 0F);
+                result.Offset = new(199F, 0F, 0F);
+                result.Scale = new(1F, 1F, 0F);
                 result.Children.InsertAtTop(ContainerVisual_24());
                 return result;
             }
@@ -881,7 +881,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
-                result.Size = new Vector2(81F, 81F);
+                result.Size = new(81F, 81F);
                 // Shape tree root for layer:
                 result.Children.InsertAtTop(ShapeVisual_5());
                 return result;
@@ -893,7 +893,7 @@ namespace PowerToolbox.Views.Animations
                 if (_containerVisual_25 is not null) { return _containerVisual_25; }
                 ContainerVisual result = _containerVisual_25 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
                 result.Children.InsertAtTop(ContainerVisual_26());
                 return result;
@@ -905,7 +905,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_27());
                 return result;
@@ -918,8 +918,8 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_27 is not null) { return _containerVisual_27; }
                 ContainerVisual result = _containerVisual_27 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(240F, 240F, 0F);
-                result.Offset = new Vector3(10F, 10F, 0F);
+                result.CenterPoint = new(240F, 240F, 0F);
+                result.Offset = new(10F, 10F, 0F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_28());
                 return result;
@@ -933,9 +933,9 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_28 is not null) { return _containerVisual_28; }
                 ContainerVisual result = _containerVisual_28 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(40F, 240F, 0F);
-                result.Offset = new Vector3(200F, 0F, 0F);
-                result.Scale = new Vector3(1F, 1F, 0F);
+                result.CenterPoint = new(40F, 240F, 0F);
+                result.Offset = new(200F, 0F, 0F);
+                result.Scale = new(1F, 1F, 0F);
                 result.Children.InsertAtTop(ContainerVisual_29());
                 return result;
             }
@@ -948,7 +948,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
-                result.Size = new Vector2(81F, 81F);
+                result.Size = new(81F, 81F);
                 // Shape tree root for layer:
                 result.Children.InsertAtTop(ShapeVisual_6());
                 return result;
@@ -960,7 +960,7 @@ namespace PowerToolbox.Views.Animations
                 if (_containerVisual_30 is not null) { return _containerVisual_30; }
                 ContainerVisual result = _containerVisual_30 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
                 result.Children.InsertAtTop(ContainerVisual_31());
                 return result;
@@ -972,7 +972,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_32());
                 return result;
@@ -985,8 +985,8 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_32 is not null) { return _containerVisual_32; }
                 ContainerVisual result = _containerVisual_32 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(240F, 240F, 0F);
-                result.Offset = new Vector3(10F, 10F, 0F);
+                result.CenterPoint = new(240F, 240F, 0F);
+                result.Offset = new(10F, 10F, 0F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_33());
                 return result;
@@ -1000,9 +1000,9 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_33 is not null) { return _containerVisual_33; }
                 ContainerVisual result = _containerVisual_33 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(40F, 240F, 0F);
-                result.Offset = new Vector3(200F, 0F, 0F);
-                result.Scale = new Vector3(1F, 1F, 0F);
+                result.CenterPoint = new(40F, 240F, 0F);
+                result.Offset = new(200F, 0F, 0F);
+                result.Scale = new(1F, 1F, 0F);
                 result.Children.InsertAtTop(ContainerVisual_34());
                 return result;
             }
@@ -1015,7 +1015,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
-                result.Size = new Vector2(81F, 81F);
+                result.Size = new(81F, 81F);
                 // Shape tree root for layer:
                 result.Children.InsertAtTop(ShapeVisual_7());
                 return result;
@@ -1027,7 +1027,7 @@ namespace PowerToolbox.Views.Animations
                 if (_containerVisual_35 is not null) { return _containerVisual_35; }
                 ContainerVisual result = _containerVisual_35 = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for  Scale(1,1,0)
                 result.Children.InsertAtTop(ContainerVisual_36());
                 return result;
@@ -1039,7 +1039,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 // Scale:<1, 1>
-                result.TransformMatrix = new Matrix4x4(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
+                result.TransformMatrix = new(1F, 0F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 1F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_37());
                 return result;
@@ -1052,8 +1052,8 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_37 is not null) { return _containerVisual_37; }
                 ContainerVisual result = _containerVisual_37 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(240F, 240F, 0F);
-                result.Offset = new Vector3(10F, 10F, 0F);
+                result.CenterPoint = new(240F, 240F, 0F);
+                result.Offset = new(10F, 10F, 0F);
                 // Transforms for
                 result.Children.InsertAtTop(ContainerVisual_38());
                 return result;
@@ -1067,9 +1067,9 @@ namespace PowerToolbox.Views.Animations
             {
                 if (_containerVisual_38 is not null) { return _containerVisual_38; }
                 ContainerVisual result = _containerVisual_38 = _c.CreateContainerVisual();
-                result.CenterPoint = new Vector3(41F, 241F, 0F);
-                result.Offset = new Vector3(199F, -1F, 0F);
-                result.Scale = new Vector3(1F, 1F, 0F);
+                result.CenterPoint = new(41F, 241F, 0F);
+                result.Offset = new(199F, -1F, 0F);
+                result.Scale = new(1F, 1F, 0F);
                 result.Children.InsertAtTop(ContainerVisual_39());
                 return result;
             }
@@ -1082,7 +1082,7 @@ namespace PowerToolbox.Views.Animations
             {
                 ContainerVisual result = _c.CreateContainerVisual();
                 result.Clip = InsetClip_0();
-                result.Size = new Vector2(81F, 81F);
+                result.Size = new(81F, 81F);
                 // Shape tree root for layer:
                 result.Children.InsertAtTop(ShapeVisual_8());
                 return result;
@@ -1119,17 +1119,17 @@ namespace PowerToolbox.Views.Animations
 
             private CubicBezierEasingFunction CubicBezierEasingFunction_0()
             {
-                return _cubicBezierEasingFunction_0 ??= _c.CreateCubicBezierEasingFunction(new Vector2(0.166999996F, 0.166999996F), new Vector2(0.833000004F, 0.833000004F));
+                return _cubicBezierEasingFunction_0 ??= _c.CreateCubicBezierEasingFunction(new(0.166999996F, 0.166999996F), new(0.833000004F, 0.833000004F));
             }
 
             private CubicBezierEasingFunction CubicBezierEasingFunction_1()
             {
-                return _cubicBezierEasingFunction_1 ??= _c.CreateCubicBezierEasingFunction(new Vector2(1F, 0F), new Vector2(1F, 1F));
+                return _cubicBezierEasingFunction_1 ??= _c.CreateCubicBezierEasingFunction(new(1F, 0F), new(1F, 1F));
             }
 
             private CubicBezierEasingFunction CubicBezierEasingFunction_2()
             {
-                return _cubicBezierEasingFunction_2 ??= _c.CreateCubicBezierEasingFunction(new Vector2(0F, 0.899999976F), new Vector2(0F, 1F));
+                return _cubicBezierEasingFunction_2 ??= _c.CreateCubicBezierEasingFunction(new(0F, 0.899999976F), new(0F, 1F));
             }
 
             private InsetClip InsetClip_0()
@@ -1255,7 +1255,7 @@ namespace PowerToolbox.Views.Animations
                 // Frame 38.16.
                 result.InsertKeyFrame(0.158999994F, 0F, HoldThenStepEasingFunction());
                 // Frame 80.16.
-                result.InsertKeyFrame(0.333999991F, 45F, _c.CreateCubicBezierEasingFunction(new Vector2(0.819999993F, 0F), new Vector2(1F, 1F)));
+                result.InsertKeyFrame(0.333999991F, 45F, _c.CreateCubicBezierEasingFunction(new(0.819999993F, 0F), new(1F, 1F)));
                 return result;
             }
 
@@ -1269,13 +1269,13 @@ namespace PowerToolbox.Views.Animations
                 // Frame 120.
                 result.InsertKeyFrame(0.5F, 0F, HoldThenStepEasingFunction());
                 // Frame 120.06.
-                result.InsertKeyFrame(0.500249982F, 17.9500008F, _c.CreateCubicBezierEasingFunction(new Vector2(0F, 0.35800001F), new Vector2(0F, 0.690999985F)));
+                result.InsertKeyFrame(0.500249982F, 17.9500008F, _c.CreateCubicBezierEasingFunction(new(0F, 0.35800001F), new(0F, 0.690999985F)));
                 // Frame 150.05.
-                result.InsertKeyFrame(0.625187516F, 83.5199966F, _c.CreateCubicBezierEasingFunction(new Vector2(0.0170000009F, 0.588F), new Vector2(0.112999998F, 0.856999993F)));
+                result.InsertKeyFrame(0.625187516F, 83.5199966F, _c.CreateCubicBezierEasingFunction(new(0.0170000009F, 0.588F), new(0.112999998F, 0.856999993F)));
                 // Frame 180.03.
-                result.InsertKeyFrame(0.750124991F, 90.8300018F, _c.CreateCubicBezierEasingFunction(new Vector2(0.298000008F, 0.432000011F), new Vector2(0.648999989F, 0.69599998F)));
+                result.InsertKeyFrame(0.750124991F, 90.8300018F, _c.CreateCubicBezierEasingFunction(new(0.298000008F, 0.432000011F), new(0.648999989F, 0.69599998F)));
                 // Frame 240.
-                result.InsertKeyFrame(1F, 184.050003F, _c.CreateCubicBezierEasingFunction(new Vector2(0.80400002F, 0.108999997F), new Vector2(0.975000024F, 0.245000005F)));
+                result.InsertKeyFrame(1F, 184.050003F, _c.CreateCubicBezierEasingFunction(new(0.80400002F, 0.108999997F), new(0.975000024F, 0.245000005F)));
                 return result;
             }
 
@@ -1286,35 +1286,35 @@ namespace PowerToolbox.Views.Animations
                 if (_rotationAngleInDegreesScalarAnimation_0_to_450 is not null) { return _rotationAngleInDegreesScalarAnimation_0_to_450; }
                 ScalarKeyFrameAnimation result = _rotationAngleInDegreesScalarAnimation_0_to_450 = CreateScalarKeyFrameAnimation(0F, 0F, HoldThenStepEasingFunction());
                 // Frame 0.95.
-                result.InsertKeyFrame(0.00394976232F, 143.050003F, _c.CreateCubicBezierEasingFunction(new Vector2(0.0769999996F, 0.395999998F), new Vector2(0F, 0.726000011F)));
+                result.InsertKeyFrame(0.00394976232F, 143.050003F, _c.CreateCubicBezierEasingFunction(new(0.0769999996F, 0.395999998F), new(0F, 0.726000011F)));
                 // Frame 1.87.
-                result.InsertKeyFrame(0.00780121656F, 170.149994F, _c.CreateCubicBezierEasingFunction(new Vector2(0.257999986F, 0.351000011F), new Vector2(0.583999991F, 0.684000015F)));
+                result.InsertKeyFrame(0.00780121656F, 170.149994F, _c.CreateCubicBezierEasingFunction(new(0.257999986F, 0.351000011F), new(0.583999991F, 0.684000015F)));
                 // Frame 3.75.
-                result.InsertKeyFrame(0.0156186046F, 200.339996F, _c.CreateCubicBezierEasingFunction(new Vector2(0.257999986F, 0.356999993F), new Vector2(0.584999979F, 0.689999998F)));
+                result.InsertKeyFrame(0.0156186046F, 200.339996F, _c.CreateCubicBezierEasingFunction(new(0.257999986F, 0.356999993F), new(0.584999979F, 0.689999998F)));
                 // Frame 7.5.
-                result.InsertKeyFrame(0.0312661454F, 232.220001F, _c.CreateCubicBezierEasingFunction(new Vector2(0.259000003F, 0.365999997F), new Vector2(0.586000025F, 0.699000001F)));
+                result.InsertKeyFrame(0.0312661454F, 232.220001F, _c.CreateCubicBezierEasingFunction(new(0.259000003F, 0.365999997F), new(0.586000025F, 0.699000001F)));
                 // Frame 15.01.
-                result.InsertKeyFrame(0.0625240505F, 263.700012F, _c.CreateCubicBezierEasingFunction(new Vector2(0.259000003F, 0.381000012F), new Vector2(0.586000025F, 0.713F)));
+                result.InsertKeyFrame(0.0625240505F, 263.700012F, _c.CreateCubicBezierEasingFunction(new(0.259000003F, 0.381000012F), new(0.586000025F, 0.713F)));
                 // Frame 30.
-                result.InsertKeyFrame(0.125F, 291.299988F, _c.CreateCubicBezierEasingFunction(new Vector2(0.259000003F, 0.411000013F), new Vector2(0.587000012F, 0.740999997F)));
+                result.InsertKeyFrame(0.125F, 291.299988F, _c.CreateCubicBezierEasingFunction(new(0.259000003F, 0.411000013F), new(0.587000012F, 0.740999997F)));
                 // Frame 60.
-                result.InsertKeyFrame(0.25F, 311.600006F, _c.CreateCubicBezierEasingFunction(new Vector2(0.286000013F, 0.488000005F), new Vector2(0.628000021F, 0.768000007F)));
+                result.InsertKeyFrame(0.25F, 311.600006F, _c.CreateCubicBezierEasingFunction(new(0.286000013F, 0.488000005F), new(0.628000021F, 0.768000007F)));
                 // Frame 90.
-                result.InsertKeyFrame(0.375F, 324.380005F, _c.CreateCubicBezierEasingFunction(new Vector2(0.345999986F, 0.344000012F), new Vector2(0.699000001F, 0.605000019F)));
+                result.InsertKeyFrame(0.375F, 324.380005F, _c.CreateCubicBezierEasingFunction(new(0.345999986F, 0.344000012F), new(0.699000001F, 0.605000019F)));
                 // Frame 105.
-                result.InsertKeyFrame(0.4375F, 336.73999F, _c.CreateCubicBezierEasingFunction(new Vector2(0.370000005F, 0.250999987F), new Vector2(0.714999974F, 0.56099999F)));
+                result.InsertKeyFrame(0.4375F, 336.73999F, _c.CreateCubicBezierEasingFunction(new(0.370000005F, 0.250999987F), new(0.714999974F, 0.56099999F)));
                 // Frame 112.49.
-                result.InsertKeyFrame(0.468721747F, 350.5F, _c.CreateCubicBezierEasingFunction(new Vector2(0.412999988F, 0.284999996F), new Vector2(0.740999997F, 0.617999971F)));
+                result.InsertKeyFrame(0.468721747F, 350.5F, _c.CreateCubicBezierEasingFunction(new(0.412999988F, 0.284999996F), new(0.740999997F, 0.617999971F)));
                 // Frame 116.24.
-                result.InsertKeyFrame(0.484320551F, 364.320007F, _c.CreateCubicBezierEasingFunction(new Vector2(0.414000005F, 0.303000003F), new Vector2(0.740999997F, 0.635999978F)));
+                result.InsertKeyFrame(0.484320551F, 364.320007F, _c.CreateCubicBezierEasingFunction(new(0.414000005F, 0.303000003F), new(0.740999997F, 0.635999978F)));
                 // Frame 118.11.
-                result.InsertKeyFrame(0.492114544F, 377.200012F, _c.CreateCubicBezierEasingFunction(new Vector2(0.414000005F, 0.312000006F), new Vector2(0.740999997F, 0.644999981F)));
+                result.InsertKeyFrame(0.492114544F, 377.200012F, _c.CreateCubicBezierEasingFunction(new(0.414000005F, 0.312000006F), new(0.740999997F, 0.644999981F)));
                 // Frame 119.06.
-                result.InsertKeyFrame(0.496097803F, 389.070007F, _c.CreateCubicBezierEasingFunction(new Vector2(0.418000013F, 0.317999989F), new Vector2(0.744000018F, 0.651000023F)));
+                result.InsertKeyFrame(0.496097803F, 389.070007F, _c.CreateCubicBezierEasingFunction(new(0.418000013F, 0.317999989F), new(0.744000018F, 0.651000023F)));
                 // Frame 119.53.
                 result.InsertKeyFrame(0.498051494F, 399.450012F, CubicBezierEasingFunction_0());
                 // Frame 120.
-                result.InsertKeyFrame(0.5F, 450F, _c.CreateCubicBezierEasingFunction(new Vector2(1F, 0.291999996F), new Vector2(0.878000021F, 0.625F)));
+                result.InsertKeyFrame(0.5F, 450F, _c.CreateCubicBezierEasingFunction(new(1F, 0.291999996F), new(0.878000021F, 0.625F)));
                 return result;
             }
 
@@ -1418,7 +1418,7 @@ namespace PowerToolbox.Views.Animations
             private ShapeVisual ShapeVisual_0()
             {
                 ShapeVisual result = _c.CreateShapeVisual();
-                result.Size = new Vector2(500F, 500F);
+                result.Size = new(500F, 500F);
                 // Transforms:
                 result.Shapes.Add(ContainerShape());
                 return result;
@@ -1432,7 +1432,7 @@ namespace PowerToolbox.Views.Animations
             private ShapeVisual ShapeVisual_1()
             {
                 ShapeVisual result = _c.CreateShapeVisual();
-                result.Size = new Vector2(81F, 480F);
+                result.Size = new(81F, 480F);
                 // Transforms:
                 result.Shapes.Add(SpriteShape_08());
                 return result;
@@ -1446,7 +1446,7 @@ namespace PowerToolbox.Views.Animations
             private ShapeVisual ShapeVisual_2()
             {
                 ShapeVisual result = _c.CreateShapeVisual();
-                result.Size = new Vector2(81F, 481F);
+                result.Size = new(81F, 481F);
                 // Transforms:
                 result.Shapes.Add(SpriteShape_09());
                 return result;
@@ -1460,7 +1460,7 @@ namespace PowerToolbox.Views.Animations
             private ShapeVisual ShapeVisual_3()
             {
                 ShapeVisual result = _c.CreateShapeVisual();
-                result.Size = new Vector2(81F, 480F);
+                result.Size = new(81F, 480F);
                 // Offset:<1, 0>
                 result.Shapes.Add(SpriteShape_10());
                 return result;
@@ -1474,7 +1474,7 @@ namespace PowerToolbox.Views.Animations
             private ShapeVisual ShapeVisual_4()
             {
                 ShapeVisual result = _c.CreateShapeVisual();
-                result.Size = new Vector2(80F, 480F);
+                result.Size = new(80F, 480F);
                 // Transforms:
                 result.Shapes.Add(SpriteShape_11());
                 return result;
@@ -1488,7 +1488,7 @@ namespace PowerToolbox.Views.Animations
             private ShapeVisual ShapeVisual_5()
             {
                 ShapeVisual result = _c.CreateShapeVisual();
-                result.Size = new Vector2(81F, 81F);
+                result.Size = new(81F, 81F);
                 // Offset:<1, 0>
                 result.Shapes.Add(SpriteShape_12());
                 return result;
@@ -1502,7 +1502,7 @@ namespace PowerToolbox.Views.Animations
             private ShapeVisual ShapeVisual_6()
             {
                 ShapeVisual result = _c.CreateShapeVisual();
-                result.Size = new Vector2(81F, 81F);
+                result.Size = new(81F, 81F);
                 // Transforms:
                 result.Shapes.Add(SpriteShape_13());
                 return result;
@@ -1516,7 +1516,7 @@ namespace PowerToolbox.Views.Animations
             private ShapeVisual ShapeVisual_7()
             {
                 ShapeVisual result = _c.CreateShapeVisual();
-                result.Size = new Vector2(81F, 81F);
+                result.Size = new(81F, 81F);
                 // Transforms:
                 result.Shapes.Add(SpriteShape_14());
                 return result;
@@ -1530,7 +1530,7 @@ namespace PowerToolbox.Views.Animations
             private ShapeVisual ShapeVisual_8()
             {
                 ShapeVisual result = _c.CreateShapeVisual();
-                result.Size = new Vector2(81F, 81F);
+                result.Size = new(81F, 81F);
                 // Offset:<1, 1>
                 result.Shapes.Add(SpriteShape_15());
                 return result;
@@ -1551,15 +1551,15 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_00()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 162.
-                result.InsertKeyFrame(0.675000012F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.675000012F, new(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 212.4.
-                result.InsertKeyFrame(0.88499999F, new Vector2(1F, 1F), _c.CreateCubicBezierEasingFunction(new Vector2(0F, 0F), new Vector2(0.119999997F, 1F)));
+                result.InsertKeyFrame(0.88499999F, new(1F, 1F), _c.CreateCubicBezierEasingFunction(new(0F, 0F), new(0.119999997F, 1F)));
                 // Frame 225.24.
-                result.InsertKeyFrame(0.938499987F, new Vector2(1F, 1F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.938499987F, new(1F, 1F), CubicBezierEasingFunction_0());
                 // Frame 237.12.
-                result.InsertKeyFrame(0.987999976F, new Vector2(0F, 0F), CubicBezierEasingFunction_1());
+                result.InsertKeyFrame(0.987999976F, new(0F, 0F), CubicBezierEasingFunction_1());
                 return result;
             }
 
@@ -1570,15 +1570,15 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_01()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 155.88.
-                result.InsertKeyFrame(0.649500012F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.649500012F, new(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 208.08.
-                result.InsertKeyFrame(0.866999984F, new Vector2(1F, 1F), _c.CreateCubicBezierEasingFunction(new Vector2(0F, 0F), new Vector2(0.0599999987F, 1F)));
+                result.InsertKeyFrame(0.866999984F, new(1F, 1F), _c.CreateCubicBezierEasingFunction(new(0F, 0F), new(0.0599999987F, 1F)));
                 // Frame 219.24.
-                result.InsertKeyFrame(0.913500011F, new Vector2(1F, 1F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.913500011F, new(1F, 1F), CubicBezierEasingFunction_0());
                 // Frame 234.12.
-                result.InsertKeyFrame(0.975499988F, new Vector2(0F, 0F), CubicBezierEasingFunction_1());
+                result.InsertKeyFrame(0.975499988F, new(0F, 0F), CubicBezierEasingFunction_1());
                 return result;
             }
 
@@ -1589,15 +1589,15 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_02()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 149.88.
-                result.InsertKeyFrame(0.624499977F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.624499977F, new(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 204.12.
-                result.InsertKeyFrame(0.850499988F, new Vector2(1F, 1F), _c.CreateCubicBezierEasingFunction(new Vector2(0F, 0F), new Vector2(0F, 1F)));
+                result.InsertKeyFrame(0.850499988F, new(1F, 1F), _c.CreateCubicBezierEasingFunction(new(0F, 0F), new(0F, 1F)));
                 // Frame 213.12.
-                result.InsertKeyFrame(0.888000011F, new Vector2(1F, 1F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.888000011F, new(1F, 1F), CubicBezierEasingFunction_0());
                 // Frame 230.94.
-                result.InsertKeyFrame(0.962249994F, new Vector2(0F, 0F), CubicBezierEasingFunction_1());
+                result.InsertKeyFrame(0.962249994F, new(0F, 0F), CubicBezierEasingFunction_1());
                 return result;
             }
 
@@ -1608,15 +1608,15 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_03()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 143.82.
-                result.InsertKeyFrame(0.599250019F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.599250019F, new(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 199.68.
-                result.InsertKeyFrame(0.832000017F, new Vector2(1F, 1F), _c.CreateCubicBezierEasingFunction(new Vector2(0F, 0.180000007F), new Vector2(0F, 1F)));
+                result.InsertKeyFrame(0.832000017F, new(1F, 1F), _c.CreateCubicBezierEasingFunction(new(0F, 0.180000007F), new(0F, 1F)));
                 // Frame 207.12.
-                result.InsertKeyFrame(0.862999976F, new Vector2(1F, 1F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.862999976F, new(1F, 1F), CubicBezierEasingFunction_0());
                 // Frame 228.
-                result.InsertKeyFrame(0.949999988F, new Vector2(0F, 0F), CubicBezierEasingFunction_1());
+                result.InsertKeyFrame(0.949999988F, new(0F, 0F), CubicBezierEasingFunction_1());
                 return result;
             }
 
@@ -1627,15 +1627,15 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_04()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 137.82.
-                result.InsertKeyFrame(0.574249983F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.574249983F, new(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 195.72.
-                result.InsertKeyFrame(0.815500021F, new Vector2(1F, 1F), _c.CreateCubicBezierEasingFunction(new Vector2(0F, 0.360000014F), new Vector2(0F, 1F)));
+                result.InsertKeyFrame(0.815500021F, new(1F, 1F), _c.CreateCubicBezierEasingFunction(new(0F, 0.360000014F), new(0F, 1F)));
                 // Frame 200.94.
-                result.InsertKeyFrame(0.837249994F, new Vector2(1F, 1F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.837249994F, new(1F, 1F), CubicBezierEasingFunction_0());
                 // Frame 225.
-                result.InsertKeyFrame(0.9375F, new Vector2(0F, 0F), CubicBezierEasingFunction_1());
+                result.InsertKeyFrame(0.9375F, new(0F, 0F), CubicBezierEasingFunction_1());
                 return result;
             }
 
@@ -1646,15 +1646,15 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_05()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 132.12.
-                result.InsertKeyFrame(0.550499976F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.550499976F, new(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 191.52.
-                result.InsertKeyFrame(0.797999978F, new Vector2(1F, 1F), _c.CreateCubicBezierEasingFunction(new Vector2(0F, 0.540000021F), new Vector2(0F, 1F)));
+                result.InsertKeyFrame(0.797999978F, new(1F, 1F), _c.CreateCubicBezierEasingFunction(new(0F, 0.540000021F), new(0F, 1F)));
                 // Frame 195.12.
-                result.InsertKeyFrame(0.813000023F, new Vector2(1F, 1F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.813000023F, new(1F, 1F), CubicBezierEasingFunction_0());
                 // Frame 221.94.
-                result.InsertKeyFrame(0.92474997F, new Vector2(0F, 0F), CubicBezierEasingFunction_1());
+                result.InsertKeyFrame(0.92474997F, new(0F, 0F), CubicBezierEasingFunction_1());
                 return result;
             }
 
@@ -1665,15 +1665,15 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_06()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 126.
-                result.InsertKeyFrame(0.524999976F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.524999976F, new(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 187.44.
-                result.InsertKeyFrame(0.781000018F, new Vector2(1F, 1F), _c.CreateCubicBezierEasingFunction(new Vector2(0F, 0.720000029F), new Vector2(0F, 1F)));
+                result.InsertKeyFrame(0.781000018F, new(1F, 1F), _c.CreateCubicBezierEasingFunction(new(0F, 0.720000029F), new(0F, 1F)));
                 // Frame 189.
-                result.InsertKeyFrame(0.787500024F, new Vector2(1F, 1F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.787500024F, new(1F, 1F), CubicBezierEasingFunction_0());
                 // Frame 219.
-                result.InsertKeyFrame(0.912500024F, new Vector2(0F, 0F), CubicBezierEasingFunction_1());
+                result.InsertKeyFrame(0.912500024F, new(0F, 0F), CubicBezierEasingFunction_1());
                 return result;
             }
 
@@ -1684,13 +1684,13 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_07()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 120.
-                result.InsertKeyFrame(0.5F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.5F, new(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 183.
-                result.InsertKeyFrame(0.762499988F, new Vector2(1F, 1F), CubicBezierEasingFunction_2());
+                result.InsertKeyFrame(0.762499988F, new(1F, 1F), CubicBezierEasingFunction_2());
                 // Frame 216.06.
-                result.InsertKeyFrame(0.900250018F, new Vector2(0F, 0F), CubicBezierEasingFunction_1());
+                result.InsertKeyFrame(0.900250018F, new(0F, 0F), CubicBezierEasingFunction_1());
                 return result;
             }
 
@@ -1700,11 +1700,11 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_08()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(1F, 1F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(1F, 1F), HoldThenStepEasingFunction());
                 // Frame 119.76.
-                result.InsertKeyFrame(0.499000013F, new Vector2(1F, 1F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.499000013F, new(1F, 1F), CubicBezierEasingFunction_0());
                 // Frame 240.
-                result.InsertKeyFrame(1F, new Vector2(0.5F, 0.5F), _c.CreateCubicBezierEasingFunction(new Vector2(1F, 0F), new Vector2(1F, 0.100000001F)));
+                result.InsertKeyFrame(1F, new(0.5F, 0.5F), _c.CreateCubicBezierEasingFunction(new(1F, 0F), new(1F, 0.100000001F)));
                 return result;
             }
 
@@ -1718,11 +1718,11 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_09()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 18.
-                result.InsertKeyFrame(0.075000003F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.075000003F, new(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 66.
-                result.InsertKeyFrame(0.275000006F, new Vector2(1F, 1F), CubicBezierEasingFunction_2());
+                result.InsertKeyFrame(0.275000006F, new(1F, 1F), CubicBezierEasingFunction_2());
                 return result;
             }
 
@@ -1736,11 +1736,11 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_10()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 17.4.
-                result.InsertKeyFrame(0.0724999979F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.0724999979F, new(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 65.4.
-                result.InsertKeyFrame(0.272500008F, new Vector2(1F, 1F), CubicBezierEasingFunction_2());
+                result.InsertKeyFrame(0.272500008F, new(1F, 1F), CubicBezierEasingFunction_2());
                 return result;
             }
 
@@ -1754,11 +1754,11 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_11()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 16.8.
-                result.InsertKeyFrame(0.0700000003F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.0700000003F, new(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 64.8.
-                result.InsertKeyFrame(0.270000011F, new Vector2(1F, 1F), CubicBezierEasingFunction_2());
+                result.InsertKeyFrame(0.270000011F, new(1F, 1F), CubicBezierEasingFunction_2());
                 return result;
             }
 
@@ -1772,11 +1772,11 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_12()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 15.
-                result.InsertKeyFrame(0.0625F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.0625F, new(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 63.
-                result.InsertKeyFrame(0.262499988F, new Vector2(1F, 1F), CubicBezierEasingFunction_2());
+                result.InsertKeyFrame(0.262499988F, new(1F, 1F), CubicBezierEasingFunction_2());
                 return result;
             }
 
@@ -1790,11 +1790,11 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_13()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 12.6.
-                result.InsertKeyFrame(0.0524999984F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.0524999984F, new(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 60.6.
-                result.InsertKeyFrame(0.252499998F, new Vector2(1F, 1F), CubicBezierEasingFunction_2());
+                result.InsertKeyFrame(0.252499998F, new(1F, 1F), CubicBezierEasingFunction_2());
                 return result;
             }
 
@@ -1808,11 +1808,11 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_14()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 9.
-                result.InsertKeyFrame(0.0375000015F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.0375000015F, new(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 57.
-                result.InsertKeyFrame(0.237499997F, new Vector2(1F, 1F), CubicBezierEasingFunction_2());
+                result.InsertKeyFrame(0.237499997F, new(1F, 1F), CubicBezierEasingFunction_2());
                 return result;
             }
 
@@ -1826,11 +1826,11 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_15()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 4.8.
-                result.InsertKeyFrame(0.0199999996F, new Vector2(0F, 0F), CubicBezierEasingFunction_0());
+                result.InsertKeyFrame(0.0199999996F, new(0F, 0F), CubicBezierEasingFunction_0());
                 // Frame 52.8.
-                result.InsertKeyFrame(0.219999999F, new Vector2(1F, 1F), CubicBezierEasingFunction_2());
+                result.InsertKeyFrame(0.219999999F, new(1F, 1F), CubicBezierEasingFunction_2());
                 return result;
             }
 
@@ -1844,9 +1844,9 @@ namespace PowerToolbox.Views.Animations
             private Vector2KeyFrameAnimation ScaleVector2Animation_16()
             {
                 // Frame 0.
-                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new Vector2(0F, 0F), HoldThenStepEasingFunction());
+                Vector2KeyFrameAnimation result = CreateVector2KeyFrameAnimation(0F, new(0F, 0F), HoldThenStepEasingFunction());
                 // Frame 48.
-                result.InsertKeyFrame(0.200000003F, new Vector2(1F, 1F), CubicBezierEasingFunction_2());
+                result.InsertKeyFrame(0.200000003F, new(1F, 1F), CubicBezierEasingFunction_2());
                 return result;
             }
 
@@ -1855,9 +1855,9 @@ namespace PowerToolbox.Views.Animations
             {
                 // Frame 0.
                 if (_scaleVector3Animation is not null) { return _scaleVector3Animation; }
-                Vector3KeyFrameAnimation result = _scaleVector3Animation = CreateVector3KeyFrameAnimation(0F, new Vector3(0.699999988F, 0.699999988F, 0F), HoldThenStepEasingFunction());
+                Vector3KeyFrameAnimation result = _scaleVector3Animation = CreateVector3KeyFrameAnimation(0F, new(0.699999988F, 0.699999988F, 0F), HoldThenStepEasingFunction());
                 // Frame 120.
-                result.InsertKeyFrame(0.5F, new Vector3(1F, 1F, 0F), CubicBezierEasingFunction_2());
+                result.InsertKeyFrame(0.5F, new(1F, 1F, 0F), CubicBezierEasingFunction_2());
                 return result;
             }
 

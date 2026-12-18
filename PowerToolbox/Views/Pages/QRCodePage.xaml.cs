@@ -190,7 +190,7 @@ namespace PowerToolbox.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DarkColor)));
+                    PropertyChanged?.Invoke(this, new(nameof(DarkColor)));
                 }
             }
         }
@@ -204,7 +204,7 @@ namespace PowerToolbox.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedDarkColor)));
+                    PropertyChanged?.Invoke(this, new(nameof(SelectedDarkColor)));
                 }
             }
         }
@@ -218,7 +218,7 @@ namespace PowerToolbox.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(LightColor)));
+                    PropertyChanged?.Invoke(this, new(nameof(LightColor)));
                 }
             }
         }
@@ -232,7 +232,7 @@ namespace PowerToolbox.Views.Pages
                 if (!Equals(field, value))
                 {
                     field = value;
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectedLightColor)));
+                    PropertyChanged?.Invoke(this, new(nameof(SelectedLightColor)));
                 }
             }
         }

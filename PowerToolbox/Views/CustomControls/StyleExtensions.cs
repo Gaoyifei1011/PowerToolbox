@@ -35,7 +35,7 @@ namespace PowerToolbox.Views.CustomControls
         /// <summary>
         /// Attached property to set a Style to a ResourceDictionary value
         /// </summary>
-        internal static readonly DependencyProperty ResourcesProperty = DependencyProperty.RegisterAttached("Resources", typeof(ResourceDictionary), typeof(StyleExtensions), new PropertyMetadata(null, ResourcesChanged));
+        internal static readonly DependencyProperty ResourcesProperty = DependencyProperty.RegisterAttached("Resources", typeof(ResourceDictionary), typeof(StyleExtensions), new(null, ResourcesChanged));
 
         private static void ResourcesChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
         {

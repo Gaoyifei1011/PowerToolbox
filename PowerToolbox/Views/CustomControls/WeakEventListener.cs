@@ -27,7 +27,7 @@ namespace PowerToolbox.Views.CustomControls
             {
                 throw new ArgumentNullException(nameof(instance));
             }
-            _weakInstance = new WeakReference<TInstance>(instance);
+            _weakInstance = new(instance);
         }
 
         /// <summary>
