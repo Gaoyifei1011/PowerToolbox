@@ -2,6 +2,7 @@
     x:Class="PowerToolbox.Views.Pages.DataVerifyPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Microsoft.UI.Xaml.Controls"
     xmlns:converter="using:PowerToolbox.Helpers.Converters"
     xmlns:customcontrol="using:PowerToolbox.Views.CustomControls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -262,7 +263,7 @@
                                     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                     <Setter Property="MinHeight" Value="30" />
                                     <Setter Property="VerticalContentAlignment" Value="Center" />
-                                    <Setter Property="MinWidth" Value="{ThemeResource ListViewItemMinWidth}" />
+                                    <Setter Property="MinWidth" Value="0" />
                                     <Setter Property="HorizontalAlignment" Value="Left" />
                                     <Setter Property="AllowDrop" Value="False" />
                                     <Setter Property="UseSystemFocusVisuals" Value="True" />
@@ -333,10 +334,23 @@
                                 </Style>
                             </GridView.ItemContainerStyle>
 
+                            <GridView.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <LayoutPanel>
+                                        <LayoutPanel.Layout>
+                                            <ColumnMajorUniformToLargestGridLayout MaxColumns="9999" />
+                                        </LayoutPanel.Layout>
+                                    </LayoutPanel>
+                                </ItemsPanelTemplate>
+                            </GridView.ItemsPanel>
+
+                            <GridView.ItemContainerTransitions>
+                                <TransitionCollection />
+                            </GridView.ItemContainerTransitions>
+
                             <GridView.ItemTemplate>
                                 <DataTemplate x:DataType="model:DataVerifyTypeModel">
                                     <TextBlock
-                                        MinWidth="80"
                                         MinHeight="0"
                                         VerticalAlignment="Center"
                                         Text="{x:Bind Name}" />
@@ -366,7 +380,7 @@
                         BorderThickness="0,0,0,1">
 
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="100" />
+                            <ColumnDefinition Width="140" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
@@ -422,14 +436,13 @@
                             BorderThickness="0,0,0,1">
 
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="100" />
+                                <ColumnDefinition Width="140" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
                             <TextBlock
                                 x:Name="VerifyTypeTextBlock"
                                 Grid.Column="0"
-                                MinWidth="50"
                                 Margin="10,0,0,0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
@@ -449,7 +462,6 @@
 
                             <TextBlock
                                 Grid.Column="1"
-                                MinWidth="50"
                                 Margin="10,0,0,0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"

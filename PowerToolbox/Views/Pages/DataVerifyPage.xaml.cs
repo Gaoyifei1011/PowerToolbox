@@ -31,8 +31,10 @@ namespace PowerToolbox.Views.Pages
     {
         #region 第一部分：常量、资源与状态字段
 
+        private readonly string AICHString = ResourceService.DataVerifyResource.GetString("AICH");
         private readonly string Blake2bString = ResourceService.DataVerifyResource.GetString("Blake2b");
         private readonly string Blake3String = ResourceService.DataVerifyResource.GetString("Blake3");
+        private readonly string BTIHString = ResourceService.DataVerifyResource.GetString("BTIH");
         private readonly string ContentString = ResourceService.DataVerifyResource.GetString("Content");
         private readonly string ContentEmptyString = ResourceService.DataVerifyResource.GetString("ContentEmpty");
         private readonly string ContentInitializeString = ResourceService.DataVerifyResource.GetString("ContentInitialize");
@@ -47,6 +49,10 @@ namespace PowerToolbox.Views.Pages
         private readonly string EdonR256String = ResourceService.DataVerifyResource.GetString("EdonR256");
         private readonly string EdonR384String = ResourceService.DataVerifyResource.GetString("EdonR384");
         private readonly string EdonR512String = ResourceService.DataVerifyResource.GetString("EdonR512");
+        private readonly string GOST12256String = ResourceService.DataVerifyResource.GetString("GOST12256");
+        private readonly string GOST12512String = ResourceService.DataVerifyResource.GetString("GOST12512");
+        private readonly string GOST94String = ResourceService.DataVerifyResource.GetString("GOST94");
+        private readonly string GOST94CryptoProString = ResourceService.DataVerifyResource.GetString("GOST94CryptoPro");
         private readonly string FileString = ResourceService.DataVerifyResource.GetString("File");
         private readonly string FileInitializeString = ResourceService.DataVerifyResource.GetString("FileInitialize");
         private readonly string FileNotExistedString = ResourceService.DataVerifyResource.GetString("FileNotExisted");
@@ -82,6 +88,7 @@ namespace PowerToolbox.Views.Pages
         private readonly string Snefru256String = ResourceService.DataVerifyResource.GetString("Snefru256");
         private readonly string TIGERString = ResourceService.DataVerifyResource.GetString("TIGER");
         private readonly string TIGER2String = ResourceService.DataVerifyResource.GetString("TIGER2");
+        private readonly string TTHString = ResourceService.DataVerifyResource.GetString("TTH");
         private readonly string UnknownErrorString = ResourceService.DataVerifyResource.GetString("UnknownError");
         private readonly string UseLowerCaseString = ResourceService.DataVerifyResource.GetString("UseLowerCase");
         private readonly string UseUpperCaseString = ResourceService.DataVerifyResource.GetString("UseUpperCase");
@@ -474,8 +481,10 @@ namespace PowerToolbox.Views.Pages
         {
             DataVerifySelectorRadioCollection.Add(FileString);
             DataVerifySelectorRadioCollection.Add(ContentString);
+            DataVerifyTypeList.Add(new() { Name = AICHString, DataVerifyType = DataVerifyType.AICH });
             DataVerifyTypeList.Add(new() { Name = Blake2bString, DataVerifyType = DataVerifyType.Blake2b });
             DataVerifyTypeList.Add(new() { Name = Blake3String, DataVerifyType = DataVerifyType.Blake3 });
+            DataVerifyTypeList.Add(new() { Name = BTIHString, DataVerifyType = DataVerifyType.BTIH });
             DataVerifyTypeList.Add(new() { Name = CRC32String, DataVerifyType = DataVerifyType.CRC_32 });
             DataVerifyTypeList.Add(new() { Name = CRC64String, DataVerifyType = DataVerifyType.CRC_64 });
             DataVerifyTypeList.Add(new() { Name = ED2KString, DataVerifyType = DataVerifyType.ED2K });
@@ -483,6 +492,10 @@ namespace PowerToolbox.Views.Pages
             DataVerifyTypeList.Add(new() { Name = EdonR256String, DataVerifyType = DataVerifyType.EdonR256 });
             DataVerifyTypeList.Add(new() { Name = EdonR384String, DataVerifyType = DataVerifyType.EdonR384 });
             DataVerifyTypeList.Add(new() { Name = EdonR512String, DataVerifyType = DataVerifyType.EdonR512 });
+            DataVerifyTypeList.Add(new() { Name = GOST12256String, DataVerifyType = DataVerifyType.GOST12256 });
+            DataVerifyTypeList.Add(new() { Name = GOST12512String, DataVerifyType = DataVerifyType.GOST12512 });
+            DataVerifyTypeList.Add(new() { Name = GOST94String, DataVerifyType = DataVerifyType.GOST94 });
+            DataVerifyTypeList.Add(new() { Name = GOST94CryptoProString, DataVerifyType = DataVerifyType.GOST94CryptoPro });
             DataVerifyTypeList.Add(new() { Name = Keccak224String, DataVerifyType = DataVerifyType.Keccak224 });
             DataVerifyTypeList.Add(new() { Name = Keccak256String, DataVerifyType = DataVerifyType.Keccak256 });
             DataVerifyTypeList.Add(new() { Name = Keccak384String, DataVerifyType = DataVerifyType.Keccak384 });
@@ -509,6 +522,7 @@ namespace PowerToolbox.Views.Pages
             DataVerifyTypeList.Add(new() { Name = Snefru256String, DataVerifyType = DataVerifyType.Snefru256 });
             DataVerifyTypeList.Add(new() { Name = TIGERString, DataVerifyType = DataVerifyType.TIGER });
             DataVerifyTypeList.Add(new() { Name = TIGER2String, DataVerifyType = DataVerifyType.TIGER2 });
+            DataVerifyTypeList.Add(new() { Name = TTHString, DataVerifyType = DataVerifyType.TTH });
             DataVerifyTypeList.Add(new() { Name = WhirlpoolString, DataVerifyType = DataVerifyType.WHIRLPOOL });
             DataVerifyTypeList.Add(new() { Name = XXH32String, DataVerifyType = DataVerifyType.XXH32 });
             DataVerifyTypeList.Add(new() { Name = XXH64String, DataVerifyType = DataVerifyType.XXH64 });
@@ -601,6 +615,38 @@ namespace PowerToolbox.Views.Pages
 
             switch (dataVerifyType)
             {
+                case DataVerifyType.AICH:
+                    {
+                        try
+                        {
+                            AICH aich = new();
+                            byte[] hashBytes = null;
+                            if (!string.IsNullOrEmpty(contentData))
+                            {
+                                if (selectedVerifyIndex is 0 && File.Exists(contentData))
+                                {
+                                    FileStream fileStream = new(contentData, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024);
+                                    hashBytes = aich.ComputeHash(fileStream);
+                                    fileStream.Dispose();
+                                }
+                                else if (selectedVerifyIndex is 1)
+                                {
+                                    hashBytes = aich.ComputeHash(Encoding.UTF8.GetBytes(contentData));
+                                }
+                            }
+                            aich.Dispose();
+
+                            if (hashBytes is not null)
+                            {
+                                verifiedData = Convert.ToString(BitConverter.ToString(hashBytes).Replace("-", string.Empty));
+                            }
+                        }
+                        catch (Exception e)
+                        {
+                            LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataVerifyPage), nameof(GetVerifiedData), Convert.ToInt32(DataVerifyType.AICH) + 1, e);
+                        }
+                        break;
+                    }
                 case DataVerifyType.Blake2b:
                     {
                         try
@@ -662,6 +708,38 @@ namespace PowerToolbox.Views.Pages
                         catch (Exception e)
                         {
                             LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataVerifyPage), nameof(GetVerifiedData), Convert.ToInt32(DataVerifyType.Blake3) + 1, e);
+                        }
+                        break;
+                    }
+                case DataVerifyType.BTIH:
+                    {
+                        try
+                        {
+                            BTIH btih = new();
+                            byte[] hashBytes = null;
+                            if (!string.IsNullOrEmpty(contentData))
+                            {
+                                if (selectedVerifyIndex is 0 && File.Exists(contentData))
+                                {
+                                    FileStream fileStream = new(contentData, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024);
+                                    hashBytes = btih.ComputeHash(fileStream);
+                                    fileStream.Dispose();
+                                }
+                                else if (selectedVerifyIndex is 1)
+                                {
+                                    hashBytes = btih.ComputeHash(Encoding.UTF8.GetBytes(contentData));
+                                }
+                            }
+                            btih.Dispose();
+
+                            if (hashBytes is not null)
+                            {
+                                verifiedData = Convert.ToString(BitConverter.ToString(hashBytes).Replace("-", string.Empty));
+                            }
+                        }
+                        catch (Exception e)
+                        {
+                            LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataVerifyPage), nameof(GetVerifiedData), Convert.ToInt32(DataVerifyType.BTIH) + 1, e);
                         }
                         break;
                     }
@@ -886,6 +964,134 @@ namespace PowerToolbox.Views.Pages
                         catch (Exception e)
                         {
                             LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataVerifyPage), nameof(GetVerifiedData), Convert.ToInt32(DataVerifyType.EdonR512) + 1, e);
+                        }
+                        break;
+                    }
+                case DataVerifyType.GOST12256:
+                    {
+                        try
+                        {
+                            GOST12_256 gost12_256 = new();
+                            byte[] hashBytes = null;
+                            if (!string.IsNullOrEmpty(contentData))
+                            {
+                                if (selectedVerifyIndex is 0 && File.Exists(contentData))
+                                {
+                                    FileStream fileStream = new(contentData, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024);
+                                    hashBytes = gost12_256.ComputeHash(fileStream);
+                                    fileStream.Dispose();
+                                }
+                                else if (selectedVerifyIndex is 1)
+                                {
+                                    hashBytes = gost12_256.ComputeHash(Encoding.UTF8.GetBytes(contentData));
+                                }
+                            }
+                            gost12_256.Dispose();
+
+                            if (hashBytes is not null)
+                            {
+                                verifiedData = Convert.ToString(BitConverter.ToString(hashBytes).Replace("-", string.Empty));
+                            }
+                        }
+                        catch (Exception e)
+                        {
+                            LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataVerifyPage), nameof(GetVerifiedData), Convert.ToInt32(DataVerifyType.GOST12256) + 1, e);
+                        }
+                        break;
+                    }
+                case DataVerifyType.GOST12512:
+                    {
+                        try
+                        {
+                            GOST12_512 gost12_512 = new();
+                            byte[] hashBytes = null;
+                            if (!string.IsNullOrEmpty(contentData))
+                            {
+                                if (selectedVerifyIndex is 0 && File.Exists(contentData))
+                                {
+                                    FileStream fileStream = new(contentData, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024);
+                                    hashBytes = gost12_512.ComputeHash(fileStream);
+                                    fileStream.Dispose();
+                                }
+                                else if (selectedVerifyIndex is 1)
+                                {
+                                    hashBytes = gost12_512.ComputeHash(Encoding.UTF8.GetBytes(contentData));
+                                }
+                            }
+                            gost12_512.Dispose();
+
+                            if (hashBytes is not null)
+                            {
+                                verifiedData = Convert.ToString(BitConverter.ToString(hashBytes).Replace("-", string.Empty));
+                            }
+                        }
+                        catch (Exception e)
+                        {
+                            LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataVerifyPage), nameof(GetVerifiedData), Convert.ToInt32(DataVerifyType.GOST12512) + 1, e);
+                        }
+                        break;
+                    }
+                case DataVerifyType.GOST94:
+                    {
+                        try
+                        {
+                            GOST94 gost94 = new();
+                            byte[] hashBytes = null;
+                            if (!string.IsNullOrEmpty(contentData))
+                            {
+                                if (selectedVerifyIndex is 0 && File.Exists(contentData))
+                                {
+                                    FileStream fileStream = new(contentData, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024);
+                                    hashBytes = gost94.ComputeHash(fileStream);
+                                    fileStream.Dispose();
+                                }
+                                else if (selectedVerifyIndex is 1)
+                                {
+                                    hashBytes = gost94.ComputeHash(Encoding.UTF8.GetBytes(contentData));
+                                }
+                            }
+                            gost94.Dispose();
+
+                            if (hashBytes is not null)
+                            {
+                                verifiedData = Convert.ToString(BitConverter.ToString(hashBytes).Replace("-", string.Empty));
+                            }
+                        }
+                        catch (Exception e)
+                        {
+                            LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataVerifyPage), nameof(GetVerifiedData), Convert.ToInt32(DataVerifyType.GOST94) + 1, e);
+                        }
+                        break;
+                    }
+                case DataVerifyType.GOST94CryptoPro:
+                    {
+                        try
+                        {
+                            GOST94CryptoPro gost94CryptoPro = new();
+                            byte[] hashBytes = null;
+                            if (!string.IsNullOrEmpty(contentData))
+                            {
+                                if (selectedVerifyIndex is 0 && File.Exists(contentData))
+                                {
+                                    FileStream fileStream = new(contentData, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024);
+                                    hashBytes = gost94CryptoPro.ComputeHash(fileStream);
+                                    fileStream.Dispose();
+                                }
+                                else if (selectedVerifyIndex is 1)
+                                {
+                                    hashBytes = gost94CryptoPro.ComputeHash(Encoding.UTF8.GetBytes(contentData));
+                                }
+                            }
+                            gost94CryptoPro.Dispose();
+
+                            if (hashBytes is not null)
+                            {
+                                verifiedData = Convert.ToString(BitConverter.ToString(hashBytes).Replace("-", string.Empty));
+                            }
+                        }
+                        catch (Exception e)
+                        {
+                            LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataVerifyPage), nameof(GetVerifiedData), Convert.ToInt32(DataVerifyType.GOST94CryptoPro) + 1, e);
                         }
                         break;
                     }
@@ -1721,6 +1927,38 @@ namespace PowerToolbox.Views.Pages
                         }
                         break;
                     }
+                case DataVerifyType.TTH:
+                    {
+                        try
+                        {
+                            TTH tth = new();
+                            byte[] hashBytes = null;
+                            if (!string.IsNullOrEmpty(contentData))
+                            {
+                                if (selectedVerifyIndex is 0 && File.Exists(contentData))
+                                {
+                                    FileStream fileStream = new(contentData, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024);
+                                    hashBytes = tth.ComputeHash(fileStream);
+                                    fileStream.Dispose();
+                                }
+                                else if (selectedVerifyIndex is 1)
+                                {
+                                    hashBytes = tth.ComputeHash(Encoding.UTF8.GetBytes(contentData));
+                                }
+                            }
+                            tth.Dispose();
+
+                            if (hashBytes is not null)
+                            {
+                                verifiedData = Convert.ToString(BitConverter.ToString(hashBytes).Replace("-", string.Empty));
+                            }
+                        }
+                        catch (Exception e)
+                        {
+                            LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataVerifyPage), nameof(GetVerifiedData), Convert.ToInt32(DataVerifyType.TTH) + 1, e);
+                        }
+                        break;
+                    }
                 case DataVerifyType.WHIRLPOOL:
                     {
                         try
@@ -1859,16 +2097,15 @@ namespace PowerToolbox.Views.Pages
                                 if (selectedVerifyIndex is 0 && File.Exists(contentData))
                                 {
                                     FileStream fileStream = new(contentData, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024);
-                                    xxhash3_128.Append(fileStream);
-                                    hashBytes = xxhash3_128.GetCurrentHash();
+                                    hashBytes = xxhash3_128.ComputeHash(fileStream);
                                     fileStream.Dispose();
                                 }
                                 else if (selectedVerifyIndex is 1)
                                 {
-                                    xxhash3_128.Append(Encoding.UTF8.GetBytes(contentData));
-                                    hashBytes = xxhash3_128.GetCurrentHash();
+                                    hashBytes = xxhash3_128.ComputeHash(Encoding.UTF8.GetBytes(contentData));
                                 }
                             }
+                            xxhash3_128.Dispose();
                             if (hashBytes is not null)
                             {
                                 verifiedData = Convert.ToString(BitConverter.ToString(hashBytes).Replace("-", string.Empty));
