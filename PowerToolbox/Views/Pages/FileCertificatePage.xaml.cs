@@ -124,23 +124,14 @@ namespace PowerToolbox.Views.Pages
         {
             base.OnDrop(args);
             DragOperationDeferral dragOperationDeferral = args.GetDeferral();
-            try
+            ReadOnlyCollection<string> fileCollection = await GetDragDropSelectedFileCollectionAsync(args.DataView);
+            dragOperationDeferral.Complete();
+            args.Handled = true;
+            if (fileCollection.Count > 0 && await GetNeedConvertFileCollectionAsync(fileCollection) is ReadOnlyCollection<CertificateResultModel> fileCertificateCollection && fileCertificateCollection.Count > 0)
             {
-                if (await GetDragDropSelectedFileCollectionAsync(args.DataView) is ReadOnlyCollection<string> fileCollection && fileCollection.Count > 0 && await GetNeedConvertFileCollectionAsync(fileCollection) is ReadOnlyCollection<CertificateResultModel> fileCertificateCollection && fileCertificateCollection.Count > 0)
-                {
-                    AddToFileCertificatePage(fileCertificateCollection);
-                    IsOperationFailed = false;
-                    OperationFailedList.Clear();
-                }
-            }
-            catch (Exception e)
-            {
-                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(FileNamePage), nameof(OnDrop), 1, e);
-            }
-            finally
-            {
-                args.Handled = true;
-                dragOperationDeferral.Complete();
+                AddToFileCertificatePage(fileCertificateCollection);
+                IsOperationFailed = false;
+                OperationFailedList.Clear();
             }
         }
 

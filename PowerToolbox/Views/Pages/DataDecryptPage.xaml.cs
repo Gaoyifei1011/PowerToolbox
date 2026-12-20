@@ -730,21 +730,12 @@ namespace PowerToolbox.Views.Pages
         {
             DragOperationDeferral dragOperationDeferral = args.GetDeferral();
             string filePath = string.Empty;
-            try
+            ReadOnlyCollection<string> fileCollection = await GetDragDropSelectedFileCollectionAsync(args.DataView);
+            dragOperationDeferral.Complete();
+            args.Handled = true;
+            if (fileCollection is not null && fileCollection.Count is 1)
             {
-                if (await GetDragDropSelectedFileCollectionAsync(args.DataView) is ReadOnlyCollection<string> fileCollection && fileCollection.Count is 1)
-                {
-                    filePath = fileCollection[0];
-                }
-            }
-            catch (Exception e)
-            {
-                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataDecryptPage), nameof(OnDataDrop), 1, e);
-            }
-            finally
-            {
-                args.Handled = true;
-                dragOperationDeferral.Complete();
+                filePath = fileCollection[0];
             }
 
             if (File.Exists(filePath))
