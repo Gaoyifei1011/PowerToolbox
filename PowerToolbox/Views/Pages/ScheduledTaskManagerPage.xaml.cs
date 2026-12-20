@@ -4,12 +4,12 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Navigation;
 using PowerToolbox.Extensions.DataType.Classes;
 using PowerToolbox.Extensions.DataType.Enums;
+using PowerToolbox.Extensions.Dialog;
 using PowerToolbox.Helpers.Root;
 using PowerToolbox.Models;
 using PowerToolbox.Services.Root;
 using PowerToolbox.Views.Dialogs;
 using PowerToolbox.Views.Windows;
-using PowerToolbox.WindowsAPI.ComTypes;
 using PowerToolbox.WindowsAPI.PInvoke.Shell32;
 using System;
 using System.Collections.Generic;
@@ -21,7 +21,6 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 using System.Xml.Linq;
 using TaskScheduler;
 
@@ -197,20 +196,19 @@ namespace PowerToolbox.Views.Pages
         {
             if (args.Parameter is ScheduledTaskModel scheduledTask && scheduledTask.RegisteredTask is not null)
             {
-                OpenFolderDialog openFolderDialog = new((nint)MainWindow.Current.AppWindow.Id.Value)
+                OpenFolderDialog openFolderDialog = new()
                 {
-                    Description = SelectFolderString,
-                    RootFolder = Environment.SpecialFolder.Desktop
+                    Title = SelectFolderString,
+                    InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
                 };
-                DialogResult dialogResult = openFolderDialog.ShowDialog();
-                if (dialogResult is DialogResult.OK || dialogResult is DialogResult.Yes)
+                bool? result = openFolderDialog.ShowDialog((nint)MainWindow.Current.AppWindow.Id.Value);
+                if (result.HasValue && result.Value)
                 {
                     ReadOnlyCollection<ScheduledTaskModel> scheduledTaskCollection = new([scheduledTask]);
-                    (ReadOnlyCollection<ScheduledTaskModel> successfullyScheduledTaskCollection, ReadOnlyCollection<(ScheduledTaskModel, Exception)> failedScheduledTaskCollection) = await ExportScheduledTaskCollectionAsync(openFolderDialog.SelectedPath, scheduledTaskCollection);
+                    (ReadOnlyCollection<ScheduledTaskModel> successfullyScheduledTaskCollection, ReadOnlyCollection<(ScheduledTaskModel, Exception)> failedScheduledTaskCollection) = await ExportScheduledTaskCollectionAsync(openFolderDialog.FolderName, scheduledTaskCollection);
                     await UpdateTaskSchedulerStateAsync(ScheduledTaskOperationKind.Export, scheduledTaskCollection, successfullyScheduledTaskCollection, failedScheduledTaskCollection);
                     await ShowTaskSchedulerOperationResultNotificationAsync(ScheduledTaskOperationKind.Export, successfullyScheduledTaskCollection.Count, failedScheduledTaskCollection.Count);
                 }
-                openFolderDialog.Dispose();
             }
         }
 
@@ -371,19 +369,18 @@ namespace PowerToolbox.Views.Pages
 
             if (selectedScheduledTaskList.Count > 0)
             {
-                OpenFolderDialog openFolderDialog = new((nint)MainWindow.Current.AppWindow.Id.Value)
+                OpenFolderDialog openFolderDialog = new()
                 {
-                    Description = SelectFolderString,
-                    RootFolder = Environment.SpecialFolder.Desktop
+                    Title = SelectFolderString,
+                    InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
                 };
-                DialogResult dialogResult = openFolderDialog.ShowDialog();
-                if (dialogResult is DialogResult.OK || dialogResult is DialogResult.Yes)
+                bool? result = openFolderDialog.ShowDialog((nint)MainWindow.Current.AppWindow.Id.Value);
+                if (result.HasValue && result.Value)
                 {
-                    (ReadOnlyCollection<ScheduledTaskModel> successfullyScheduledTaskCollection, ReadOnlyCollection<(ScheduledTaskModel, Exception)> failedScheduledTaskCollection) = await ExportScheduledTaskCollectionAsync(openFolderDialog.SelectedPath, selectedScheduledTaskList.AsReadOnly());
+                    (ReadOnlyCollection<ScheduledTaskModel> successfullyScheduledTaskCollection, ReadOnlyCollection<(ScheduledTaskModel, Exception)> failedScheduledTaskCollection) = await ExportScheduledTaskCollectionAsync(openFolderDialog.FolderName, selectedScheduledTaskList.AsReadOnly());
                     await UpdateTaskSchedulerStateAsync(ScheduledTaskOperationKind.Export, selectedScheduledTaskList.AsReadOnly(), successfullyScheduledTaskCollection, failedScheduledTaskCollection);
                     await ShowTaskSchedulerOperationResultNotificationAsync(ScheduledTaskOperationKind.Export, successfullyScheduledTaskCollection.Count, failedScheduledTaskCollection.Count);
                 }
-                openFolderDialog.Dispose();
             }
         }
 

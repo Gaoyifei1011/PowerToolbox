@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Navigation;
 using PowerToolbox.Extensions.DataType.Classes;
 using PowerToolbox.Extensions.DataType.Enums;
+using PowerToolbox.Extensions.Dialog;
 using PowerToolbox.Helpers.Root;
 using PowerToolbox.Models;
 using PowerToolbox.Services.Root;
@@ -28,7 +29,6 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Timers;
-using System.Windows.Forms;
 
 // 抑制 CA1806，CA1822，IDE0060 警告
 #pragma warning disable CA1806,CA1822,IDE0060
@@ -625,7 +625,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnRegularRestoreContentTextChanged(object sender, RoutedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.TextBox textBox)
+            if (sender is TextBox textBox)
             {
                 RegularRestoreContent = textBox.Text;
             }
@@ -636,7 +636,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnExtensiveRestoreContentTextChanged(object sender, RoutedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.TextBox textBox)
+            if (sender is TextBox textBox)
             {
                 ExtensiveRestoreContent = textBox.Text;
             }
@@ -647,7 +647,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnNTFSRestoreContentTextChanged(object sender, RoutedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.TextBox textBox)
+            if (sender is TextBox textBox)
             {
                 NTFSRestoreContent = textBox.Text;
             }
@@ -658,7 +658,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnSegmentRestoreContentTextChanged(object sender, RoutedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.TextBox textBox)
+            if (sender is TextBox textBox)
             {
                 SegmentRestoreContent = textBox.Text;
             }
@@ -706,17 +706,16 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnSelectFolderClicked(object sender, RoutedEventArgs args)
         {
-            OpenFolderDialog openFolderDialog = new((nint)MainWindow.Current.AppWindow.Id.Value)
+            OpenFolderDialog openFolderDialog = new()
             {
-                Description = SelectFolderString,
-                RootFolder = Environment.SpecialFolder.Desktop
+                Title = SelectFolderString,
+                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
             };
-            DialogResult dialogResult = openFolderDialog.ShowDialog();
-            if (dialogResult is DialogResult.OK || dialogResult is DialogResult.Yes)
+            bool? result = openFolderDialog.ShowDialog((nint)MainWindow.Current.AppWindow.Id.Value);
+            if (result.HasValue && result.Value)
             {
-                SaveFolder = openFolderDialog.SelectedPath;
+                SaveFolder = openFolderDialog.FolderName;
             }
-            openFolderDialog.Dispose();
         }
 
         /// <summary>
@@ -732,17 +731,16 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnLogSelectFolderClicked(object sender, RoutedEventArgs args)
         {
-            OpenFolderDialog openFolderDialog = new((nint)MainWindow.Current.AppWindow.Id.Value)
+            OpenFolderDialog openFolderDialog = new()
             {
-                Description = SelectFolderString,
-                RootFolder = Environment.SpecialFolder.Desktop
+                Title = SelectFolderString,
+                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
             };
-            DialogResult dialogResult = openFolderDialog.ShowDialog();
-            if (dialogResult is DialogResult.OK || dialogResult is DialogResult.Yes)
+            bool? result = openFolderDialog.ShowDialog((nint)MainWindow.Current.AppWindow.Id.Value);
+            if (result.HasValue && result.Value)
             {
-                LogSaveFolder = openFolderDialog.SelectedPath;
+                LogSaveFolder = openFolderDialog.FolderName;
             }
-            openFolderDialog.Dispose();
         }
 
         /// <summary>
@@ -750,7 +748,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnRecoveryModeSelectionChanged(object sender, SelectionChangedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.ComboBox comboBox && !Equals(SelectedRecoveryMode, comboBox.SelectedItem))
+            if (sender is ComboBox comboBox && !Equals(SelectedRecoveryMode, comboBox.SelectedItem))
             {
                 SelectedRecoveryMode = comboBox.SelectedItem is ComboBoxItemModel recoveryMode ? recoveryMode : null;
             }
@@ -780,7 +778,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnRegularDuplicatedFileOptionSelectionChanged(object sender, SelectionChangedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.ComboBox comboBox && !Equals(SelectedRegularDuplicatedFileOption, comboBox.SelectedItem))
+            if (sender is ComboBox comboBox && !Equals(SelectedRegularDuplicatedFileOption, comboBox.SelectedItem))
             {
                 SelectedRegularDuplicatedFileOption = comboBox.SelectedItem is ComboBoxItemModel ntfsDuplicatedFileOption ? ntfsDuplicatedFileOption : null;
             }
@@ -791,7 +789,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnExtensiveDuplicatedFileOptionSelectionChanged(object sender, SelectionChangedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.ComboBox comboBox && !Equals(SelectedExtensiveDuplicatedFileOption, comboBox.SelectedItem))
+            if (sender is ComboBox comboBox && !Equals(SelectedExtensiveDuplicatedFileOption, comboBox.SelectedItem))
             {
                 SelectedExtensiveDuplicatedFileOption = comboBox.SelectedItem is ComboBoxItemModel extensiveDuplicatedFileOption ? extensiveDuplicatedFileOption : null;
             }
@@ -824,7 +822,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnNTFSDuplicatedFileOptionSelectionChanged(object sender, SelectionChangedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.ComboBox comboBox && !Equals(SelectedNTFSDuplicatedFileOption, comboBox.SelectedItem))
+            if (sender is ComboBox comboBox && !Equals(SelectedNTFSDuplicatedFileOption, comboBox.SelectedItem))
             {
                 SelectedNTFSDuplicatedFileOption = comboBox.SelectedItem is ComboBoxItemModel ntfsDuplicatedFileOption ? ntfsDuplicatedFileOption : null;
             }
@@ -857,7 +855,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnNTFSCustomFileFilterTypeTextChanged(object sender, TextChangedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.TextBox textBox)
+            if (sender is TextBox textBox)
             {
                 NTFSCustomFileFilterType = textBox.Text;
             }
@@ -890,7 +888,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnSegmentDuplicatedFileOptionSelectionChanged(object sender, SelectionChangedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.ComboBox comboBox && !Equals(SelectedSegmentDuplicatedFileOption, comboBox.SelectedItem))
+            if (sender is ComboBox comboBox && !Equals(SelectedSegmentDuplicatedFileOption, comboBox.SelectedItem))
             {
                 SelectedSegmentDuplicatedFileOption = comboBox.SelectedItem is ComboBoxItemModel segmentDuplicatedFileOption ? segmentDuplicatedFileOption : null;
             }
@@ -923,7 +921,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnSegmentCustomFileFilterTypeTextChanged(object sender, TextChangedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.TextBox textBox)
+            if (sender is TextBox textBox)
             {
                 SegmentCustomFileFilterType = textBox.Text;
             }
@@ -985,7 +983,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnSignatureRestoreSpecificExtensionGroupsTypeTextChanged(object sender, TextChangedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.TextBox textBox)
+            if (sender is TextBox textBox)
             {
                 SignatureRestoreSpecificExtensionGroupsType = textBox.Text;
             }

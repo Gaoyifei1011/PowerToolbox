@@ -88,7 +88,7 @@ namespace PowerToolbox.Extensions.Hashing
                     md4.TransformBlock(md4HashBlock, 0, 16, null, 0);
                 }
 
-                MD4.InternalState state = md4.GetState();
+                InternalState state = md4.GetState();
 
                 md4.TransformFinalBlock(nullArray, 0, 0);
                 blueHash = md4.Hash;

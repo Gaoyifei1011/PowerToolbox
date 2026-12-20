@@ -3,18 +3,17 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.VisualBasic.FileIO;
 using PowerToolbox.Extensions.DataType.Enums;
+using PowerToolbox.Extensions.Dialog;
 using PowerToolbox.Services.Download;
 using PowerToolbox.Services.Root;
 using PowerToolbox.Services.Settings;
 using PowerToolbox.Views.Windows;
-using PowerToolbox.WindowsAPI.ComTypes;
 using PowerToolbox.WindowsAPI.PInvoke.Shell32;
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 using Windows.System;
 
 // 抑制 CA1806，IDE0060 警告
@@ -153,7 +152,7 @@ namespace PowerToolbox.Views.Dialogs
         /// </summary>
         private async void OnDownloadLinkTextChanged(object sender, TextChangedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.TextBox textBox)
+            if (sender is TextBox textBox)
             {
                 DownloadLinkText = textBox.Text;
 
@@ -176,7 +175,7 @@ namespace PowerToolbox.Views.Dialogs
         /// </summary>
         private void OnDownloadFileNameTextChanged(object sender, TextChangedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.TextBox textBox)
+            if (sender is TextBox textBox)
             {
                 DownloadFileNameText = textBox.Text;
                 IsPrimaryButtonEnabled = !string.IsNullOrEmpty(DownloadLinkText) && !string.IsNullOrEmpty(DownloadFileNameText) && !string.IsNullOrEmpty(DownloadFolderText);
@@ -188,7 +187,7 @@ namespace PowerToolbox.Views.Dialogs
         /// </summary>
         private void OnDownloadFolderTextChanged(object sender, TextChangedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.TextBox textBox)
+            if (sender is TextBox textBox)
             {
                 DownloadLinkText = textBox.Text;
             }
@@ -199,17 +198,16 @@ namespace PowerToolbox.Views.Dialogs
         /// </summary>
         private void OnSelectFolderClicked(object sender, RoutedEventArgs args)
         {
-            OpenFolderDialog openFolderDialog = new((nint)MainWindow.Current.AppWindow.Id.Value)
+            OpenFolderDialog openFolderDialog = new()
             {
-                Description = SelectFolderString,
-                RootFolder = Environment.SpecialFolder.Desktop
+                Title = SelectFolderString,
+                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
             };
-            DialogResult dialogResult = openFolderDialog.ShowDialog();
-            if (dialogResult is DialogResult.OK || dialogResult is DialogResult.Yes)
+            bool? result = openFolderDialog.ShowDialog((nint)MainWindow.Current.AppWindow.Id.Value);
+            if (result.HasValue && result.Value)
             {
-                DownloadFolderText = openFolderDialog.SelectedPath;
+                DownloadFolderText = openFolderDialog.FolderName;
             }
-            openFolderDialog.Dispose();
         }
 
         /// <summary>

@@ -3,11 +3,11 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using PowerToolbox.Extensions.DataType.Classes;
 using PowerToolbox.Extensions.DataType.Enums;
+using PowerToolbox.Extensions.Dialog;
 using PowerToolbox.Models;
 using PowerToolbox.Services.Root;
 using PowerToolbox.Views.Dialogs;
 using PowerToolbox.Views.Windows;
-using PowerToolbox.WindowsAPI.ComTypes;
 using PowerToolbox.WindowsAPI.PInvoke.Rstrtmgr;
 using System;
 using System.Collections.Generic;
@@ -223,22 +223,21 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private async void OnSelectFolderClicked(object sender, RoutedEventArgs args)
         {
-            OpenFolderDialog openFolderDialog = new((nint)MainWindow.Current.AppWindow.Id.Value)
+            OpenFolderDialog openFolderDialog = new()
             {
-                Description = SelectFolderString,
-                RootFolder = Environment.SpecialFolder.Desktop
+                Title = SelectFolderString,
+                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
             };
-            DialogResult dialogResult = openFolderDialog.ShowDialog();
-            if (dialogResult is DialogResult.OK || dialogResult is DialogResult.Yes)
+            bool? result = openFolderDialog.ShowDialog((nint)MainWindow.Current.AppWindow.Id.Value);
+            if (result.HasValue && result.Value)
             {
                 IsOperationFailed = false;
                 FileUnlockFailedList.Clear();
-                if (!string.IsNullOrEmpty(openFolderDialog.SelectedPath) && await GetNeedUnlockFileCollectionAsync(new([openFolderDialog.SelectedPath])) is ReadOnlyCollection<FileUnlockModel> fileUnlockCollection && fileUnlockCollection.Count > 0)
+                if (!string.IsNullOrEmpty(openFolderDialog.FolderName) && await GetNeedUnlockFileCollectionAsync(new([openFolderDialog.FolderName])) is ReadOnlyCollection<FileUnlockModel> fileUnlockCollection && fileUnlockCollection.Count > 0)
                 {
                     await AddToFileUnlockPageAsync(fileUnlockCollection);
                 }
             }
-            openFolderDialog.Dispose();
         }
 
         /// <summary>

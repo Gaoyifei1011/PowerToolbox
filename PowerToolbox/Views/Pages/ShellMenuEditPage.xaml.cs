@@ -413,7 +413,10 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnTitleTextChanged(object sender, TextChangedEventArgs args)
         {
-            MenuTitleText = (sender as Microsoft.UI.Xaml.Controls.TextBox).Text;
+            if (sender is Microsoft.UI.Xaml.Controls.TextBox textBox)
+            {
+                MenuTitleText = textBox.Text;
+            }
         }
 
         /// <summary>
@@ -532,7 +535,10 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnMenuParameterTextChanged(object sender, TextChangedEventArgs args)
         {
-            MenuParameterText = (sender as Microsoft.UI.Xaml.Controls.TextBox).Text;
+            if (sender is Microsoft.UI.Xaml.Controls.TextBox textBox)
+            {
+                MenuParameterText = textBox.Text;
+            }
         }
 
         /// <summary>
@@ -587,7 +593,10 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnMenuFileMatchFormatTextChanged(object sender, TextChangedEventArgs args)
         {
-            MenuFileMatchFormatText = (sender as Microsoft.UI.Xaml.Controls.TextBox).Text;
+            if (sender is Microsoft.UI.Xaml.Controls.TextBox textBox)
+            {
+                MenuFileMatchFormatText = textBox.Text;
+            }
         }
 
         #endregion 第五部分：挂载事件处理

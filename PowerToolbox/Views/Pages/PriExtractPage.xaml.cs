@@ -3,12 +3,12 @@ using Microsoft.UI.Xaml.Controls;
 using PowerToolbox.Extensions.DataType.Classes;
 using PowerToolbox.Extensions.DataType.Enums;
 using PowerToolbox.Extensions.DataType.Methods;
+using PowerToolbox.Extensions.Dialog;
 using PowerToolbox.Extensions.PriExtract;
 using PowerToolbox.Helpers.Root;
 using PowerToolbox.Models;
 using PowerToolbox.Services.Root;
 using PowerToolbox.Views.Windows;
-using PowerToolbox.WindowsAPI.ComTypes;
 using PowerToolbox.WindowsAPI.PInvoke.Shell32;
 using System;
 using System.Collections.Generic;
@@ -430,22 +430,16 @@ namespace PowerToolbox.Views.Pages
             if (args.Parameter is EmbeddedDataModel embeddedData)
             {
                 IsProcessing = true;
-                OpenFolderDialog openFolderDialog = new((nint)MainWindow.Current.AppWindow.Id.Value)
+                OpenFolderDialog openFolderDialog = new()
                 {
-                    Description = SelectFolderString,
-                    RootFolder = Environment.SpecialFolder.Desktop
+                    Title = SelectFolderString,
+                    InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
                 };
-
-                DialogResult dialogResult = openFolderDialog.ShowDialog();
-                if (dialogResult is DialogResult.OK || dialogResult is DialogResult.Yes)
+                bool? result = openFolderDialog.ShowDialog((nint)MainWindow.Current.AppWindow.Id.Value);
+                if (result.HasValue && result.Value)
                 {
-                    await SaveEmbeddedDataCollectionAsync(openFolderDialog.SelectedPath, new([embeddedData]));
-                    await OpenEmbeddedDataSavedFolderPathAsync(openFolderDialog.SelectedPath, embeddedData.Key);
-                    openFolderDialog.Dispose();
-                }
-                else
-                {
-                    openFolderDialog.Dispose();
+                    await SaveEmbeddedDataCollectionAsync(openFolderDialog.FolderName, new([embeddedData]));
+                    await OpenEmbeddedDataSavedFolderPathAsync(openFolderDialog.FolderName, embeddedData.Key);
                 }
 
                 IsProcessing = false;
@@ -546,17 +540,16 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnSelectSaveFolderClicked(object sender, RoutedEventArgs args)
         {
-            OpenFolderDialog openFolderDialog = new((nint)MainWindow.Current.AppWindow.Id.Value)
+            OpenFolderDialog openFolderDialog = new()
             {
-                Description = SelectFolderString,
-                RootFolder = Environment.SpecialFolder.Desktop
+                Title = SelectFolderString,
+                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
             };
-            DialogResult dialogResult = openFolderDialog.ShowDialog();
-            if (dialogResult is DialogResult.OK || dialogResult is DialogResult.Yes)
+            bool? result = openFolderDialog.ShowDialog((nint)MainWindow.Current.AppWindow.Id.Value);
+            if (result.HasValue && result.Value)
             {
-                SelectedSaveFolder = openFolderDialog.SelectedPath;
+                SelectedSaveFolder = openFolderDialog.FolderName;
             }
-            openFolderDialog.Dispose();
         }
 
         /// <summary>
@@ -764,18 +757,17 @@ namespace PowerToolbox.Views.Pages
 
             if (selectedEmbeddedDataList.Count > 0)
             {
-                OpenFolderDialog openFolderDialog = new((nint)MainWindow.Current.AppWindow.Id.Value)
+                OpenFolderDialog openFolderDialog = new()
                 {
-                    Description = SelectFolderString,
-                    RootFolder = Environment.SpecialFolder.Desktop
+                    Title = SelectFolderString,
+                    InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
                 };
-                DialogResult dialogResult = openFolderDialog.ShowDialog();
-                if (dialogResult is DialogResult.OK || dialogResult is DialogResult.Yes)
+                bool? result = openFolderDialog.ShowDialog((nint)MainWindow.Current.AppWindow.Id.Value);
+                if (result.HasValue && result.Value)
                 {
-                    await SaveEmbeddedDataCollectionAsync(openFolderDialog.SelectedPath, selectedEmbeddedDataList.AsReadOnly());
-                    await OpenEmbeddedDataSavedFolderPathAsync(openFolderDialog.SelectedPath, null);
+                    await SaveEmbeddedDataCollectionAsync(openFolderDialog.FolderName, selectedEmbeddedDataList.AsReadOnly());
+                    await OpenEmbeddedDataSavedFolderPathAsync(openFolderDialog.FolderName, null);
                 }
-                openFolderDialog.Dispose();
             }
             IsProcessing = false;
         }
@@ -822,19 +814,17 @@ namespace PowerToolbox.Views.Pages
         private async void OnExportAllEmbeddedDataClicked(object sender, RoutedEventArgs args)
         {
             IsProcessing = true;
-            OpenFolderDialog openFolderDialog = new((nint)MainWindow.Current.AppWindow.Id.Value)
+            OpenFolderDialog openFolderDialog = new()
             {
-                Description = SelectFolderString,
-                RootFolder = Environment.SpecialFolder.Desktop
+                Title = SelectFolderString,
+                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
             };
-
-            DialogResult dialogResult = openFolderDialog.ShowDialog();
-            if ((dialogResult is DialogResult.OK || dialogResult is DialogResult.Yes) && new ReadOnlyCollection<EmbeddedDataModel>(EmbeddedDataCollection) is ReadOnlyCollection<EmbeddedDataModel> exportEmbeddedDataCollection && exportEmbeddedDataCollection.Count > 0)
+            bool? result = openFolderDialog.ShowDialog((nint)MainWindow.Current.AppWindow.Id.Value);
+            if (result.HasValue && result.Value && new ReadOnlyCollection<EmbeddedDataModel>(EmbeddedDataCollection) is ReadOnlyCollection<EmbeddedDataModel> exportEmbeddedDataCollection && exportEmbeddedDataCollection.Count > 0)
             {
-                await SaveEmbeddedDataCollectionAsync(openFolderDialog.SelectedPath, exportEmbeddedDataCollection);
-                await OpenEmbeddedDataSavedFolderPathAsync(openFolderDialog.SelectedPath, null);
+                await SaveEmbeddedDataCollectionAsync(openFolderDialog.FolderName, exportEmbeddedDataCollection);
+                await OpenEmbeddedDataSavedFolderPathAsync(openFolderDialog.FolderName, null);
             }
-            openFolderDialog.Dispose();
             IsProcessing = false;
         }
 

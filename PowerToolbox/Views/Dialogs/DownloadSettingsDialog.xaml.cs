@@ -1,12 +1,12 @@
 ﻿using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
+using PowerToolbox.Extensions.Dialog;
 using PowerToolbox.Models;
 using PowerToolbox.Services.Download;
 using PowerToolbox.Services.Root;
 using PowerToolbox.Services.Settings;
 using PowerToolbox.Views.Windows;
-using PowerToolbox.WindowsAPI.ComTypes;
 using PowerToolbox.WindowsAPI.PInvoke.Shell32;
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 
 // 抑制 CA1806，IDE0060 警告
 #pragma warning disable CA1806,IDE0060
@@ -130,18 +129,17 @@ namespace PowerToolbox.Views.Dialogs
                         }
                     case "Custom":
                         {
-                            OpenFolderDialog openFolderDialog = new((nint)MainWindow.Current.AppWindow.Id.Value)
+                            OpenFolderDialog openFolderDialog = new()
                             {
-                                Description = SelectFolderString,
-                                RootFolder = Environment.SpecialFolder.Desktop
+                                Title = SelectFolderString,
+                                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
                             };
-                            DialogResult dialogResult = openFolderDialog.ShowDialog();
-                            if (dialogResult is DialogResult.OK || dialogResult is DialogResult.Yes)
+                            bool? result = openFolderDialog.ShowDialog((nint)MainWindow.Current.AppWindow.Id.Value);
+                            if (result.HasValue && result.Value)
                             {
-                                DownloadFolder = openFolderDialog.SelectedPath;
+                                DownloadFolder = openFolderDialog.FolderName;
                                 DownloadOptionsService.SetFolder(DownloadFolder);
                             }
-                            openFolderDialog.Dispose();
                             break;
                         }
                 }
@@ -162,7 +160,7 @@ namespace PowerToolbox.Views.Dialogs
 
         private void OnDoEngineModeSelectionChanged(object sender, SelectionChangedEventArgs args)
         {
-            if (sender is Microsoft.UI.Xaml.Controls.ComboBox comboBox && !Equals(DoEngineMode, comboBox.SelectedItem))
+            if (sender is ComboBox comboBox && !Equals(DoEngineMode, comboBox.SelectedItem))
             {
                 DoEngineMode = comboBox.SelectedItem is ComboBoxItemModel doEngineMode ? doEngineMode : null;
 

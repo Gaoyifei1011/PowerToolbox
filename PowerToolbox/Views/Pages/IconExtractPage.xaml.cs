@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using PowerToolbox.Extensions.DataType.Classes;
 using PowerToolbox.Extensions.DataType.Enums;
+using PowerToolbox.Extensions.Dialog;
 using PowerToolbox.Models;
 using PowerToolbox.Services.Root;
 using PowerToolbox.Views.Windows;
@@ -609,13 +610,13 @@ namespace PowerToolbox.Views.Pages
                     await MainWindow.Current.ShowNotificationAsync(new(OperationKind.IcoSizeNotSelected));
                     return;
                 }
-                OpenFolderDialog openFolderDialog = new((nint)MainWindow.Current.AppWindow.Id.Value)
+                OpenFolderDialog openFolderDialog = new()
                 {
-                    Description = SelectFolderString,
-                    RootFolder = Environment.SpecialFolder.Desktop
+                    Title = SelectFolderString,
+                    InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
                 };
-                DialogResult dialogResult = openFolderDialog.ShowDialog();
-                if (dialogResult is DialogResult.OK || dialogResult is DialogResult.Yes)
+                bool? result = openFolderDialog.ShowDialog((nint)MainWindow.Current.AppWindow.Id.Value);
+                if (result.HasValue && result.Value)
                 {
                     IsSaving = false;
                     int saveFailedCount = 0;
@@ -626,14 +627,14 @@ namespace PowerToolbox.Views.Pages
                         // 提取 Ico 图标文件
                         if (Equals(SelectedIconFormat, IconFormatCollection[0]))
                         {
-                            saveFailedCount = await SaveFileContainIcoImageAsync(openFolderDialog.SelectedPath, new(FileContainIconGridView.SelectedItems), selectedItemCollection);
+                            saveFailedCount = await SaveFileContainIcoImageAsync(openFolderDialog.FolderName, new(FileContainIconGridView.SelectedItems), selectedItemCollection);
                         }
                         // 提取 Png 图标文件
                         else if (SelectedIconFormat.Equals(IconFormatCollection[1]))
                         {
                             if (SelectedFileContainSize is not null)
                             {
-                                saveFailedCount = await SaveFileContainPngImageAsync(openFolderDialog.SelectedPath, SelectedFileContainSize.Size, selectedItemCollection);
+                                saveFailedCount = await SaveFileContainPngImageAsync(openFolderDialog.FolderName, SelectedFileContainSize.Size, selectedItemCollection);
                             }
                         }
                     }
@@ -643,25 +644,20 @@ namespace PowerToolbox.Views.Pages
                         // 提取 Ico 图标文件
                         if (Equals(SelectedIconFormat, IconFormatCollection[0]))
                         {
-                            saveFailedCount = await SaveFileAssociateIcoImageAsync(openFolderDialog.SelectedPath, new(FileAssociateIconGridView.SelectedItems), selectedItemCollection);
+                            saveFailedCount = await SaveFileAssociateIcoImageAsync(openFolderDialog.FolderName, new(FileAssociateIconGridView.SelectedItems), selectedItemCollection);
                         }
                         // 提取 Png 图标文件
                         else if (SelectedIconFormat.Equals(IconFormatCollection[1]))
                         {
                             if (SelectedFileAssociateSize is not null)
                             {
-                                saveFailedCount = await SaveFileAssociatePngImageAsnyc(openFolderDialog.SelectedPath, SelectedFileAssociateSize.Size, selectedItemCollection);
+                                saveFailedCount = await SaveFileAssociatePngImageAsnyc(openFolderDialog.FolderName, SelectedFileAssociateSize.Size, selectedItemCollection);
                             }
                         }
                     }
 
-                    openFolderDialog.Dispose();
                     IsSaving = false;
                     await MainWindow.Current.ShowNotificationAsync(new(OperationKind.IconExtract, selectedItemCollection.Count - saveFailedCount, saveFailedCount));
-                }
-                else
-                {
-                    openFolderDialog.Dispose();
                 }
             }
         }
@@ -678,13 +674,13 @@ namespace PowerToolbox.Views.Pages
                     await MainWindow.Current.ShowNotificationAsync(new(OperationKind.IcoSizeNotSelected));
                     return;
                 }
-                OpenFolderDialog openFolderDialog = new((nint)MainWindow.Current.AppWindow.Id.Value)
+                OpenFolderDialog openFolderDialog = new()
                 {
-                    Description = SelectFolderString,
-                    RootFolder = Environment.SpecialFolder.Desktop
+                    Title = SelectFolderString,
+                    InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
                 };
-                DialogResult dialogResult = openFolderDialog.ShowDialog();
-                if (dialogResult is DialogResult.OK || dialogResult is DialogResult.Yes)
+                bool? result = openFolderDialog.ShowDialog((nint)MainWindow.Current.AppWindow.Id.Value);
+                if (result.HasValue && result.Value)
                 {
                     ReadOnlyCollection<object> iconCollection = new([.. IconCollection]);
                     IsSaving = false;
@@ -696,14 +692,14 @@ namespace PowerToolbox.Views.Pages
                         // 提取 Ico 图标文件
                         if (Equals(SelectedIconFormat, IconFormatCollection[0]))
                         {
-                            saveFailedCount = await SaveFileContainIcoImageAsync(openFolderDialog.SelectedPath, new(FileContainIconGridView.SelectedItems), iconCollection);
+                            saveFailedCount = await SaveFileContainIcoImageAsync(openFolderDialog.FolderName, new(FileContainIconGridView.SelectedItems), iconCollection);
                         }
                         // 提取 Png 图标文件
                         else if (SelectedIconFormat.Equals(IconFormatCollection[1]))
                         {
                             if (SelectedFileContainSize is not null)
                             {
-                                saveFailedCount = await SaveFileContainPngImageAsync(openFolderDialog.SelectedPath, SelectedFileContainSize.Size, iconCollection);
+                                saveFailedCount = await SaveFileContainPngImageAsync(openFolderDialog.FolderName, SelectedFileContainSize.Size, iconCollection);
                             }
                         }
                     }
@@ -713,25 +709,20 @@ namespace PowerToolbox.Views.Pages
                         // 提取 Ico 图标文件
                         if (Equals(SelectedIconFormat, IconFormatCollection[0]))
                         {
-                            saveFailedCount = await SaveFileAssociateIcoImageAsync(openFolderDialog.SelectedPath, new(FileAssociateIconGridView.SelectedItems), iconCollection);
+                            saveFailedCount = await SaveFileAssociateIcoImageAsync(openFolderDialog.FolderName, new(FileAssociateIconGridView.SelectedItems), iconCollection);
                         }
                         // 提取 Png 图标文件
                         else if (SelectedIconFormat.Equals(IconFormatCollection[1]))
                         {
                             if (SelectedFileAssociateSize is not null)
                             {
-                                saveFailedCount = await SaveFileAssociatePngImageAsnyc(openFolderDialog.SelectedPath, SelectedFileAssociateSize.Size, iconCollection);
+                                saveFailedCount = await SaveFileAssociatePngImageAsnyc(openFolderDialog.FolderName, SelectedFileAssociateSize.Size, iconCollection);
                             }
                         }
                     }
 
-                    openFolderDialog.Dispose();
                     IsSaving = false;
                     await MainWindow.Current.ShowNotificationAsync(new(OperationKind.IconExtract, IconCollection.Count - saveFailedCount, saveFailedCount));
-                }
-                else
-                {
-                    openFolderDialog.Dispose();
                 }
             }
         }

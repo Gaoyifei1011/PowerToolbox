@@ -6,7 +6,7 @@ namespace PowerToolbox.WindowsAPI.ComTypes
     /// <summary>
     /// 通过添加特定于打开对话框的方法扩展 IFileOpenDialog 接口。
     /// </summary>
-    [ComImport, Guid("42F85136-DB7E-439C-85F1-E4075D135FC8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    [ComImport, Guid("D57C7288-D4AD-4768-BE02-9D969532D960"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     internal interface IFileOpenDialog
     {
         /// <summary>
@@ -51,7 +51,7 @@ namespace PowerToolbox.WindowsAPI.ComTypes
         /// <param name="pdwCookie">指向 DWORD 的指针，该 DWORD 接收标识此事件处理程序的值。 当客户端完成对话时，该客户端必须使用此值调用 IFileDialog::Unadvise 方法。</param>
         /// <returns>如果该方法成功，则返回 S_OK。 否则，将返回 HRESULT 错误代码。</returns>
         [PreserveSig]
-        int Advise(nint pfde, out uint pdwCookie);
+        int Advise([MarshalAs(UnmanagedType.Interface)] IFileDialogEvents pfde, out uint pdwCookie);
 
         /// <summary>
         /// 删除通过 Advise 方法附加的事件处理程序。
@@ -212,7 +212,7 @@ namespace PowerToolbox.WindowsAPI.ComTypes
         /// <param name="ppenum">指向 IShellItemArray 的指针的地址，可通过该地址访问对话框中选择的项。</param>
         /// <returns>如果该方法成功，则返回 S_OK。 否则，将返回 HRESULT 错误代码。</returns>
         [PreserveSig]
-        int GetResults(out nint ppenum);
+        int GetResults([MarshalAs(UnmanagedType.Interface)] out IShellItemArray ppenum);
 
         /// <summary>
         /// 获取对话框中当前选定的项。这些项目可能是在视图中选择的项目，也可能是在文件名编辑框中选择的文本。
