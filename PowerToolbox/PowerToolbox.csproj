@@ -2,6 +2,7 @@
   <PropertyGroup>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AnalysisLevel>latest</AnalysisLevel>
+    <ApplicationIcon>Assets\PowerToolbox.ico</ApplicationIcon>
     <ApplicationManifest>PowerToolbox.manifest</ApplicationManifest>
     <AssemblyName>PowerToolbox</AssemblyName>
     <CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
