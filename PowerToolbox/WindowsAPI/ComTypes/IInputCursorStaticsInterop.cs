@@ -15,7 +15,7 @@ namespace PowerToolbox.WindowsAPI.ComTypes
         /// </summary>
         /// <param name="hCursor">游标的句柄。</param>
         /// <param name="result">如果 游标 指定系统游标，则会创建 InputSystemCursor。 否则，复制游标将创建 InputCustomCursor。</param>
-        /// <returns></returns>
+        /// <returns>如果函数成功，则返回 ERROR_SUCCESS。 否则，该函数将返回错误代码。</returns>
         [PreserveSig]
         int CreateFromHCursor(nint hCursor, out InputCursor result);
     }

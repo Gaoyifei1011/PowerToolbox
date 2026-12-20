@@ -53,7 +53,7 @@ namespace PowerToolbox.WindowsAPI.PInvoke.Cfgmgr32
         /// <param name="Buffer">调用方提供的指向接收多个 NULL 终止的 Unicode 字符串的缓冲区的指针，每个字符串表示接口实例的符号链接名称。</param>
         /// <param name="BufferLen">调用方提供的值，该值指定由 缓冲区指向的缓冲区的长度（以字符为单位）。 调用 CM_Get_Device_Interface_List_Size 以确定所需的缓冲区大小。</param>
         /// <param name="ulFlags">包含以下调用方提供的标志</param>
-        /// <returns></returns>
+        /// <returns>如果操作成功，该函数将返回CR_SUCCESS。 否则，它将返回 Cfgmgr32.h中定义的CR_前缀的错误代码之一。</returns>
         [DllImport(Cfgmgr32, CharSet = CharSet.Unicode, EntryPoint = "CM_Get_Device_Interface_ListW", PreserveSig = true, SetLastError = false)]
         internal static extern int CM_Get_Device_Interface_List(in Guid InterfaceClassGuid, [MarshalAs(UnmanagedType.LPWStr)] string pDeviceID, [Out] byte[] Buffer, uint BufferLen, CM_GET_DEVICE_INTERFACE_LIST_FLAGS ulFlags);
     }
