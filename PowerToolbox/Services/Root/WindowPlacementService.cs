@@ -5,6 +5,8 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Drawing;
+using System.Windows.Forms;
 using System.Xml;
 
 namespace PowerToolbox.Services.Root
@@ -32,7 +34,7 @@ namespace PowerToolbox.Services.Root
                         xmlDocument.LoadXml(windowPlacementRoot);
 
                         XmlElement windowPlacementRootElement = xmlDocument.DocumentElement;
-                        ReadOnlyCollection<RECT> monitorInfoCollection = GetAllMonitorInfoCollection();
+                        ReadOnlyCollection<Rectangle> monitorInfoCollection = GetAllMonitorInfoCollection();
 
                         // 检查显示器布局自我们记录位置以来是否有变化
                         XmlNodeList monitorNodeList = windowPlacementRootElement.SelectNodes("Monitor/MonitorItem");
@@ -43,9 +45,9 @@ namespace PowerToolbox.Services.Root
                                 continue;
                             }
 
-                            foreach (RECT monitorInfo in monitorInfoCollection)
+                            foreach (Rectangle monitorInfo in monitorInfoCollection)
                             {
-                                if (!Equals(monitorInfo.left, left) || !Equals(monitorInfo.top, top) || !Equals(monitorInfo.right, right) || !Equals(monitorInfo.bottom, bottom))
+                                if (!Equals(monitorInfo.Left, left) || !Equals(monitorInfo.Top, top) || !Equals(monitorInfo.Right, right) || !Equals(monitorInfo.Bottom, bottom))
                                 {
                                     return null;
                                 }
@@ -118,14 +120,14 @@ namespace PowerToolbox.Services.Root
 
                     // 获取显示器信息
                     XmlElement monitorElement = xmlDocument.CreateElement("Monitor");
-                    ReadOnlyCollection<RECT> monitorInfoCollection = GetAllMonitorInfoCollection();
-                    foreach (RECT monitorInfo in monitorInfoCollection)
+                    ReadOnlyCollection<Rectangle> monitorInfoCollection = GetAllMonitorInfoCollection();
+                    foreach (Rectangle monitorInfo in monitorInfoCollection)
                     {
                         XmlElement monitorItemElement = xmlDocument.CreateElement("MonitorItem");
-                        monitorItemElement.SetAttribute("Left", Convert.ToString(monitorInfo.left));
-                        monitorItemElement.SetAttribute("Top", Convert.ToString(monitorInfo.top));
-                        monitorItemElement.SetAttribute("Right", Convert.ToString(monitorInfo.right));
-                        monitorItemElement.SetAttribute("Bottom", Convert.ToString(monitorInfo.bottom));
+                        monitorItemElement.SetAttribute("Left", Convert.ToString(monitorInfo.Left));
+                        monitorItemElement.SetAttribute("Top", Convert.ToString(monitorInfo.Top));
+                        monitorItemElement.SetAttribute("Right", Convert.ToString(monitorInfo.Right));
+                        monitorItemElement.SetAttribute("Bottom", Convert.ToString(monitorInfo.Bottom));
                         monitorElement.AppendChild(monitorItemElement);
                     }
                     windowPlacementRootElement.AppendChild(monitorElement);
@@ -156,17 +158,18 @@ namespace PowerToolbox.Services.Root
         /// <summary>
         /// 获取所有显示器信息列表
         /// </summary>
-        private static unsafe ReadOnlyCollection<RECT> GetAllMonitorInfoCollection()
+        private static unsafe ReadOnlyCollection<Rectangle> GetAllMonitorInfoCollection()
         {
-            List<RECT> monitorList = [];
+            Screen[] screens = Screen.AllScreens;
+            List<Rectangle> monitorList = [with(screens.Length)];
 
-            bool MonitorEnumProc(nint hMonitor, nint hdc, nint lprcMonitor, nint dwData)
+            foreach (Screen screen in screens)
             {
-                monitorList.Add((*(RECT*)lprcMonitor));
-                return true;
+                Rectangle bounds = screen.Bounds;
+
+                monitorList.Add(bounds);
             }
 
-            User32Library.EnumDisplayMonitors(0, 0, MonitorEnumProc, 0);
             return monitorList.AsReadOnly();
         }
     }

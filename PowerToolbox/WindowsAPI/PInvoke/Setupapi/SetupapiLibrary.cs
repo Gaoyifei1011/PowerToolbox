@@ -29,7 +29,7 @@ namespace PowerToolbox.WindowsAPI.PInvoke.Setupapi
         /// <returns>此函数返回 WINSETUPAPI BOOL。</returns>
         [DllImport(Setupapi, CharSet = CharSet.Unicode, EntryPoint = "SetupCopyOEMInfW", PreserveSig = true, SetLastError = false)]
         [return: MarshalAs(UnmanagedType.Bool)]
-        internal static extern bool SetupCopyOEMInf([MarshalAs(UnmanagedType.LPWStr)] string SourceInfFileName, [MarshalAs(UnmanagedType.LPWStr)] string OEMSourceMediaLocation, SPOST OEMSourceMediaType, SP_COPY CopyStyle, [MarshalAs(UnmanagedType.LPWStr)] StringBuilder DestinationInfFileName, uint DestinationInfFileNameSize, ref uint RequiredSize, nint DestinationInfFileNameComponent);
+        internal static extern bool SetupCopyOEMInf([MarshalAs(UnmanagedType.LPWStr)] string SourceInfFileName, [MarshalAs(UnmanagedType.LPWStr)] string OEMSourceMediaLocation, SPOST OEMSourceMediaType, SP_COPY CopyStyle, StringBuilder DestinationInfFileName, uint DestinationInfFileNameSize, ref uint RequiredSize, nint DestinationInfFileNameComponent);
 
         /// <summary>
         /// SetupDiDestroyDeviceInfoList 函数删除设备信息集并释放所有相关内存。

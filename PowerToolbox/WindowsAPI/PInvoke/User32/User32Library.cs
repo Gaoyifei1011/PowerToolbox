@@ -129,7 +129,7 @@ namespace PowerToolbox.WindowsAPI.PInvoke.User32
         /// </param>
         /// <returns>如果函数成功，则返回值是请求的值。如果函数失败，则返回值为零。</returns>
         [DllImport(User32, CharSet = CharSet.Unicode, EntryPoint = "GetWindowLongPtrW", PreserveSig = true, SetLastError = false)]
-        internal static extern int GetWindowLongPtr(nint hWnd, WINDOW_LONG_PTR_INDEX nIndex);
+        internal static extern nint GetWindowLongPtr(nint hWnd, WINDOW_LONG_PTR_INDEX nIndex);
 
         /// <summary>
         /// 检索指定窗口的显示状态以及还原、最小化和最大化的位置。
@@ -216,7 +216,7 @@ namespace PowerToolbox.WindowsAPI.PInvoke.User32
         /// 如果函数失败或超时，则返回值为 0。 请注意，函数并不总是在失败时调用 setLastError 。 如果失败的原因对你很重要，请先调用 SetLastError（ERROR_SUCCESS），然后再调用 SendMessageTimeout。 如果函数返回 0，GetLastError 返回ERROR_SUCCESS，则将其视为泛型故障。
         /// </returns>
         [DllImport(User32, CharSet = CharSet.Unicode, EntryPoint = "SendMessageTimeoutW", PreserveSig = true, SetLastError = false)]
-        internal static extern int SendMessageTimeout(nint hWnd, WindowMessage Msg, nuint wParam, nint lParam, SMTO fuFlags, uint uTimeout, out nint result);
+        internal static extern nint SendMessageTimeout(nint hWnd, WindowMessage Msg, nuint wParam, nint lParam, SMTO fuFlags, uint uTimeout, out nint result);
 
         /// <summary>
         /// 将指定的消息发送到窗口或窗口。SendMessage 函数调用指定窗口的窗口过程，在窗口过程处理消息之前不会返回。

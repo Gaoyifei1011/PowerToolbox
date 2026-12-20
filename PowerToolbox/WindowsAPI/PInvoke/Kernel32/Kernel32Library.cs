@@ -22,7 +22,7 @@ namespace PowerToolbox.WindowsAPI.PInvoke.Kernel32
         /// <param name="applicationUserModelId">指向接收应用程序用户模型 ID 的缓冲区的指针。</param>
         /// <returns>如果该函数成功，则返回 ERROR_SUCCESS。 否则，该函数将返回错误代码。</returns>
         [DllImport(Kernel32, CharSet = CharSet.Unicode, EntryPoint = "GetCurrentApplicationUserModelId", PreserveSig = true, SetLastError = false)]
-        internal static extern int GetCurrentApplicationUserModelId(ref uint applicationUserModelIdLength, [MarshalAs(UnmanagedType.LPWStr)] StringBuilder applicationUserModelId);
+        internal static extern int GetCurrentApplicationUserModelId(ref uint applicationUserModelIdLength, StringBuilder applicationUserModelId);
 
         /// <summary>
         /// 获取调用进程的包系列名称。
@@ -31,7 +31,7 @@ namespace PowerToolbox.WindowsAPI.PInvoke.Kernel32
         /// <param name="packageFamilyName">包系列名称。</param>
         /// <returns>如果函数成功，则返回 ERROR_SUCCESS。 否则，函数将返回错误代码。</returns>
         [DllImport(Kernel32, CharSet = CharSet.Unicode, EntryPoint = "GetCurrentPackageFamilyName", PreserveSig = true, SetLastError = false)]
-        internal static extern int GetCurrentPackageFamilyName(ref int packageFamilyNameLength, [MarshalAs(UnmanagedType.LPWStr)] StringBuilder packageFamilyName);
+        internal static extern int GetCurrentPackageFamilyName(ref int packageFamilyNameLength, StringBuilder packageFamilyName);
 
         /// <summary>
         /// 获取调用进程的包全名。
@@ -58,14 +58,6 @@ namespace PowerToolbox.WindowsAPI.PInvoke.Kernel32
         internal static extern bool GetFirmwareType(out FIRMWARE_TYPE FirmwareType);
 
         /// <summary>
-        /// 检索有关系统当前物理内存和虚拟内存使用情况的信息。
-        /// </summary>
-        /// <param name="lpBuffer">指向 MEMORYSTATUSEX 结构的指针，该结构接收有关当前内存可用性的信息。</param>
-        /// <returns>如果该函数成功，则返回值为非零值。如果函数失败，则返回值为零。 </returns>
-        [DllImport(Kernel32, CharSet = CharSet.Unicode, EntryPoint = "GlobalMemoryStatusEx", PreserveSig = true, SetLastError = false)]
-        internal static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);
-
-        /// <summary>
         /// 检索调用线程的最后错误代码值。 最后一个错误代码按线程进行维护。 多个线程不会覆盖彼此的最后一个错误代码。
         /// </summary>
         /// <returns>
@@ -86,7 +78,7 @@ namespace PowerToolbox.WindowsAPI.PInvoke.Kernel32
         /// <param name="path">指向接收包路径字符串（包括 null 终止符）的内存空间的指针。</param>
         /// <returns>如果函数成功，则返回 ERROR_SUCCESS。 否则，函数将返回错误代码。</returns>
         [DllImport(Kernel32, CharSet = CharSet.Unicode, EntryPoint = "GetPackagePathByFullName", PreserveSig = true, SetLastError = false)]
-        internal static extern int GetPackagePathByFullName([MarshalAs(UnmanagedType.LPWStr)] string packageFullName, ref int pathLength, [MarshalAs(UnmanagedType.LPWStr)] StringBuilder path);
+        internal static extern int GetPackagePathByFullName([MarshalAs(UnmanagedType.LPWStr)] string packageFullName, ref int pathLength, StringBuilder path);
 
         /// <summary>
         /// 指向变量的指针，该变量接收物理安装的 RAM 量（以 KB 为单位）。

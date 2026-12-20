@@ -497,7 +497,7 @@ namespace PowerToolbox.Views.Pages
                 try
                 {
                     Guid keyGuid = Guid.NewGuid();
-                    int result = RstrtmgrLibrary.RmStartSession(out handle, 0, Convert.ToString(keyGuid));
+                    int result = RstrtmgrLibrary.RmStartSession(out handle, 0, new(Convert.ToString(keyGuid)));
 
                     if (result is 0)
                     {

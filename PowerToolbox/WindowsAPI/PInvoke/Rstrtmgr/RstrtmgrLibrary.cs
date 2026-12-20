@@ -1,4 +1,5 @@
 ﻿using System.Runtime.InteropServices;
+using System.Text;
 
 // 抑制 CA1401 警告
 #pragma warning disable CA1401
@@ -54,7 +55,7 @@ namespace PowerToolbox.WindowsAPI.PInvoke.Rstrtmgr
         /// <param name="strSessionKey">一个 以 null 结尾的字符串，其中包含新会话的会话密钥。 在调用 RmStartSession 函数之前，必须分配字符串。</param>
         /// <returns>这是收到的最新错误。 函数可以返回 Winerror.h 中定义的系统错误代码之一。</returns>
         [DllImport(Rstrtmgr, CharSet = CharSet.Unicode, EntryPoint = "RmStartSession", PreserveSig = true, SetLastError = false)]
-        internal static extern int RmStartSession(out uint pSessionHandle, int dwSessionFlags, [MarshalAs(UnmanagedType.LPWStr)] string strSessionKey);
+        internal static extern int RmStartSession(out uint pSessionHandle, int dwSessionFlags, StringBuilder strSessionKey);
 
         /// <summary>
         /// 结束重启管理器会话。 此函数应由之前通过调用 RmStartSession 函数启动会话的主安装程序调用。 RmEndSession 函数可由加入会话的辅助安装程序调用，辅助安装程序无需再注册更多资源。
@@ -74,6 +75,6 @@ namespace PowerToolbox.WindowsAPI.PInvoke.Rstrtmgr
         /// <param name="lpdwRebootReasons">指向位置的指针，该位置接收 RM_REBOOT_REASON 枚举的值，该枚举描述需要重启系统的原因。</param>
         /// <returns>这是收到的最新错误。 函数可以返回 Winerror.h 中定义的系统错误代码之一。</returns>
         [DllImport(Rstrtmgr, CharSet = CharSet.Unicode, EntryPoint = "RmGetList", PreserveSig = true, SetLastError = false)]
-        internal static extern int RmGetList(uint dwSessionHandle, out uint pnProcInfoNeeded, ref uint pnProcInfo, [In, Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 0)] RM_PROCESS_INFO[] rgAffectedApps, out uint lpdwRebootReasons);
+        internal static extern int RmGetList(uint dwSessionHandle, out uint pnProcInfoNeeded, ref uint pnProcInfo, [In, Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 2)] RM_PROCESS_INFO[] rgAffectedApps, out uint lpdwRebootReasons);
     }
 }

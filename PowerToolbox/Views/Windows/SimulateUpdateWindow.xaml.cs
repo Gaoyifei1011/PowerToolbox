@@ -189,7 +189,7 @@ namespace PowerToolbox.Views.Windows
             _blockAllKeys = blockAllKeys;
             _afterSimulateOperation = AfterSimulateOperationCollection.FirstOrDefault(item => string.Equals(item, afterSimulateOperation));
             (Content as WindowsAPI.ComTypes.IUIElementProtected).ProtectedCursor = TransparentCursorHelper.Create();
-            int exStyle = GetWindowLongAuto((nint)appWindow.Id.Value, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE);
+            int exStyle = Convert.ToInt32(GetWindowLongAuto((nint)appWindow.Id.Value, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE));
             SetWindowLongAuto((nint)appWindow.Id.Value, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE, exStyle & ~0x00040000 | 0x00000080);
             SystemSleepHelper.PreventForCurrentThread();
             StartHook();
@@ -331,7 +331,7 @@ namespace PowerToolbox.Views.Windows
             }
             else if (Equals(_afterSimulateOperation, AfterSimulateOperationCollection[3]))
             {
-                PowrProfLibrary.SetSuspendState(false, true, true);
+                System.Windows.Forms.Application.SetSuspendState(PowerState.Suspend, true, true);
             }
             else if (Equals(_afterSimulateOperation, AfterSimulateOperationCollection[4]))
             {
@@ -368,7 +368,7 @@ namespace PowerToolbox.Views.Windows
         /// <summary>
         /// 获取窗口属性
         /// </summary>
-        private static int GetWindowLongAuto(nint hWnd, WINDOW_LONG_PTR_INDEX nIndex)
+        private static nint GetWindowLongAuto(nint hWnd, WINDOW_LONG_PTR_INDEX nIndex)
         {
             return IntPtr.Size is 8 ? User32Library.GetWindowLongPtr(hWnd, nIndex) : User32Library.GetWindowLong(hWnd, nIndex);
         }

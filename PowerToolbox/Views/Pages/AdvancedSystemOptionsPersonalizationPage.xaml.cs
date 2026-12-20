@@ -24,6 +24,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 // 抑制 CA1806，CA1822，IDE0060 警告
 #pragma warning disable CA1806,CA1822,IDE0060
@@ -1540,22 +1541,22 @@ namespace PowerToolbox.Views.Pages
                 {
                     VisualEffectsPlan = RegistryHelper.ReadRegistryKey<int>(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting"),
                     SaveTaskbarThumbnailPreview = RegistryHelper.ReadRegistryKey<bool>(Registry.CurrentUser, @"Software\Microsoft\Windows\DWM", "AlwaysHibernateThumbnails"),
-                    AnimationControlsAndElementsInsideWindow = GetSystemParametersInfoBoolValue(SPI.SPI_GETCLIENTAREAANIMATION),
-                    FadeinAndOutOrSlideMenuToView = GetSystemParametersInfoBoolValue(SPI.SPI_GETMENUANIMATION),
-                    SlideToOpenCombobox = GetSystemParametersInfoBoolValue(SPI.SPI_GETCOMBOBOXANIMATION),
-                    SmoothScrollListbox = GetSystemParametersInfoBoolValue(SPI.SPI_GETLISTBOXSMOOTHSCROLLING),
-                    SmoothScreenFontEdges = GetSystemParametersInfoBoolValue(SPI.SPI_GETFONTSMOOTHING),
+                    AnimationControlsAndElementsInsideWindow = SystemParameters.ClientAreaAnimation,
+                    FadeinAndOutOrSlideMenuToView = System.Windows.Forms.SystemInformation.IsMenuAnimationEnabled,
+                    SlideToOpenCombobox = System.Windows.Forms.SystemInformation.IsComboBoxAnimationEnabled,
+                    SmoothScrollListbox = System.Windows.Forms.SystemInformation.IsListBoxSmoothScrollingEnabled,
+                    SmoothScreenFontEdges = System.Windows.Forms.SystemInformation.IsFontSmoothingEnabled,
                     EnablePeek = RegistryHelper.ReadRegistryKey<bool>(Registry.CurrentUser, @"Software\Microsoft\Windows\DWM", "EnableAeroPeek"),
                     TaskbarAnimations = RegistryHelper.ReadRegistryKey<bool>(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarAnimations"),
-                    ShowWindowContentsWhileDragging = GetSystemParametersInfoBoolValue(SPI.SPI_GETDRAGFULLWINDOWS),
+                    ShowWindowContentsWhileDragging = System.Windows.Forms.SystemInformation.DragFullWindows,
                     ShowThumbnail = !RegistryHelper.ReadRegistryKey<bool>(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "IconsOnly"),
                     ShowSemitransparentSelectedRectangle = RegistryHelper.ReadRegistryKey<bool>(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ListviewAlphaSelect"),
-                    ShowShadowUnderWindow = GetSystemParametersInfoBoolValue(SPI.SPI_GETDROPSHADOW),
-                    FadeoutMenuAfterClicking = GetSystemParametersInfoBoolValue(SPI.SPI_GETSELECTIONFADE),
-                    FadeinFadeoutOrSlideToolTipInView = GetSystemParametersInfoBoolValue(SPI.SPI_GETTOOLTIPANIMATION),
-                    ShowShadowUnderMousePointer = GetSystemParametersInfoBoolValue(SPI.SPI_GETCURSORSHADOW),
+                    ShowShadowUnderWindow = System.Windows.Forms.SystemInformation.IsDropShadowEnabled,
+                    FadeoutMenuAfterClicking = System.Windows.Forms.SystemInformation.IsSelectionFadeEnabled,
+                    FadeinFadeoutOrSlideToolTipInView = System.Windows.Forms.SystemInformation.IsToolTipAnimationEnabled,
+                    ShowShadowUnderMousePointer = SystemParameters.CursorShadow,
                     UseShadowForIconLabelsOnDesktop = RegistryHelper.ReadRegistryKey<bool>(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ListviewShadow"),
-                    ShowAnimationWhenMaximizingOrMinimizing = GetSystemParametersInfoAnimationInfoValue(SPI.SPI_GETANIMATION)
+                    ShowAnimationWhenMaximizingOrMinimizing = SystemParameters.MinimizeAnimation
                 };
                 return visualEffects;
             });
@@ -1729,61 +1730,6 @@ namespace PowerToolbox.Views.Pages
                 }
                 return displayName;
             });
-        }
-
-        /// <summary>
-        /// 获取 SystemParametersInfo 存储的 BOOL 结构体值
-        /// </summary>
-        private bool GetSystemParametersInfoBoolValue(SPI spi)
-        {
-            nint pValue = Marshal.AllocHGlobal(sizeof(int));
-
-            try
-            {
-                Marshal.WriteInt32(pValue, 0);
-                return User32Library.SystemParametersInfo(spi, 0, pValue, SPIF.None) && Convert.ToBoolean(Marshal.ReadInt32(pValue));
-            }
-            catch (Exception e)
-            {
-                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(AdvancedSystemOptionsPersonalizationPage), nameof(GetSystemParametersInfoBoolValue), 1, e);
-                return false;
-            }
-            finally
-            {
-                Marshal.FreeHGlobal(pValue);
-            }
-        }
-
-        /// <summary>
-        /// 获取 SystemParametersInfo 存储的 AnimationInfo 结构体值
-        /// </summary>
-        private bool GetSystemParametersInfoAnimationInfoValue(SPI spi)
-        {
-            ANIMATIONINFO animationInfo = new()
-            {
-                cbSize = (uint)Marshal.SizeOf<ANIMATIONINFO>()
-            };
-            nint pAI = Marshal.AllocHGlobal(Marshal.SizeOf<ANIMATIONINFO>());
-            try
-            {
-                Marshal.StructureToPtr(animationInfo, pAI, false);
-                nint ptr = pAI;
-                if (User32Library.SystemParametersInfo(spi, animationInfo.cbSize, ptr, 0))
-                {
-                    animationInfo = Marshal.PtrToStructure<ANIMATIONINFO>(pAI);
-                }
-
-                return Convert.ToBoolean(animationInfo.iMinAnimate);
-            }
-            catch (Exception e)
-            {
-                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(AdvancedSystemOptionsPersonalizationPage), nameof(GetSystemParametersInfoAnimationInfoValue), 1, e);
-                return false;
-            }
-            finally
-            {
-                Marshal.FreeHGlobal(pAI);
-            }
         }
 
         /// <summary>

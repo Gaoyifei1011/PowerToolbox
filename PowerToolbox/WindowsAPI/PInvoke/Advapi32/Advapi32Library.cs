@@ -40,16 +40,6 @@ namespace PowerToolbox.WindowsAPI.PInvoke.Advapi32
         internal static extern bool ConvertStringSidToSid([MarshalAs(UnmanagedType.LPWStr)] string StringSid, out nint Sid);
 
         /// <summary>
-        /// ConvertSidToStringSid 函数将 安全标识符（SID）转换为适合显示、存储或传输的字符串格式。若要将字符串格式 SID 转换回有效的功能 SID，请调用 ConvertStringSidToSid 函数。
-        /// </summary>
-        /// <param name="Sid">指向要转换的 SID 结构的指针。</param>
-        /// <param name="StringSid">指向一个变量的指针，该变量接收指向以 null 结尾的 SID 字符串的指针。 若要释放返回的缓冲区，请调用 LocalFree 函数。</param>
-        /// <returns>如果函数成功，则返回值为非零。如果函数失败，则返回值为零。</returns>
-        [DllImport(Advapi32, CharSet = CharSet.Unicode, EntryPoint = "ConvertSidToStringSidW", PreserveSig = true, SetLastError = false)]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        internal static extern bool ConvertSidToStringSid(nint Sid, [MarshalAs(UnmanagedType.LPWStr)] out string StringSid);
-
-        /// <summary>
         /// 启动指定计算机的关闭和可选重启，并选择性地记录关闭的原因。
         /// </summary>
         /// <param name="lpMachineName">要关闭的计算机的网络名称。 如果 lpMachineNameNULL 或空字符串，则该函数将关闭本地计算机。</param>

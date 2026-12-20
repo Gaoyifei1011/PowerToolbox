@@ -1,6 +1,7 @@
 ﻿using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+using Microsoft.VisualBasic.Devices;
 using PowerToolbox.Extensions.DataType.Classes;
 using PowerToolbox.Extensions.DataType.Enums;
 using PowerToolbox.Helpers.Root;
@@ -535,12 +536,12 @@ namespace PowerToolbox.Views.Pages
                         dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>()
                     };
 
-                    if (Kernel32Library.GlobalMemoryStatusEx(ref memoryStatusEx))
-                    {
-                        systemInformation.AvailablePhysicalMemory = VolumeSizeHelper.ConvertVolumeSizeToString(memoryStatusEx.ullAvailPhys);
-                        systemInformation.TotalVirtualMemory = VolumeSizeHelper.ConvertVolumeSizeToString(memoryStatusEx.ullTotalPageFile);
-                        systemInformation.AvailableVirtualMemory = VolumeSizeHelper.ConvertVolumeSizeToString(memoryStatusEx.ullAvailPageFile);
-                    }
+                    ComputerInfo computerInfo = new();
+
+                    ulong totalPhysicalMemory = computerInfo.TotalPhysicalMemory;
+                    ulong availablePhysicalMemory = computerInfo.AvailablePhysicalMemory;
+                    ulong totalVirtualMemory = computerInfo.TotalVirtualMemory;
+                    ulong availableVirtualMemory = computerInfo.AvailableVirtualMemory;
 
                     ManagementObjectSearcher pageFilePositionSearcher = new("SELECT * FROM Win32_PageFileUsage");
                     foreach (ManagementObject managementObject in pageFilePositionSearcher.Get().Cast<ManagementObject>())

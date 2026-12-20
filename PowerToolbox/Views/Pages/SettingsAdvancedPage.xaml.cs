@@ -133,7 +133,7 @@ namespace PowerToolbox.Views.Pages
             {
                 try
                 {
-                    int dwRmStatus = RstrtmgrLibrary.RmStartSession(out uint dwSessionHandle, 0, Guid.Empty.ToString());
+                    int dwRmStatus = RstrtmgrLibrary.RmStartSession(out uint dwSessionHandle, 0, new(Convert.ToString(Guid.Empty)));
 
                     if (dwRmStatus is 0)
                     {

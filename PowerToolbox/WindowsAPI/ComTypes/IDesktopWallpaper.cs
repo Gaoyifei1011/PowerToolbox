@@ -124,7 +124,7 @@ namespace PowerToolbox.WindowsAPI.ComTypes
         /// <param name="slideshowTick">指向一个值的指针，当此方法成功返回时，该值接收图像转换之间的间隔（以毫秒为单位）。</param>
         /// <returns>如果该方法成功，则返回 S_OK。 否则，将返回 HRESULT 错误代码。</returns>
         [PreserveSig]
-        int GetSlideshowOptions(DESKTOP_SLIDESHOW_OPTIONS options, out uint slideshowTick);
+        int GetSlideshowOptions(out DESKTOP_SLIDESHOW_OPTIONS options, out uint slideshowTick);
 
         /// <summary>
         /// 将指定监视器上的壁纸切换到幻灯片放映中的下一个图像。
@@ -149,6 +149,6 @@ namespace PowerToolbox.WindowsAPI.ComTypes
         /// <param name="enable">如果为 TRUE ，则启用桌面背景; 如果为 FALSE ，则禁用它。</param>
         /// <returns>如果该方法成功，则返回 S_OK。 否则，将返回 HRESULT 错误代码。</returns>
         [PreserveSig]
-        int Enable([MarshalAs(UnmanagedType.Bool)] out bool enable);
+        int Enable([MarshalAs(UnmanagedType.Bool)] bool enable);
     }
 }

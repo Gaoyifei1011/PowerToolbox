@@ -384,7 +384,7 @@ namespace PowerToolbox.Views.Pages
                             byte revision = Marshal.ReadByte(inetContainerItem.appContainerSid, 0);
                             if (revision is 1 && inetContainerItem.appContainerSid is not 0)
                             {
-                                appContainerSid = new(inetContainerItem.appContainerSid);
+                                appContainerSid = GetSecurityIdentifier(inetContainerItem.appContainerSid);
                             }
                         }
                         catch (Exception e)
@@ -392,18 +392,16 @@ namespace PowerToolbox.Views.Pages
                             LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(LoopbackManagerPage), nameof(GetLoopbackInfoCollectionAsync), 1, e);
                         }
 
-                        NTAccount userAccountType = null;
+                        string userName = string.Empty;
 
                         try
                         {
                             byte revision = Marshal.ReadByte(inetContainerItem.appContainerSid, 0);
-                            if (revision is 1 && inetContainerItem.userSid is not 0)
+                            if (revision is 1 && inetContainerItem.userSid is not 0 && GetSecurityIdentifier(inetContainerItem.userSid) is SecurityIdentifier userSid)
                             {
-                                SecurityIdentifier userSid = new(inetContainerItem.userSid);
-                                if (userSid.IsValidTargetType(typeof(NTAccount)))
-                                {
-                                    userAccountType = (NTAccount)userSid.Translate(typeof(NTAccount));
-                                }
+                                IdentityReferenceCollection identityReferenceCollection = [userSid];
+                                IdentityReferenceCollection translated = identityReferenceCollection.Translate(typeof(NTAccount), false);
+                                userName = translated[0] is NTAccount account ? account.Value : NotAvailableString;
                             }
                         }
                         catch (Exception e)
@@ -412,21 +410,26 @@ namespace PowerToolbox.Views.Pages
                         }
 
                         string logoFullPath = GetLogoInfo(inetContainerItem.workingDirectory);
-                        if (Advapi32Library.ConvertSidToStringSid(inetContainerItem.appContainerSid, out string appContainerStringSid))
+                        if (inetContainerItem.appContainerSid != IntPtr.Zero)
                         {
-                            loopbackList.Add(new()
+                            SecurityIdentifier appContainerSidIdentifier = GetSecurityIdentifier(inetContainerItem.appContainerSid);
+
+                            if (appContainerSidIdentifier is not null)
                             {
-                                AppContainerName = string.IsNullOrEmpty(inetContainerItem.appContainerName) ? NotAvailableString : inetContainerItem.appContainerName,
-                                AppContainerSID = appContainerStringSid,
-                                DisplayName = string.IsNullOrEmpty(Convert.ToString(displayNameBuilder)) ? NotAvailableString : Convert.ToString(displayNameBuilder),
-                                Description = string.IsNullOrEmpty(Convert.ToString(descriptionBuilder)) ? NotAvailableString : Convert.ToString(descriptionBuilder),
-                                WorkingDirectory = string.IsNullOrEmpty(inetContainerItem.workingDirectory) ? NotAvailableString : inetContainerItem.workingDirectory,
-                                PackageFullName = string.IsNullOrEmpty(inetContainerItem.packageFullName) ? NotAvailableString : inetContainerItem.packageFullName,
-                                PackageIconUri = Uri.TryCreate(logoFullPath, UriKind.Absolute, out Uri uri) ? uri : null,
-                                AppBinariesPath = stringBinaries is not null ? string.Concat(stringBinaries) : NotAvailableString,
-                                AppContainerUserName = userAccountType is not null ? Convert.ToString(userAccountType) : NotAvailableString,
-                                IsOldChecked = isLoopbackEnabled
-                            });
+                                loopbackList.Add(new()
+                                {
+                                    AppContainerName = string.IsNullOrEmpty(inetContainerItem.appContainerName) ? NotAvailableString : inetContainerItem.appContainerName,
+                                    AppContainerSID = appContainerSidIdentifier is not null ? appContainerSidIdentifier.Value : NotAvailableString,
+                                    DisplayName = string.IsNullOrEmpty(Convert.ToString(displayNameBuilder)) ? NotAvailableString : Convert.ToString(displayNameBuilder),
+                                    Description = string.IsNullOrEmpty(Convert.ToString(descriptionBuilder)) ? NotAvailableString : Convert.ToString(descriptionBuilder),
+                                    WorkingDirectory = string.IsNullOrEmpty(inetContainerItem.workingDirectory) ? NotAvailableString : inetContainerItem.workingDirectory,
+                                    PackageFullName = string.IsNullOrEmpty(inetContainerItem.packageFullName) ? NotAvailableString : inetContainerItem.packageFullName,
+                                    PackageIconUri = Uri.TryCreate(logoFullPath, UriKind.Absolute, out Uri uri) ? uri : null,
+                                    AppBinariesPath = stringBinaries is not null ? string.Concat(stringBinaries) : NotAvailableString,
+                                    AppContainerUserName = userName,
+                                    IsOldChecked = isLoopbackEnabled
+                                });
+                            }
                         }
                     }
                     catch (Exception e)
@@ -524,7 +527,7 @@ namespace PowerToolbox.Views.Pages
                         return false;
                     }
 
-                    if (Equals(new SecurityIdentifier(sidItem.Sid), new SecurityIdentifier(appContainerSid)))
+                    if (Equals(GetSecurityIdentifier(sidItem.Sid), GetSecurityIdentifier(appContainerSid)))
                     {
                         return true;
                     }
@@ -682,6 +685,33 @@ namespace PowerToolbox.Views.Pages
                     LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(LoopbackManagerPage), nameof(LearnLoopback), 1, e);
                 }
             });
+        }
+
+        /// <summary>
+        /// 从有效的原生 SID 指针读取安全标识符。
+        /// </summary>
+        private static SecurityIdentifier GetSecurityIdentifier(nint sid)
+        {
+            if (sid is 0)
+            {
+                return null;
+            }
+
+            byte revision = Marshal.ReadByte(sid, 0);
+
+            if (revision is not 1)
+            {
+                return null;
+            }
+
+            byte subAuthorityCount = Marshal.ReadByte(sid, 1);
+
+            if (subAuthorityCount > 15)
+            {
+                return null;
+            }
+
+            return new SecurityIdentifier(sid);
         }
 
         /// <summary>
