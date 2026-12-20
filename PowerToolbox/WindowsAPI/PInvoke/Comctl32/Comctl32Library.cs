@@ -45,6 +45,6 @@ namespace PowerToolbox.WindowsAPI.PInvoke.Comctl32
         /// <returns>如果成功删除子类回调，则为 TRUE;否则为 FALSE。</returns>
         [DllImport(Comctl32, CharSet = CharSet.Unicode, EntryPoint = "RemoveWindowSubclass", PreserveSig = true, SetLastError = false)]
         [return: MarshalAs(UnmanagedType.Bool)]
-        internal static extern bool RemoveWindowSubclass(nint hWnd, SUBCLASSPROC pfnSubclass, uint uIdSubclass);
+        internal static extern bool RemoveWindowSubclass(nint hWnd, SUBCLASSPROC pfnSubclass, nuint uIdSubclass);
     }
 }
