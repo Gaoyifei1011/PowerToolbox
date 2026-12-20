@@ -37,7 +37,6 @@
     <WindowsAppSDKDeploymentManagerInitialize>false</WindowsAppSDKDeploymentManagerInitialize>
     <WindowsAppSDKSingleFileVerifyConfiguration>false</WindowsAppSDKSingleFileVerifyConfiguration>
     <WindowsAppSDKVerifyCsWinRtVersions>false</WindowsAppSDKVerifyCsWinRtVersions>
-    <Win32Resource>PowerToolbox.res</Win32Resource>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Platform)'=='x86'">

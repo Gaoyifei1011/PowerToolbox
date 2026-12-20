@@ -188,7 +188,7 @@ namespace PowerToolbox.Views.Windows
             simulateUpdateTimer.Start();
             _blockAllKeys = blockAllKeys;
             _afterSimulateOperation = AfterSimulateOperationCollection.FirstOrDefault(item => string.Equals(item, afterSimulateOperation));
-            (Content as WindowsAPI.ComTypes.IUIElementProtected).ProtectedCursor = InputDesktopResourceCursor.CreateFromModule("PowerToolbox.exe", 101);
+            (Content as WindowsAPI.ComTypes.IUIElementProtected).ProtectedCursor = TransparentCursorHelper.Create();
             int exStyle = GetWindowLongAuto((nint)appWindow.Id.Value, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE);
             SetWindowLongAuto((nint)appWindow.Id.Value, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE, exStyle & ~0x00040000 | 0x00000080);
             SystemSleepHelper.PreventForCurrentThread();

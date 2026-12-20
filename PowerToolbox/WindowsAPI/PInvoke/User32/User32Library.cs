@@ -37,6 +37,29 @@ namespace PowerToolbox.WindowsAPI.PInvoke.User32
         internal static extern bool ChangeWindowMessageFilter(WindowMessage message, MSGFLT dwFlag);
 
         /// <summary>
+        /// 若要在运行时创建彩色游标，可以使用 CreateIconIndirect 函数，该函数基于 ICONINFO 结构的内容创建游标。
+        /// </summary>
+        /// <param name="hInst">创建游标的应用程序的当前实例的句柄。</param>
+        /// <param name="xHotSpot">光标热点的水平位置。</param>
+        /// <param name="yHotSpot">光标热点的垂直位置。</param>
+        /// <param name="nWidth">光标的宽度（以像素为单位）。</param>
+        /// <param name="nHeight">光标的高度（以像素为单位）。</param>
+        /// <param name="pvANDPlane">包含游标 AND 掩码的位值的字节数组，如单色位图所示。 请参阅备注。</param>
+        /// <param name="pvXORPlane">包含游标 XOR 掩码的位值的字节数组，如单色位图所示。 请参阅备注。</param>
+        /// <returns>如果函数成功，则返回值是游标的句柄。如果函数失败，则返回值 NULL。</returns>
+        [DllImport(User32, CharSet = CharSet.Unicode, EntryPoint = "CreateCursor", PreserveSig = true, SetLastError = false)]
+        internal static extern nint CreateCursor(nint hInst, int xHotSpot, int yHotSpot, int nWidth, int nHeight, [In] byte[] pvANDPlane, [In] byte[] pvXORPlane);
+
+        /// <summary>
+        /// 销毁游标并释放游标占用的任何内存。 请勿使用此函数销毁共享游标。
+        /// </summary>
+        /// <param name="hCursor">要销毁的游标的句柄。 光标不得处于使用中。</param>
+        /// <returns>如果该函数成功，则返回值为非零值。如果函数失败，则返回值为零。 要获得更多的错误信息，请调用 GetLastError。</returns>
+        [DllImport(User32, CharSet = CharSet.Unicode, EntryPoint = "DestroyCursor", PreserveSig = true, SetLastError = false)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        internal static extern bool DestroyCursor(nint hCursor);
+
+        /// <summary>
         /// EnumDisplayMonitors 函数枚举显示监视器 (包括与镜像驱动程序关联的不可见伪监视器) ，这些监视器与指定剪裁矩形的交集与设备上下文的可见区域相交而形成的区域相交。 EnumDisplayMonitors 为枚举的每个监视器调用一次应用程序定义的 MonitorEnumProc 回调函数。 请注意， GetSystemMetrics (SM_CMONITORS) 仅对显示监视器进行计数。
         /// </summary>
         /// <param name="hdc">
