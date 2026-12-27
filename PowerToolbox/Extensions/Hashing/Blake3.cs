@@ -39,11 +39,8 @@ namespace PowerToolbox.Extensions.Hashing
             KeyValue = key;
         }
 
-        public override byte[] Hash
-        {
-            get { return HashFinal(); }
-        }
-
+        // 使用基类 Hash 属性读取已完成的摘要。重新调用 HashFinal 会对重置后的空消息再次计算，
+        // 导致 TransformFinalBlock 后的 Hash 与一次性 ComputeHash 不一致。
         internal new int HashSize
         {
             get { return HashSizeValue; }

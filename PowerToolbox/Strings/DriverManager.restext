@@ -42,6 +42,7 @@ Refresh=Refresh
 RemoveTask=Remove task
 RestartPC=The computer will restart in two minutes, please save your personal files before restarting
 RunAsAdministrator=Run as administrator
+SelectFile=Select file
 SelectAll=Select all
 SelectNone=Select none
 SelectOldDriver=Select old driver

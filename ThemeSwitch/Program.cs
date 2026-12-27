@@ -27,7 +27,7 @@ namespace ThemeSwitch
         private static readonly System.Timers.Timer timer = new()
         {
             Interval = 10000,
-            Enabled = true
+            Enabled = false
         };
 
         internal static ManualResetEvent ManualResetEvent { get; set; }
@@ -49,43 +49,25 @@ namespace ThemeSwitch
                 return;
             }
 
-            Mutex mutex = new(true, nameof(ThemeSwitch), out bool createdNew);
+            using Mutex mutex = new(true, nameof(ThemeSwitch), out bool createdNew);
 
-            if (createdNew)
+            // 将命名互斥体保留到主线程退出，避免等待期间被提前回收导致第二个后台进程启动。
+            if (!createdNew)
             {
-                InitializeProgramResources();
-                AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
-
-                if (AutoThemeSwitchService.AutoThemeSwitchEnable)
-                {
-                    if (ManualResetEvent is null)
-                    {
-                        timer.Elapsed += OnElapsed;
-                        if (!timer.Enabled)
-                        {
-                            timer.Start();
-                        }
-                        ManualResetEvent = new(false);
-                        ManualResetEvent.WaitOne();
-                        ManualResetEvent.Dispose();
-                        ManualResetEvent = null;
-                    }
-                    else
-                    {
-                        mutex.Dispose();
-                        return;
-                    }
-                }
-                else
-                {
-                    mutex.Dispose();
-                    return;
-                }
-            }
-            else
-            {
-                mutex.Dispose();
                 return;
+            }
+            InitializeProgramResources();
+            AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
+            if (AutoThemeSwitchService.AutoThemeSwitchEnable)
+            {
+                ManualResetEvent = new(false);
+                timer.Elapsed += OnElapsed;
+                timer.Start();
+                ManualResetEvent.WaitOne();
+                timer.Stop();
+                timer.Elapsed -= OnElapsed;
+                ManualResetEvent.Dispose();
+                ManualResetEvent = null;
             }
         }
 
@@ -102,6 +84,29 @@ namespace ThemeSwitch
         /// </summary>
         private static async void OnElapsed(object sender, ElapsedEventArgs args)
         {
+            // 上一次定位或广播超过定时间隔时跳过本轮，不让两个回调同时修改设置。
+            if (Interlocked.Exchange(ref updating, 1) is not 0)
+            {
+                return;
+            }
+            try
+            {
+                await UpdateThemeAsync();
+            }
+            catch (Exception e)
+            {
+                LogService.WriteLog(TraceEventType.Error, nameof(ThemeSwitch), nameof(Program), nameof(OnElapsed), 1, e);
+            }
+            finally
+            {
+                Interlocked.Exchange(ref updating, 0);
+            }
+        }
+
+        private static int updating;
+
+        private static async Task UpdateThemeAsync()
+        {
             AutoThemeSwitchService.InitializeOrUpdateAutoThemeSwitch();
 
             // 已启用自动切换主题
@@ -116,7 +121,7 @@ namespace ThemeSwitch
                         await UnInitializeDeviceServiceAsync();
                     }
 
-                    TimeSpan currentTime = new(DateTimeOffset.Now.Hour, DateTimeOffset.Now.Minute, 0);
+                    TimeSpan currentTime = DateTimeOffset.Now.TimeOfDay;
 
                     // 自动切换系统主题
                     if (AutoThemeSwitchService.AutoSwitchSystemTheme)
@@ -135,168 +140,7 @@ namespace ThemeSwitch
                 {
                     if (DevicePositionService.IsInitialized)
                     {
-                        if (DevicePositionService.IsLoaded)
-                        {
-                            TimeSpan currentTime = new(DateTimeOffset.Now.Hour, DateTimeOffset.Now.Minute, 0);
-                            SunTimes sunTime = SunRiseSetHelper.CalculateSunriseSunset(DevicePositionService.Latitude, DevicePositionService.Longitude, DateTimeOffset.Now.Year, DateTimeOffset.Now.Month, DateTimeOffset.Now.Day);
-
-                            // 正常地区时间
-                            if (sunTime.HasSunset && sunTime.HasSunrise)
-                            {
-                                TimeSpan standardSunriseTime = new(sunTime.SunriseHour, sunTime.SunriseMinute, 0);
-                                TimeSpan standardSunsetTime = new(sunTime.SunsetHour, sunTime.SunsetMinute, 0);
-                                TimeSpan calculatedSunriseTime = standardSunriseTime + TimeSpan.FromMinutes(AutoThemeSwitchService.SunriseOffset);
-                                TimeSpan calculatedSunsetTime = standardSunsetTime + TimeSpan.FromMinutes(AutoThemeSwitchService.SunsetOffset);
-                                TimeSpan sunriseTime = new(calculatedSunriseTime.Hours, calculatedSunriseTime.Minutes, 0);
-                                TimeSpan sunsetTime = new(calculatedSunsetTime.Hours, calculatedSunsetTime.Minutes, 0);
-
-                                // 其他地区时间
-                                if (sunriseTime < sunsetTime)
-                                {
-                                    // 自动切换系统主题
-                                    if (AutoThemeSwitchService.AutoSwitchSystemTheme)
-                                    {
-                                        SetSystemTheme(currentTime, sunriseTime, sunsetTime, AutoThemeSwitchService.IsShowColorInDarkTheme);
-                                    }
-
-                                    // 自动切换应用主题
-                                    if (AutoThemeSwitchService.AutoSwitchAppTheme)
-                                    {
-                                        SetAppTheme(currentTime, sunriseTime, sunsetTime);
-                                    }
-                                }
-                                else
-                                {
-                                    // 自动切换系统主题
-                                    if (AutoThemeSwitchService.AutoSwitchSystemTheme)
-                                    {
-                                        SetSystemTheme(currentTime, standardSunriseTime, standardSunsetTime, AutoThemeSwitchService.IsShowColorInDarkTheme);
-                                    }
-
-                                    // 自动切换应用主题
-                                    if (AutoThemeSwitchService.AutoSwitchAppTheme)
-                                    {
-                                        SetAppTheme(currentTime, standardSunriseTime, standardSunsetTime);
-                                    }
-                                }
-                            }
-                            // 极地地区时间
-                            else
-                            {
-                                // 北半球极地时间
-                                if (DevicePositionService.Latitude > 0)
-                                {
-                                    // 北极极昼
-                                    if (sunTime.IsPolarDay)
-                                    {
-                                        bool isModified = false;
-
-                                        // 自动切换系统主题
-                                        if (AutoThemeSwitchService.AutoSwitchSystemTheme && SetSystemLightTheme())
-                                        {
-                                            isModified = true;
-                                        }
-
-                                        // 自动切换应用主题
-                                        if (AutoThemeSwitchService.AutoSwitchAppTheme && SetAppLightTheme())
-                                        {
-                                            isModified = true;
-                                        }
-
-                                        if (isModified)
-                                        {
-                                            User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
-                                        }
-                                    }
-                                    // 北极极夜
-                                    else
-                                    {
-                                        bool isModified = false;
-
-                                        // 自动切换系统主题
-                                        if (AutoThemeSwitchService.AutoSwitchSystemTheme && SetSystemDarkTheme(AutoThemeSwitchService.IsShowColorInDarkTheme))
-                                        {
-                                            isModified = true;
-                                        }
-
-                                        // 自动切换应用主题
-                                        if (AutoThemeSwitchService.AutoSwitchAppTheme && SetAppDarkTheme())
-                                        {
-                                            isModified = true;
-                                        }
-
-                                        if (isModified)
-                                        {
-                                            User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
-                                        }
-                                    }
-                                }
-                                // 南半球极地时间
-                                else
-                                {
-                                    // 南极极昼
-                                    if (sunTime.IsPolarDay)
-                                    {
-                                        bool isModified = false;
-
-                                        // 自动切换系统主题
-                                        if (AutoThemeSwitchService.AutoSwitchSystemTheme && SetSystemLightTheme())
-                                        {
-                                            isModified = true;
-                                        }
-
-                                        // 自动切换应用主题
-                                        if (AutoThemeSwitchService.AutoSwitchAppTheme && SetAppLightTheme())
-                                        {
-                                            isModified = true;
-                                        }
-
-                                        if (isModified)
-                                        {
-                                            User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
-                                        }
-                                    }
-                                    // 南极极夜
-                                    else
-                                    {
-                                        bool isModified = false;
-
-                                        // 自动切换系统主题
-                                        if (AutoThemeSwitchService.AutoSwitchSystemTheme && SetSystemDarkTheme(AutoThemeSwitchService.IsShowColorInDarkTheme))
-                                        {
-                                            isModified = true;
-                                        }
-
-                                        // 自动切换应用主题
-                                        if (AutoThemeSwitchService.AutoSwitchAppTheme && SetAppDarkTheme())
-                                        {
-                                            isModified = true;
-                                        }
-
-                                        if (isModified)
-                                        {
-                                            User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        else
-                        {
-                            TimeSpan currentTime = new(DateTimeOffset.Now.Hour, DateTimeOffset.Now.Minute, 0);
-
-                            // 自动切换系统主题
-                            if (AutoThemeSwitchService.AutoSwitchSystemTheme)
-                            {
-                                SetSystemTheme(currentTime, AutoThemeSwitchService.SystemThemeLightTime, AutoThemeSwitchService.SystemThemeDarkTime, AutoThemeSwitchService.IsShowColorInDarkTheme);
-                            }
-
-                            // 自动切换应用主题
-                            if (AutoThemeSwitchService.AutoSwitchAppTheme)
-                            {
-                                SetAppTheme(currentTime, AutoThemeSwitchService.AppThemeLightTime, AutoThemeSwitchService.AppThemeDarkTime);
-                            }
-                        }
+                        ApplySolarTheme();
                     }
                     else
                     {
@@ -321,7 +165,7 @@ namespace ThemeSwitch
 
                             if (isModified)
                             {
-                                User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
+                                SendThemeChangeNotification();
                             }
                         }
                         else
@@ -330,7 +174,7 @@ namespace ThemeSwitch
 
                             if (isModified)
                             {
-                                User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
+                                SendThemeChangeNotification();
                             }
                         }
 
@@ -343,7 +187,7 @@ namespace ThemeSwitch
 
                                 if (isModified)
                                 {
-                                    User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
+                                    SendThemeChangeNotification();
                                 }
                             }
                             else
@@ -352,7 +196,7 @@ namespace ThemeSwitch
 
                                 if (isModified)
                                 {
-                                    User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
+                                    SendThemeChangeNotification();
                                 }
                             }
                         }
@@ -361,6 +205,7 @@ namespace ThemeSwitch
             }
             else
             {
+                timer.Stop();
                 ManualResetEvent?.Set();
             }
         }
@@ -375,112 +220,103 @@ namespace ThemeSwitch
         }
 
         /// <summary>
-        /// 设置系统主题
+        /// 浅色时间段采用左闭右开区间，开始那一分钟立即生效，结束时立即切换深色。
+        /// 跨午夜时取两段的并集。两时刻相同时保留原先全天浅色的行为。
         /// </summary>
+        private static bool IsLightTime(TimeSpan currentTime, TimeSpan lightTime, TimeSpan darkTime)
+        {
+            return lightTime < darkTime
+                ? currentTime >= lightTime && currentTime < darkTime
+                : currentTime >= lightTime || currentTime < darkTime;
+        }
+
         private static void SetSystemTheme(TimeSpan currentTime, TimeSpan lightTime, TimeSpan darkTime, bool isShowColorInDarkTheme)
         {
-            // 白天时间小于夜间时间
-            if (lightTime < darkTime)
+            bool changed = IsLightTime(currentTime, lightTime, darkTime) ? SetSystemLightTheme() : SetSystemDarkTheme(isShowColorInDarkTheme);
+            if (changed)
             {
-                // 介于白天时间和夜间时间，切换浅色主题
-                if (currentTime > lightTime && currentTime < darkTime)
-                {
-                    bool isModified = SetSystemLightTheme();
-
-                    if (isModified)
-                    {
-                        User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
-                    }
-                }
-                // 切换深色主题
-                else
-                {
-                    bool isModified = SetSystemDarkTheme(isShowColorInDarkTheme);
-
-                    if (isModified)
-                    {
-                        User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
-                    }
-                }
+                SendThemeChangeNotification();
             }
-            // 白天时间大于夜间时间
-            else
+        }
+
+        private static void SetAppTheme(TimeSpan currentTime, TimeSpan lightTime, TimeSpan darkTime)
+        {
+            bool changed = IsLightTime(currentTime, lightTime, darkTime) ? SetAppLightTheme() : SetAppDarkTheme();
+            if (changed)
             {
-                // 介于白天时间和夜间时间，切换深色主题
-                if (currentTime > darkTime && currentTime < lightTime)
-                {
-                    bool isModified = SetSystemDarkTheme(isShowColorInDarkTheme);
+                SendThemeChangeNotification();
+            }
+        }
 
-                    if (isModified)
-                    {
-                        User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
-                    }
-                }
-                // 切换浅色主题
-                else
-                {
-                    bool isModified = SetSystemLightTheme();
-
-                    if (isModified)
-                    {
-                        User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
-                    }
-                }
+        private static void SendThemeChangeNotification()
+        {
+            // 消息参数只用于本次同步广播，超时或异常也应释放分配的非托管内存。
+            nint parameter = Marshal.StringToHGlobalUni("ImmersiveColorSet");
+            try
+            {
+                User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, parameter, SMTO.SMTO_ABORTIFHUNG, 50, out _);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(parameter);
             }
         }
 
         /// <summary>
-        /// 设置应用主题
+        /// 定时轮询与定位回调使用同一套规则，避免刚定位成功的结果被下一次轮询覆盖。
         /// </summary>
-        private static void SetAppTheme(TimeSpan currentTime, TimeSpan lightTime, TimeSpan darkTime)
+        private static void ApplySolarTheme()
         {
-            // 白天时间小于夜间时间
-            if (lightTime < darkTime)
+            DateTime now = DateTime.Now;
+            TimeSpan currentTime = now.TimeOfDay;
+            // 未取得位置或当天只有一个日出、日落事件时，沿用用户设置的固定时间。
+            TimeSpan systemLight = AutoThemeSwitchService.SystemThemeLightTime;
+            TimeSpan systemDark = AutoThemeSwitchService.SystemThemeDarkTime;
+            TimeSpan appLight = AutoThemeSwitchService.AppThemeLightTime;
+            TimeSpan appDark = AutoThemeSwitchService.AppThemeDarkTime;
+            if (DevicePositionService.IsLoaded)
             {
-                // 介于白天时间和夜间时间，切换浅色主题
-                if (currentTime > lightTime && currentTime < darkTime)
+                SunTimes sun = SunRiseSetHelper.CalculateSunriseSunset(DevicePositionService.Latitude,
+                    DevicePositionService.Longitude, now.Year, now.Month, now.Day);
+                if (sun.HasSunrise && sun.HasSunset)
                 {
-                    bool isModified = SetAppLightTheme();
-
-                    if (isModified)
-                    {
-                        User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
-                    }
+                    TimeSpan sunrise = new(sun.SunriseHour, sun.SunriseMinute, 0);
+                    TimeSpan sunset = new(sun.SunsetHour, sun.SunsetMinute, 0);
+                    TimeSpan light = sunrise + TimeSpan.FromMinutes(AutoThemeSwitchService.SunriseOffset);
+                    TimeSpan dark = sunset + TimeSpan.FromMinutes(AutoThemeSwitchService.SunsetOffset);
+                    // 与设置页的预览一致。偏移超出当天或使顺序颠倒时回退到未偏移的时刻。
+                    bool valid = light >= TimeSpan.Zero && dark < TimeSpan.FromDays(1) && light < dark;
+                    systemLight = appLight = valid ? light : sunrise;
+                    systemDark = appDark = valid ? dark : sunset;
                 }
-                // 切换深色主题
-                else
+                else if (!sun.HasSunrise && !sun.HasSunset && (sun.IsPolarDay || sun.IsPolarNight))
                 {
-                    bool isModified = SetAppDarkTheme();
-
-                    if (isModified)
+                    // 极昼、极夜已由日照算法按实际纬度判定，两半球都直接使用判定结果。
+                    bool changed = false;
+                    if (AutoThemeSwitchService.AutoSwitchSystemTheme)
                     {
-                        User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
+                        changed = sun.IsPolarDay ? SetSystemLightTheme() : SetSystemDarkTheme(AutoThemeSwitchService.IsShowColorInDarkTheme);
                     }
+                    if (AutoThemeSwitchService.AutoSwitchAppTheme)
+                    {
+                        // 不能用短路或跳过第二次设置，两个主题都变更后只广播一次。
+                        changed |= sun.IsPolarDay ? SetAppLightTheme() : SetAppDarkTheme();
+                    }
+                    if (changed)
+                    {
+                        SendThemeChangeNotification();
+                    }
+                    return;
                 }
             }
-            // 白天时间大于夜间时间
-            else
+
+            if (AutoThemeSwitchService.AutoSwitchSystemTheme)
             {
-                // 介于白天时间和夜间时间，切换深色主题
-                if (currentTime > darkTime && currentTime < lightTime)
-                {
-                    bool isModified = SetAppDarkTheme();
-
-                    if (isModified)
-                    {
-                        User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
-                    }
-                }
-                // 切换浅色主题
-                else
-                {
-                    bool isModified = SetAppLightTheme();
-
-                    if (isModified)
-                    {
-                        User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
-                    }
-                }
+                SetSystemTheme(currentTime, systemLight, systemDark, AutoThemeSwitchService.IsShowColorInDarkTheme);
+            }
+            if (AutoThemeSwitchService.AutoSwitchAppTheme)
+            {
+                SetAppTheme(currentTime, appLight, appDark);
             }
         }
 
@@ -571,8 +407,10 @@ namespace ThemeSwitch
                 {
                     if (!DevicePositionService.IsInitialized)
                     {
-                        DevicePositionService.Initialize();
+                        // 先订阅再启动，避免错过首次同步通知，也避免启动重试后重复订阅。
+                        DevicePositionService.StatusOrPositionChanged -= OnStatusOrPositionChanged;
                         DevicePositionService.StatusOrPositionChanged += OnStatusOrPositionChanged;
+                        DevicePositionService.Initialize();
                     }
                 }
                 catch (Exception e)
@@ -607,157 +445,17 @@ namespace ThemeSwitch
         /// <summary>
         /// 位置或状态发生变化后触发的事件
         /// </summary>
-        private static async void OnStatusOrPositionChanged()
+        private static void OnStatusOrPositionChanged()
         {
-            switch (DevicePositionService.GeoPositionStatus)
+            // 延迟送达的事件不应覆盖用户刚切换的固定时间或夜间模式设置。
+            if (!AutoThemeSwitchService.AutoThemeSwitchEnable ||
+                !Equals(AutoThemeSwitchService.AutoThemeSwitchType, AutoThemeSwitchService.AutoThemeSwitchTypeCollection[1]))
             {
-                case GeoPositionStatus.Ready:
-                    {
-                        TimeSpan currentTime = new(DateTimeOffset.Now.Hour, DateTimeOffset.Now.Minute, 0);
-                        SunTimes sunTime = SunRiseSetHelper.CalculateSunriseSunset(DevicePositionService.Latitude, DevicePositionService.Longitude, DateTimeOffset.Now.Year, DateTimeOffset.Now.Month, DateTimeOffset.Now.Day);
-
-                        // 正常地区时间
-                        if (!sunTime.IsPolarDay && !sunTime.IsPolarNight)
-                        {
-                            TimeSpan standardSunriseTime = new(sunTime.SunriseHour, sunTime.SunriseMinute, 0);
-                            TimeSpan standardSunsetTime = new(sunTime.SunsetHour, sunTime.SunsetMinute, 0);
-                            TimeSpan calculatedSunriseTime = standardSunriseTime + TimeSpan.FromMinutes(AutoThemeSwitchService.SunriseOffset);
-                            TimeSpan calculatedSunsetTime = standardSunsetTime + TimeSpan.FromMinutes(AutoThemeSwitchService.SunsetOffset);
-                            TimeSpan sunriseTime = new(calculatedSunriseTime.Hours, calculatedSunriseTime.Minutes, 0);
-                            TimeSpan sunsetTime = new(calculatedSunsetTime.Hours, calculatedSunsetTime.Minutes, 0);
-
-                            // 其他地区时间
-                            if (sunriseTime < sunsetTime)
-                            {
-                                // 自动切换系统主题
-                                if (AutoThemeSwitchService.AutoSwitchSystemTheme)
-                                {
-                                    SetSystemTheme(currentTime, sunriseTime, sunsetTime, AutoThemeSwitchService.IsShowColorInDarkTheme);
-                                }
-
-                                // 自动切换应用主题
-                                if (AutoThemeSwitchService.AutoSwitchAppTheme)
-                                {
-                                    SetAppTheme(currentTime, sunriseTime, sunsetTime);
-                                }
-                            }
-                            else
-                            {
-                                // 自动切换系统主题
-                                if (AutoThemeSwitchService.AutoSwitchSystemTheme)
-                                {
-                                    SetSystemTheme(currentTime, standardSunriseTime, standardSunsetTime, AutoThemeSwitchService.IsShowColorInDarkTheme);
-                                }
-
-                                // 自动切换应用主题
-                                if (AutoThemeSwitchService.AutoSwitchAppTheme)
-                                {
-                                    SetAppTheme(currentTime, standardSunriseTime, standardSunsetTime);
-                                }
-                            }
-                        }
-                        // 极地地区时间
-                        else
-                        {
-                            // 北半球极地时间
-                            if (DevicePositionService.Latitude > 0)
-                            {
-                                // 北极极昼
-                                if (sunTime.IsPolarDay)
-                                {
-                                    bool isModified = false;
-
-                                    // 自动切换系统主题
-                                    if (AutoThemeSwitchService.AutoSwitchSystemTheme && SetSystemLightTheme())
-                                    {
-                                        isModified = true;
-                                    }
-
-                                    // 自动切换应用主题
-                                    if (AutoThemeSwitchService.AutoSwitchAppTheme && SetAppLightTheme())
-                                    {
-                                        isModified = true;
-                                    }
-
-                                    if (isModified)
-                                    {
-                                        User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
-                                    }
-                                }
-                                // 北极极夜
-                                else
-                                {
-                                    bool isModified = false;
-
-                                    // 自动切换系统主题
-                                    if (AutoThemeSwitchService.AutoSwitchSystemTheme && SetSystemDarkTheme(AutoThemeSwitchService.IsShowColorInDarkTheme))
-                                    {
-                                        isModified = true;
-                                    }
-
-                                    // 自动切换应用主题
-                                    if (AutoThemeSwitchService.AutoSwitchAppTheme && SetAppDarkTheme())
-                                    {
-                                        isModified = true;
-                                    }
-
-                                    if (isModified)
-                                    {
-                                        User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
-                                    }
-                                }
-                            }
-                            // 南半球极地时间
-                            else
-                            {
-                                // 南极极昼
-                                if (sunTime.IsPolarDay)
-                                {
-                                    bool isModified = false;
-
-                                    // 自动切换系统主题
-                                    if (AutoThemeSwitchService.AutoSwitchSystemTheme && SetSystemLightTheme())
-                                    {
-                                        isModified = true;
-                                    }
-
-                                    // 自动切换应用主题
-                                    if (AutoThemeSwitchService.AutoSwitchAppTheme && SetAppLightTheme())
-                                    {
-                                        isModified = true;
-                                    }
-
-                                    if (isModified)
-                                    {
-                                        User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
-                                    }
-                                }
-                                // 南极极夜
-                                else
-                                {
-                                    bool isModified = false;
-
-                                    // 自动切换系统主题
-                                    if (AutoThemeSwitchService.AutoSwitchSystemTheme && SetSystemDarkTheme(AutoThemeSwitchService.IsShowColorInDarkTheme))
-                                    {
-                                        isModified = true;
-                                    }
-
-                                    // 自动切换应用主题
-                                    if (AutoThemeSwitchService.AutoSwitchAppTheme && SetAppDarkTheme())
-                                    {
-                                        isModified = true;
-                                    }
-
-                                    if (isModified)
-                                    {
-                                        User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
-                                    }
-                                }
-                            }
-                        }
-                        break;
-                    }
+                return;
+            }
+            if (DevicePositionService.GeoPositionStatus is GeoPositionStatus.Ready)
+            {
+                ApplySolarTheme();
             }
 
             // 如果定位服务被禁用，直接卸载当前服务，并使用固定时间段数据
@@ -765,7 +463,7 @@ namespace ThemeSwitch
             {
                 try
                 {
-                    TimeSpan currentTime = new(DateTimeOffset.Now.Hour, DateTimeOffset.Now.Minute, 0);
+                    TimeSpan currentTime = DateTimeOffset.Now.TimeOfDay;
 
                     // 自动切换系统主题
                     if (AutoThemeSwitchService.AutoSwitchSystemTheme)
@@ -815,8 +513,7 @@ namespace ThemeSwitch
             {
                 return false;
             }
-            byte[] byteData = (byte[])data;
-            return byteData.Length > 24 && byteData[23] is 0x10 && byteData[24] is 0x00;
+            return data is byte[] byteData && byteData.Length > 24 && byteData[23] is 0x10 && byteData[24] is 0x00;
         }
     }
 }

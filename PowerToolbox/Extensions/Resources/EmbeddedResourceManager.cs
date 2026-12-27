@@ -20,9 +20,11 @@ namespace PowerToolbox.Extensions.Resources
         {
             lock (syncRoot)
             {
-                string cultureName = culture.Name.ToLowerInvariant();
                 while (true)
                 {
+                    // 每轮必须从当前文化重新生成键。以 zh-CN 为例，找不到精确匹配时需要继续
+                    // 检查 zh-Hans、zh 和无区域资源，不能始终重复查找最初的 zh-cn。
+                    string cultureName = culture.Name.ToLowerInvariant();
                     if (resourceSetDict.TryGetValue(cultureName, out ResourceSet resourceSet))
                     {
                         return resourceSet;
@@ -33,9 +35,12 @@ namespace PowerToolbox.Extensions.Resources
                         string resourceName = string.IsNullOrEmpty(cultureName) ? baseName + ".resources" : baseName + "." + cultureName + ".resources";
                         if (assembly.GetManifestResourceStream(resourceName) is Stream stream)
                         {
-                            resourceSet = new ResourceSet(stream);
+                            // 构造 ResourceSet 会读取资源集合，解析异常时也必须释放原始清单流。
+                            using (stream)
+                            {
+                                resourceSet = new ResourceSet(stream);
+                            }
                             resourceSetDict[cultureName] = resourceSet;
-                            stream.Dispose();
                             return resourceSet;
                         }
                     }

@@ -24,7 +24,8 @@ namespace PowerToolbox.Extensions.Hashing
         private int _RemainingLength;
         private long _TotalLength = 0;
         private int _CurrentIndex;
-        private byte[] _CurrentArray;
+        // 保存不足一个分组的尾部数据，不能持有调用方之后会复用的读取缓冲区。
+        private readonly byte[] _CurrentArray = new byte[16];
 
         /// <summary>
         /// 获取或设置 xxHash32 算法使用的种子值
@@ -110,6 +111,11 @@ namespace PowerToolbox.Extensions.Hashing
         /// </summary>
         public override void Initialize()
         {
+            // 显式重置长度与游标，允许中途取消后重新开始，空流也不沿用上一条消息的尾部。
+            _TotalLength = 0;
+            _CurrentIndex = 0;
+            _RemainingLength = 0;
+            State = 0;
             _ACC32_1 = _Seed32 + PRIME32_1 + PRIME32_2;
             _ACC32_2 = _Seed32 + PRIME32_2;
             _ACC32_3 = _Seed32 + 0;
@@ -124,40 +130,53 @@ namespace PowerToolbox.Extensions.Hashing
         /// <param name="cbSize">字节数组中用作数据的字节数</param>
         protected override void HashCore(byte[] array, int ibStart, int cbSize)
         {
-            if (array is null)
+            // cbSize 是本次输入的字节数，ibStart 是偏移量，不能再从长度中减去偏移量。
+            if (array is null || ibStart < 0 || cbSize < 0 || cbSize > array.Length - ibStart)
             {
-                return;
+                throw new ArgumentOutOfRangeException(nameof(cbSize));
             }
-
-            if (State is not 1)
-            {
-                State = 1;
-            }
-
-            int size = cbSize - ibStart;
-            _RemainingLength = size & 15;
-            if (cbSize >= 16)
-            {
-                int limit = size - _RemainingLength;
-                do
-                {
-                    _ACC32_1 = Round32(_ACC32_1, FuncGetLittleEndianUInt32(array, ibStart));
-                    ibStart += 4;
-                    _ACC32_2 = Round32(_ACC32_2, FuncGetLittleEndianUInt32(array, ibStart));
-                    ibStart += 4;
-                    _ACC32_3 = Round32(_ACC32_3, FuncGetLittleEndianUInt32(array, ibStart));
-                    ibStart += 4;
-                    _ACC32_4 = Round32(_ACC32_4, FuncGetLittleEndianUInt32(array, ibStart));
-                    ibStart += 4;
-                } while (ibStart < limit);
-            }
+            State = 1;
             _TotalLength += cbSize;
 
-            if (_RemainingLength is not 0)
+            // 先补齐上一批剩下的分组。短读或 TransformBlock 的边界不一定按 16 字节对齐。
+            if (_RemainingLength > 0)
             {
-                _CurrentArray = array;
-                _CurrentIndex = ibStart;
+                int take = Math.Min(16 - _RemainingLength, cbSize);
+                Buffer.BlockCopy(array, ibStart, _CurrentArray, _RemainingLength, take);
+                _RemainingLength += take;
+                ibStart += take;
+                cbSize -= take;
+                if (_RemainingLength < 16)
+                {
+                    return;
+                }
+                ProcessStripe(_CurrentArray, 0);
+                _RemainingLength = 0;
             }
+
+            // 完整分组直接在输入数组中处理，最后仅复制不足一组的部分，额外空间固定。
+            while (cbSize >= 16)
+            {
+                ProcessStripe(array, ibStart);
+                ibStart += 16;
+                cbSize -= 16;
+            }
+            if (cbSize > 0)
+            {
+                Buffer.BlockCopy(array, ibStart, _CurrentArray, 0, cbSize);
+                _RemainingLength = cbSize;
+            }
+        }
+
+        private void ProcessStripe(byte[] array, int ibStart)
+        {
+            _ACC32_1 = Round32(_ACC32_1, FuncGetLittleEndianUInt32(array, ibStart));
+            ibStart += 4;
+            _ACC32_2 = Round32(_ACC32_2, FuncGetLittleEndianUInt32(array, ibStart));
+            ibStart += 4;
+            _ACC32_3 = Round32(_ACC32_3, FuncGetLittleEndianUInt32(array, ibStart));
+            ibStart += 4;
+            _ACC32_4 = Round32(_ACC32_4, FuncGetLittleEndianUInt32(array, ibStart));
         }
 
         /// <summary>
@@ -201,7 +220,7 @@ namespace PowerToolbox.Extensions.Hashing
             _Hash32 = (_Hash32 ^ (_Hash32 >> 13)) * PRIME32_3;
             _Hash32 ^= _Hash32 >> 16;
 
-            _TotalLength = State = 0;
+            _TotalLength = _CurrentIndex = _RemainingLength = State = 0;
             result = FuncGetFinalHashUInt32(_Hash32);
         }
 

@@ -1090,6 +1090,9 @@ namespace PowerToolbox.Views.Pages
                 return;
             }
 
+            // 固定本次操作的输出选项，异步处理期间改变控件不能把结果写到另一个路径。
+            bool saveToFile = SaveEncryptedDataToLocalFile;
+            string outputPath = SaveEncryptedFilePath;
             // 加密内容
             IsEncrypting = true;
             ResultSeverity = InfoBarSeverity.Informational;
@@ -1114,36 +1117,41 @@ namespace PowerToolbox.Views.Pages
             // 加密成功
             else
             {
+                // 1024 字符只决定界面预览方式。大结果也必须优先写入用户指定的位置。
+                IsLargeContent = encryptedData.Length > 1024;
+                EncryptResult = IsLargeContent ? LargeContentString : encryptedData;
+
                 bool isSavedToSelectedFile = false;
                 bool isSavedToTempFile = false;
                 Exception exception = null;
-                if (encryptedData.Length > 1024)
+                if (saveToFile)
                 {
-                    EncryptResult = LargeContentString;
-                    IsLargeContent = true;
-                    encryptedLocalFile = await GetTempFileNameAsync();
-                    await SaveEncryptedDataAsync(encryptedLocalFile, encryptedData);
+                    encryptedLocalFile = outputPath;
+                    (isSavedToSelectedFile, exception) = await SaveEncryptedDataAsync(encryptedLocalFile, encryptedData);
                 }
-                else
+
+                // 仅当指定位置失败或内容不能直接预览时才需要临时文件。
+                // 保留最初的写入异常，临时文件保存成功不能覆盖用户选择路径的错误原因。
+                if (!isSavedToSelectedFile && (saveToFile || IsLargeContent))
                 {
-                    EncryptResult = encryptedData;
-                    IsLargeContent = false;
-                    if (SaveEncryptedDataToLocalFile)
+                    encryptedLocalFile = await GetTempFileNameAsync();
+                    (bool saved, Exception tempError) = await SaveEncryptedDataAsync(encryptedLocalFile, encryptedData);
+                    isSavedToTempFile = saved;
+                    exception ??= tempError;
+                    if (!saveToFile && !saved)
                     {
-                        encryptedLocalFile = SaveEncryptedFilePath;
-                        (isSavedToSelectedFile, exception) = await SaveEncryptedDataAsync(SaveEncryptedFilePath, encryptedData);
-                        if (!isSavedToSelectedFile)
-                        {
-                            encryptedLocalFile = await GetTempFileNameAsync();
-                            (isSavedToTempFile, exception) = await SaveEncryptedDataAsync(encryptedLocalFile, encryptedData);
-                        }
+                        ResultSeverity = InfoBarSeverity.Error;
+                        ResultMessage = selectedEncryptIndex is 0 ? FileEncryptedDataSaveFailedString : ContentEncryptedDataSaveFailedString;
+                        EncryptFailedInformation = exception?.Message ?? UnknownErrorString;
+                        IsEncrypting = false;
+                        return;
                     }
                 }
 
                 // 显示加密结果
                 if (selectedEncryptIndex is 0)
                 {
-                    if (SaveEncryptedDataToLocalFile)
+                    if (saveToFile)
                     {
                         if (isSavedToSelectedFile)
                         {
@@ -1167,7 +1175,7 @@ namespace PowerToolbox.Views.Pages
                 }
                 else if (selectedEncryptIndex is 1)
                 {
-                    if (SaveEncryptedDataToLocalFile)
+                    if (saveToFile)
                     {
                         if (isSavedToSelectedFile)
                         {
@@ -1199,7 +1207,8 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void OnViewLocalFileClicked(Hyperlink sender, HyperlinkClickEventArgs args)
         {
-            ViewLocalFile(encryptedLocalFile);
+            // 大结果也可能保存到用户自定扩展名的文件，只在资源管理器定位，避免执行文件。
+            OpenSaveEncryptedFilePath(encryptedLocalFile);
         }
 
         #endregion 第四部分：挂载事件处理
@@ -1996,13 +2005,15 @@ namespace PowerToolbox.Views.Pages
                 string encryptedData = string.Empty;
                 Exception encryptException = null;
 
+                // 密钥、初始向量及偏移量均取自本次操作的参数。异步工作线程不回读界面。
+                // 算法、转换器和流按创建顺序的逆序释放，异常路径也能关闭文件和托管资源。
                 switch (dataEncryptType)
                 {
                     case DataEncryptType.AES:
                         {
                             try
                             {
-                                Aes aes = Aes.Create();
+                                using Aes aes = Aes.Create();
                                 if (!string.IsNullOrEmpty(encryptKeyText) && !string.IsNullOrEmpty(encryptKeyStringType))
                                 {
                                     if (Equals(encryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2029,14 +2040,13 @@ namespace PowerToolbox.Views.Pages
 
                                 aes.Mode = encryptedBlockCipherMode;
                                 aes.Padding = paddingMode;
-                                ICryptoTransform cryptoTransform = aes.CreateEncryptor(aes.Key, aes.IV);
-                                MemoryStream memoryStream = new();
-                                CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
-                                if (selectedEncryptIndex is 0 && !string.IsNullOrEmpty(encryptFile) && File.Exists(encryptFile))
+                                using ICryptoTransform cryptoTransform = aes.CreateEncryptor(aes.Key, aes.IV);
+                                using MemoryStream memoryStream = new();
+                                using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                if (selectedEncryptIndex is 0)
                                 {
-                                    FileStream fileStream = File.OpenRead(encryptFile);
+                                    using FileStream fileStream = File.OpenRead(encryptFile);
                                     fileStream.CopyTo(cryptoStream);
-                                    fileStream.Dispose();
                                 }
                                 else if (selectedEncryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
                                 {
@@ -2045,9 +2055,6 @@ namespace PowerToolbox.Views.Pages
                                     cryptoStream.FlushFinalBlock();
                                 }
                                 encryptedData = Convert.ToBase64String(memoryStream.ToArray());
-                                cryptoStream.Dispose();
-                                memoryStream.Dispose();
-                                cryptoTransform.Dispose();
                             }
                             catch (Exception e)
                             {
@@ -2103,12 +2110,10 @@ namespace PowerToolbox.Views.Pages
                                 }
 
                                 byte[] data = null;
-                                if (selectedEncryptIndex is 0 && !string.IsNullOrEmpty(encryptFile) && File.Exists(encryptFile))
+                                if (selectedEncryptIndex is 0)
                                 {
-                                    FileStream fileStream = File.OpenRead(encryptFile);
-                                    data = new byte[(int)fileStream.Length];
-                                    fileStream.Read(data, 0, data.Length);
-                                    fileStream.Dispose();
+                                    // 一次 Read 不保证填满数组。由 BCL 完整读取并负责关闭文件。
+                                    data = File.ReadAllBytes(encryptFile);
                                 }
                                 else if (selectedEncryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
                                 {
@@ -2131,7 +2136,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                DES des = DES.Create();
+                                using DES des = DES.Create();
                                 if (!string.IsNullOrEmpty(encryptKeyText) && !string.IsNullOrEmpty(encryptKeyStringType))
                                 {
                                     if (Equals(encryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2158,14 +2163,13 @@ namespace PowerToolbox.Views.Pages
 
                                 des.Mode = encryptedBlockCipherMode;
                                 des.Padding = paddingMode;
-                                ICryptoTransform cryptoTransform = des.CreateEncryptor(des.Key, des.IV);
-                                MemoryStream memoryStream = new();
-                                CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
-                                if (selectedEncryptIndex is 0 && !string.IsNullOrEmpty(encryptFile) && File.Exists(encryptFile))
+                                using ICryptoTransform cryptoTransform = des.CreateEncryptor(des.Key, des.IV);
+                                using MemoryStream memoryStream = new();
+                                using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                if (selectedEncryptIndex is 0)
                                 {
-                                    FileStream fileStream = File.OpenRead(encryptFile);
+                                    using FileStream fileStream = File.OpenRead(encryptFile);
                                     fileStream.CopyTo(cryptoStream);
-                                    fileStream.Dispose();
                                 }
                                 else if (selectedEncryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
                                 {
@@ -2174,9 +2178,6 @@ namespace PowerToolbox.Views.Pages
                                     cryptoStream.FlushFinalBlock();
                                 }
                                 encryptedData = Convert.ToBase64String(memoryStream.ToArray());
-                                cryptoStream.Dispose();
-                                memoryStream.Dispose();
-                                cryptoTransform.Dispose();
                             }
                             catch (Exception e)
                             {
@@ -2204,7 +2205,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                Rabbit rabbit = new();
+                                using Rabbit rabbit = new();
                                 if (!string.IsNullOrEmpty(encryptKeyText) && !string.IsNullOrEmpty(encryptKeyStringType))
                                 {
                                     if (Equals(encryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2231,14 +2232,13 @@ namespace PowerToolbox.Views.Pages
 
                                 rabbit.Mode = CipherMode.CBC;
                                 rabbit.Padding = paddingMode;
-                                ICryptoTransform cryptoTransform = rabbit.CreateEncryptor(rabbit.Key, rabbit.IV);
-                                MemoryStream memoryStream = new();
-                                CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
-                                if (selectedEncryptIndex is 0 && !string.IsNullOrEmpty(encryptFile) && File.Exists(encryptFile))
+                                using ICryptoTransform cryptoTransform = rabbit.CreateEncryptor(rabbit.Key, rabbit.IV);
+                                using MemoryStream memoryStream = new();
+                                using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                if (selectedEncryptIndex is 0)
                                 {
-                                    FileStream fileStream = File.OpenRead(encryptFile);
+                                    using FileStream fileStream = File.OpenRead(encryptFile);
                                     fileStream.CopyTo(cryptoStream);
-                                    fileStream.Dispose();
                                 }
                                 else if (selectedEncryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
                                 {
@@ -2247,9 +2247,6 @@ namespace PowerToolbox.Views.Pages
                                     cryptoStream.FlushFinalBlock();
                                 }
                                 encryptedData = Convert.ToBase64String(memoryStream.ToArray());
-                                cryptoStream.Dispose();
-                                memoryStream.Dispose();
-                                cryptoTransform.Dispose();
                             }
                             catch (Exception e)
                             {
@@ -2262,7 +2259,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                RC2 rc2 = RC2.Create();
+                                using RC2 rc2 = RC2.Create();
                                 if (!string.IsNullOrEmpty(encryptKeyText) && !string.IsNullOrEmpty(encryptKeyStringType))
                                 {
                                     if (Equals(encryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2289,14 +2286,13 @@ namespace PowerToolbox.Views.Pages
 
                                 rc2.Mode = encryptedBlockCipherMode;
                                 rc2.Padding = paddingMode;
-                                ICryptoTransform cryptoTransform = rc2.CreateEncryptor(rc2.Key, rc2.IV);
-                                MemoryStream memoryStream = new();
-                                CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
-                                if (selectedEncryptIndex is 0 && !string.IsNullOrEmpty(encryptFile) && File.Exists(encryptFile))
+                                using ICryptoTransform cryptoTransform = rc2.CreateEncryptor(rc2.Key, rc2.IV);
+                                using MemoryStream memoryStream = new();
+                                using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                if (selectedEncryptIndex is 0)
                                 {
-                                    FileStream fileStream = File.OpenRead(encryptFile);
+                                    using FileStream fileStream = File.OpenRead(encryptFile);
                                     fileStream.CopyTo(cryptoStream);
-                                    fileStream.Dispose();
                                 }
                                 else if (selectedEncryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
                                 {
@@ -2305,9 +2301,6 @@ namespace PowerToolbox.Views.Pages
                                     cryptoStream.FlushFinalBlock();
                                 }
                                 encryptedData = Convert.ToBase64String(memoryStream.ToArray());
-                                cryptoStream.Dispose();
-                                memoryStream.Dispose();
-                                cryptoTransform.Dispose();
                             }
                             catch (Exception e)
                             {
@@ -2320,7 +2313,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                RC4 rc4 = RC4.Create();
+                                using RC4 rc4 = RC4.Create();
                                 if (!string.IsNullOrEmpty(encryptKeyText) && !string.IsNullOrEmpty(encryptKeyStringType))
                                 {
                                     if (Equals(encryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2335,14 +2328,13 @@ namespace PowerToolbox.Views.Pages
 
                                 rc4.Mode = encryptedBlockCipherMode;
                                 rc4.Padding = paddingMode;
-                                ICryptoTransform cryptoTransform = rc4.CreateEncryptor(rc4.Key, rc4.IV);
-                                MemoryStream memoryStream = new();
-                                CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
-                                if (selectedEncryptIndex is 0 && !string.IsNullOrEmpty(encryptFile) && File.Exists(encryptFile))
+                                using ICryptoTransform cryptoTransform = rc4.CreateEncryptor(rc4.Key, rc4.IV);
+                                using MemoryStream memoryStream = new();
+                                using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                if (selectedEncryptIndex is 0)
                                 {
-                                    FileStream fileStream = File.OpenRead(encryptFile);
+                                    using FileStream fileStream = File.OpenRead(encryptFile);
                                     fileStream.CopyTo(cryptoStream);
-                                    fileStream.Dispose();
                                 }
                                 else if (selectedEncryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
                                 {
@@ -2351,9 +2343,6 @@ namespace PowerToolbox.Views.Pages
                                     cryptoStream.FlushFinalBlock();
                                 }
                                 encryptedData = Convert.ToBase64String(memoryStream.ToArray());
-                                cryptoStream.Dispose();
-                                memoryStream.Dispose();
-                                cryptoTransform.Dispose();
                             }
                             catch (Exception e)
                             {
@@ -2366,7 +2355,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                RC5 rc5 = new();
+                                using RC5 rc5 = new();
                                 if (!string.IsNullOrEmpty(encryptKeyText) && !string.IsNullOrEmpty(encryptKeyStringType))
                                 {
                                     if (Equals(encryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2393,14 +2382,13 @@ namespace PowerToolbox.Views.Pages
 
                                 rc5.Mode = encryptedBlockCipherMode;
                                 rc5.Padding = paddingMode;
-                                ICryptoTransform cryptoTransform = rc5.CreateEncryptor(rc5.Key, rc5.IV);
-                                MemoryStream memoryStream = new();
-                                CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
-                                if (selectedEncryptIndex is 0 && !string.IsNullOrEmpty(encryptFile) && File.Exists(encryptFile))
+                                using ICryptoTransform cryptoTransform = rc5.CreateEncryptor(rc5.Key, rc5.IV);
+                                using MemoryStream memoryStream = new();
+                                using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                if (selectedEncryptIndex is 0)
                                 {
-                                    FileStream fileStream = File.OpenRead(encryptFile);
+                                    using FileStream fileStream = File.OpenRead(encryptFile);
                                     fileStream.CopyTo(cryptoStream);
-                                    fileStream.Dispose();
                                 }
                                 else if (selectedEncryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
                                 {
@@ -2409,9 +2397,6 @@ namespace PowerToolbox.Views.Pages
                                     cryptoStream.FlushFinalBlock();
                                 }
                                 encryptedData = Convert.ToBase64String(memoryStream.ToArray());
-                                cryptoStream.Dispose();
-                                memoryStream.Dispose();
-                                cryptoTransform.Dispose();
                             }
                             catch (Exception e)
                             {
@@ -2424,7 +2409,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                RC6 rc6 = new();
+                                using RC6 rc6 = new();
                                 if (!string.IsNullOrEmpty(encryptKeyText) && !string.IsNullOrEmpty(encryptKeyStringType))
                                 {
                                     if (Equals(encryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2451,14 +2436,13 @@ namespace PowerToolbox.Views.Pages
 
                                 rc6.Mode = encryptedBlockCipherMode;
                                 rc6.Padding = paddingMode;
-                                ICryptoTransform cryptoTransform = rc6.CreateEncryptor(rc6.Key, rc6.IV);
-                                MemoryStream memoryStream = new();
-                                CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
-                                if (selectedEncryptIndex is 0 && !string.IsNullOrEmpty(encryptFile) && File.Exists(encryptFile))
+                                using ICryptoTransform cryptoTransform = rc6.CreateEncryptor(rc6.Key, rc6.IV);
+                                using MemoryStream memoryStream = new();
+                                using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                if (selectedEncryptIndex is 0)
                                 {
-                                    FileStream fileStream = File.OpenRead(encryptFile);
+                                    using FileStream fileStream = File.OpenRead(encryptFile);
                                     fileStream.CopyTo(cryptoStream);
-                                    fileStream.Dispose();
                                 }
                                 else if (selectedEncryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
                                 {
@@ -2467,9 +2451,6 @@ namespace PowerToolbox.Views.Pages
                                     cryptoStream.FlushFinalBlock();
                                 }
                                 encryptedData = Convert.ToBase64String(memoryStream.ToArray());
-                                cryptoStream.Dispose();
-                                memoryStream.Dispose();
-                                cryptoTransform.Dispose();
                             }
                             catch (Exception e)
                             {
@@ -2482,7 +2463,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                Rijndael rijndael = Rijndael.Create();
+                                using Rijndael rijndael = Rijndael.Create();
                                 if (!string.IsNullOrEmpty(encryptKeyText) && !string.IsNullOrEmpty(encryptKeyStringType))
                                 {
                                     if (Equals(encryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2509,14 +2490,13 @@ namespace PowerToolbox.Views.Pages
 
                                 rijndael.Mode = encryptedBlockCipherMode;
                                 rijndael.Padding = paddingMode;
-                                ICryptoTransform cryptoTransform = rijndael.CreateEncryptor(rijndael.Key, rijndael.IV);
-                                MemoryStream memoryStream = new();
-                                CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
-                                if (selectedEncryptIndex is 0 && !string.IsNullOrEmpty(encryptFile) && File.Exists(encryptFile))
+                                using ICryptoTransform cryptoTransform = rijndael.CreateEncryptor(rijndael.Key, rijndael.IV);
+                                using MemoryStream memoryStream = new();
+                                using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                if (selectedEncryptIndex is 0)
                                 {
-                                    FileStream fileStream = File.OpenRead(encryptFile);
+                                    using FileStream fileStream = File.OpenRead(encryptFile);
                                     fileStream.CopyTo(cryptoStream);
-                                    fileStream.Dispose();
                                 }
                                 else if (selectedEncryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
                                 {
@@ -2525,9 +2505,6 @@ namespace PowerToolbox.Views.Pages
                                     cryptoStream.FlushFinalBlock();
                                 }
                                 encryptedData = Convert.ToBase64String(memoryStream.ToArray());
-                                cryptoStream.Dispose();
-                                memoryStream.Dispose();
-                                cryptoTransform.Dispose();
                             }
                             catch (Exception e)
                             {
@@ -2542,13 +2519,11 @@ namespace PowerToolbox.Views.Pages
                             {
                                 if (!string.IsNullOrEmpty(encryptPublicKeyText))
                                 {
-                                    RSA rsa = RSA.Create();
-                                    if (selectedEncryptIndex is 0 && !string.IsNullOrEmpty(encryptFile) && File.Exists(encryptFile))
+                                    using RSA rsa = RSA.Create();
+                                    if (selectedEncryptIndex is 0)
                                     {
-                                        FileStream fileStream = File.OpenRead(encryptFile);
-                                        byte[] data = new byte[(int)fileStream.Length];
-                                        fileStream.Read(data, 0, data.Length);
-                                        fileStream.Dispose();
+                                        // 单次 Read 可能短读，交由 BCL 读取完整输入。
+                                        byte[] data = File.ReadAllBytes(encryptFile);
                                         rsa.FromXmlString(encryptPublicKeyText);
                                         byte[] encryptedOutput = null;
                                         if (rsaEncryptionPaddingMode is RSAEncryptionPaddingMode.Pkcs1)
@@ -2584,7 +2559,6 @@ namespace PowerToolbox.Views.Pages
                                             encryptedData = Convert.ToBase64String(encryptedOutput);
                                         }
                                     }
-                                    rsa.Dispose();
                                 }
                             }
                             catch (Exception e)
@@ -2598,7 +2572,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                SM4 sm4 = new();
+                                using SM4 sm4 = new();
                                 if (!string.IsNullOrEmpty(encryptKeyText) && !string.IsNullOrEmpty(encryptKeyStringType))
                                 {
                                     if (Equals(encryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2625,14 +2599,13 @@ namespace PowerToolbox.Views.Pages
 
                                 sm4.Mode = encryptedBlockCipherMode;
                                 sm4.Padding = paddingMode;
-                                ICryptoTransform cryptoTransform = sm4.CreateEncryptor(sm4.Key, sm4.IV);
-                                MemoryStream memoryStream = new();
-                                CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
-                                if (selectedEncryptIndex is 0 && !string.IsNullOrEmpty(encryptFile) && File.Exists(encryptFile))
+                                using ICryptoTransform cryptoTransform = sm4.CreateEncryptor(sm4.Key, sm4.IV);
+                                using MemoryStream memoryStream = new();
+                                using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                if (selectedEncryptIndex is 0)
                                 {
-                                    FileStream fileStream = File.OpenRead(encryptFile);
+                                    using FileStream fileStream = File.OpenRead(encryptFile);
                                     fileStream.CopyTo(cryptoStream);
-                                    fileStream.Dispose();
                                 }
                                 else if (selectedEncryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
                                 {
@@ -2641,9 +2614,6 @@ namespace PowerToolbox.Views.Pages
                                     cryptoStream.FlushFinalBlock();
                                 }
                                 encryptedData = Convert.ToBase64String(memoryStream.ToArray());
-                                cryptoStream.Dispose();
-                                memoryStream.Dispose();
-                                cryptoTransform.Dispose();
                             }
                             catch (Exception e)
                             {
@@ -2656,7 +2626,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                TripleDES tripleDes = TripleDES.Create();
+                                using TripleDES tripleDes = TripleDES.Create();
                                 if (!string.IsNullOrEmpty(encryptKeyText) && !string.IsNullOrEmpty(encryptKeyStringType))
                                 {
                                     if (Equals(encryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2683,14 +2653,13 @@ namespace PowerToolbox.Views.Pages
 
                                 tripleDes.Mode = encryptedBlockCipherMode;
                                 tripleDes.Padding = paddingMode;
-                                ICryptoTransform cryptoTransform = tripleDes.CreateEncryptor(tripleDes.Key, tripleDes.IV);
-                                MemoryStream memoryStream = new();
-                                CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
-                                if (selectedEncryptIndex is 0 && !string.IsNullOrEmpty(encryptFile) && File.Exists(encryptFile))
+                                using ICryptoTransform cryptoTransform = tripleDes.CreateEncryptor(tripleDes.Key, tripleDes.IV);
+                                using MemoryStream memoryStream = new();
+                                using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                if (selectedEncryptIndex is 0)
                                 {
-                                    FileStream fileStream = File.OpenRead(encryptFile);
+                                    using FileStream fileStream = File.OpenRead(encryptFile);
                                     fileStream.CopyTo(cryptoStream);
-                                    fileStream.Dispose();
                                 }
                                 else if (selectedEncryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
                                 {
@@ -2699,9 +2668,6 @@ namespace PowerToolbox.Views.Pages
                                     cryptoStream.FlushFinalBlock();
                                 }
                                 encryptedData = Convert.ToBase64String(memoryStream.ToArray());
-                                cryptoStream.Dispose();
-                                memoryStream.Dispose();
-                                cryptoTransform.Dispose();
                             }
                             catch (Exception e)
                             {
@@ -3246,7 +3212,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private async Task<(bool, Exception)> SaveEncryptedDataAsync(string localFile, string encryptedData)
         {
-            if (string.IsNullOrEmpty(encryptedData))
+            if (encryptedData is null)
             {
                 return default;
             }
@@ -3272,32 +3238,6 @@ namespace PowerToolbox.Views.Pages
                 }
 
                 return ValueTuple.Create(isSaved, exception);
-            });
-        }
-
-        /// <summary>
-        /// 查看加密后的本地文件
-        /// </summary>
-        private void ViewLocalFile(string encryptedFile)
-        {
-            if (string.IsNullOrEmpty(encryptedFile))
-            {
-                return;
-            }
-
-            Task.Run(() =>
-            {
-                try
-                {
-                    if (File.Exists(encryptedFile))
-                    {
-                        Process.Start(encryptedFile);
-                    }
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataEncryptPage), nameof(ViewLocalFile), 1, e);
-                }
             });
         }
 

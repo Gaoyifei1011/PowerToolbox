@@ -120,6 +120,8 @@ namespace PowerToolbox.Views.Pages
         private string selectedDecryptFile = string.Empty;
         private string inputtedDecryptContent = string.Empty;
         private string decryptedLocalFile = string.Empty;
+        private object pendingPreview;
+        private Encoding pendingEncoding;
 
         #endregion 第一部分：常量、资源与状态字段
 
@@ -1036,20 +1038,27 @@ namespace PowerToolbox.Views.Pages
             DecryptFailedInformation = string.Empty;
             DecryptResult = string.Empty;
             decryptedLocalFile = string.Empty;
+            pendingPreview = null;
+            pendingEncoding = null;
+            IsBinaryFile = false;
             IsLargeContent = false;
-            if (!DecryptCheck(selectedDecryptIndex, SelectedDataDecryptType, inputtedDecryptContent, selectedCipherMode, DecryptKeyText, DecryptPrivateKeyText, InitializationVectorText, selectedTextEncoding, selectedDecryptFile))
+            if (!DecryptCheck(selectedDecryptIndex, SelectedDataDecryptType, inputtedDecryptContent, selectedCipherMode, DecryptKeyText, DecryptPrivateKeyText, InitializationVectorText, selectedTextEncoding, selectedDecryptFile, ParseAsTextData))
             {
                 return;
             }
 
+            // 固定本次操作的输出选项，异步处理期间改变控件不能把结果写到另一个路径。
+            bool saveToFile = SaveDecryptedDataToLocalFile;
+            string outputPath = SaveDecryptedFilePath;
+            bool parseText = ParseAsTextData;
             // 解密内容
             IsDecrypting = true;
             ResultSeverity = InfoBarSeverity.Informational;
             ResultMessage = DecryptingString;
-            (object decryptedData, Exception decryptException) = await GetDecryptedDataAsync(SelectedDataDecryptType.DataDecryptType, selectedDecryptIndex, DecryptKeyText, InitializationVectorText, selectedDecryptKeyStringType, selectedInitializationVectorStringType, selectedCipherMode, selectedPaddingMode, DecryptPrivateKeyText, selectedRSADecryptionPaddingMode, inputtedDecryptContent, selectedTextEncoding, selectedDecryptFile);
+            (object decryptedData, Exception decryptException) = await GetDecryptedDataAsync(SelectedDataDecryptType.DataDecryptType, selectedDecryptIndex, DecryptKeyText, InitializationVectorText, selectedDecryptKeyStringType, selectedInitializationVectorStringType, selectedCipherMode, selectedPaddingMode, DecryptPrivateKeyText, selectedRSADecryptionPaddingMode, inputtedDecryptContent, selectedTextEncoding, selectedDecryptFile, Offset);
 
             // 解密失败
-            if (decryptException is not null)
+            if (decryptException is not null || decryptedData is null)
             {
                 ResultSeverity = InfoBarSeverity.Error;
                 if (selectedDecryptIndex is 0)
@@ -1061,110 +1070,62 @@ namespace PowerToolbox.Views.Pages
                     ResultMessage = ContentDecryptFailedString;
                 }
 
-                DecryptFailedInformation = !string.IsNullOrEmpty(decryptException.Message) ? decryptException.Message : UnknownErrorString;
+                DecryptFailedInformation = !string.IsNullOrEmpty(decryptException?.Message) ? decryptException.Message : UnknownErrorString;
             }
             // 解密成功
             else
             {
+                // 文本预览和保存共用同一份结果。空格、制表符和末尾换行都属于原始数据，
+                // 不能使用 TrimEnd。未要求按文本解析时直接保留字节数组。
+                object output = decryptedData;
+                try
+                {
+                    if (parseText && decryptedData is byte[] bytes)
+                    {
+                        output = selectedTextEncoding.GetString(bytes);
+                    }
+                }
+                catch (Exception e)
+                {
+                    LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataDecryptPage), nameof(OnStartDecryptClicked), 1, e);
+                    ResultSeverity = InfoBarSeverity.Error;
+                    ResultMessage = TextEncodingInvalidString;
+                    DecryptFailedInformation = e.Message;
+                    IsDecrypting = false;
+                    return;
+                }
+
+                IsBinaryFile = output is byte[];
+                IsLargeContent = output is string text && text.Length > 1024;
+                DecryptResult = IsBinaryFile ? BinaryFileString : IsLargeContent ? LargeContentString : (string)output;
+
                 bool isSavedToSelectedFile = false;
                 bool isSavedToTempFile = false;
                 Exception exception = null;
-
-                // 解密后的数据是字符串
-                if (decryptedData is string decryptedDataString)
+                if (saveToFile)
                 {
-                    string decryptedString = decryptedDataString.TrimEnd();
-
-                    // 解密后的字符串数据太长
-                    if (decryptedString.Length > 1024)
-                    {
-                        DecryptResult = LargeContentString;
-                        IsLargeContent = true;
-                        IsBinaryFile = false;
-                        decryptedLocalFile = await GetTempFileNameAsync();
-                        await SaveDecryptedDataAsync(decryptedLocalFile, decryptedString, selectedTextEncoding);
-                    }
-                    else
-                    {
-                        DecryptResult = decryptedString;
-                        IsLargeContent = false;
-                        IsBinaryFile = false;
-                        if (SaveDecryptedDataToLocalFile)
-                        {
-                            decryptedLocalFile = SaveDecryptedFilePath;
-                            (isSavedToSelectedFile, exception) = await SaveDecryptedDataAsync(decryptedLocalFile, decryptedString, selectedTextEncoding);
-                            if (!isSavedToSelectedFile)
-                            {
-                                decryptedLocalFile = await GetTempFileNameAsync();
-                                (isSavedToTempFile, exception) = await SaveDecryptedDataAsync(decryptedLocalFile, decryptedString, selectedTextEncoding);
-                            }
-                        }
-                    }
+                    decryptedLocalFile = outputPath;
+                    (isSavedToSelectedFile, exception) = await SaveDecryptedDataAsync(decryptedLocalFile, output, parseText ? selectedTextEncoding : null);
                 }
-                // 解密后的数据是字节数组
-                else if (decryptedData is byte[] decryptedDataBytes)
-                {
-                    // 以文本方式解析数据
-                    if (ParseAsTextData)
-                    {
-                        try
-                        {
-                            string decryptedString = selectedTextEncoding.GetString(decryptedDataBytes).TrimEnd();
 
-                            // 解密后的字符串数据太长
-                            if (decryptedString.Length > 1024)
-                            {
-                                DecryptResult = LargeContentString;
-                                IsLargeContent = true;
-                                IsBinaryFile = false;
-                                decryptedLocalFile = await GetTempFileNameAsync();
-                                await SaveDecryptedDataAsync(decryptedLocalFile, decryptedString, selectedTextEncoding);
-                            }
-                            else
-                            {
-                                DecryptResult = decryptedString;
-                                IsLargeContent = false;
-                                IsBinaryFile = false;
-                                if (SaveDecryptedDataToLocalFile)
-                                {
-                                    decryptedLocalFile = SaveDecryptedFilePath;
-                                    (isSavedToSelectedFile, exception) = await SaveDecryptedDataAsync(decryptedLocalFile, decryptedString, selectedTextEncoding);
-                                    if (!isSavedToSelectedFile)
-                                    {
-                                        decryptedLocalFile = await GetTempFileNameAsync();
-                                        (isSavedToTempFile, exception) = await SaveDecryptedDataAsync(decryptedLocalFile, decryptedString, selectedTextEncoding);
-                                    }
-                                }
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataDecryptPage), nameof(OnStartDecryptClicked), 1, e);
-                        }
-                    }
-                    // 以二进制方式解析数据
-                    else
-                    {
-                        DecryptResult = BinaryFileString;
-                        IsLargeContent = false;
-                        IsBinaryFile = true;
-                        if (SaveDecryptedDataToLocalFile)
-                        {
-                            decryptedLocalFile = SaveDecryptedFilePath;
-                            (isSavedToSelectedFile, exception) = await SaveDecryptedDataAsync(decryptedLocalFile, decryptedDataBytes, selectedTextEncoding);
-                            if (!isSavedToSelectedFile)
-                            {
-                                decryptedLocalFile = await GetTempFileNameAsync();
-                                (isSavedToTempFile, exception) = await SaveDecryptedDataAsync(decryptedLocalFile, decryptedDataBytes, selectedTextEncoding);
-                            }
-                        }
-                    }
+                // 有明确的保存请求且目标写入失败时沿用临时文件回退，保留首次失败原因。
+                if (saveToFile && !isSavedToSelectedFile)
+                {
+                    decryptedLocalFile = await GetTempFileNameAsync();
+                    (bool saved, Exception tempError) = await SaveDecryptedDataAsync(decryptedLocalFile, output, parseText ? selectedTextEncoding : null);
+                    isSavedToTempFile = saved;
+                    exception ??= tempError;
+                }
+                else if (!saveToFile && (IsLargeContent || IsBinaryFile))
+                {
+                    pendingPreview = output;
+                    pendingEncoding = parseText ? selectedTextEncoding : null;
                 }
 
                 // 显示解密结果
                 if (selectedDecryptIndex is 0)
                 {
-                    if (SaveDecryptedDataToLocalFile)
+                    if (saveToFile)
                     {
                         if (isSavedToSelectedFile)
                         {
@@ -1188,7 +1149,7 @@ namespace PowerToolbox.Views.Pages
                 }
                 else if (selectedDecryptIndex is 1)
                 {
-                    if (SaveDecryptedDataToLocalFile)
+                    if (saveToFile)
                     {
                         if (isSavedToSelectedFile)
                         {
@@ -1219,7 +1180,30 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private async void OnViewLocalFileClicked(Hyperlink sender, HyperlinkClickEventArgs args)
         {
-            ViewLocalFile(decryptedLocalFile);
+            // 二进制结果可能是可执行文件。查看时只定位到文件，避免直接运行解密内容。
+            if (pendingPreview is not null)
+            {
+                object preview = pendingPreview;
+                Encoding encoding = pendingEncoding;
+                string path = await GetTempFileNameAsync();
+                (bool saved, Exception error) = await SaveDecryptedDataAsync(path, preview, encoding);
+                if (!ReferenceEquals(preview, pendingPreview))
+                {
+                    // 写入期间已切换到新结果，不能用旧路径覆盖新状态。
+                    return;
+                }
+                if (!saved)
+                {
+                    ResultSeverity = InfoBarSeverity.Error;
+                    ResultMessage = selectedDecryptIndex is 0 ? FileDecryptedDataSaveFailedString : ContentDecryptedDataSaveFailedString;
+                    DecryptFailedInformation = error?.Message ?? UnknownErrorString;
+                    return;
+                }
+                decryptedLocalFile = path;
+                pendingPreview = null;
+                pendingEncoding = null;
+            }
+            OpenSaveDecryptedFilePath(decryptedLocalFile);
         }
 
         #endregion 第四部分：挂载事件处理
@@ -1732,20 +1716,22 @@ namespace PowerToolbox.Views.Pages
         /// <summary>
         /// 获取解密后的数据
         /// </summary>
-        private async Task<(object, Exception)> GetDecryptedDataAsync(DataDecryptType dataDecryptType, int selectedDecryptIndex, string decryptKeyText, string initializationVectorText, string decryptKeyStringType, string initializationVectorStringType, CipherMode decryptedBlockCipherMode, PaddingMode paddingMode, string decryptPrivateKeyText, RSAEncryptionPaddingMode rsaDecryptionPaddingMode, string contentData, Encoding textEncoding, string decryptFile)
+        private async Task<(object, Exception)> GetDecryptedDataAsync(DataDecryptType dataDecryptType, int selectedDecryptIndex, string decryptKeyText, string initializationVectorText, string decryptKeyStringType, string initializationVectorStringType, CipherMode decryptedBlockCipherMode, PaddingMode paddingMode, string decryptPrivateKeyText, RSAEncryptionPaddingMode rsaDecryptionPaddingMode, string contentData, Encoding textEncoding, string decryptFile, int offset)
         {
             return await Task.Run(() =>
             {
                 object decryptedData = null;
                 Exception decryptException = null;
 
+                // 密钥、初始向量及偏移量均取自本次操作的参数。异步工作线程不回读界面。
+                // 算法、转换器和流按创建顺序的逆序释放，异常路径也能关闭文件和托管资源。
                 switch (dataDecryptType)
                 {
                     case DataDecryptType.AES:
                         {
                             try
                             {
-                                Aes aes = Aes.Create();
+                                using Aes aes = Aes.Create();
                                 if (!string.IsNullOrEmpty(decryptKeyText) && !string.IsNullOrEmpty(decryptKeyStringType))
                                 {
                                     if (Equals(decryptKeyStringType, nameof(Encoding.UTF8)))
@@ -1762,31 +1748,31 @@ namespace PowerToolbox.Views.Pages
                                 {
                                     if (Equals(initializationVectorStringType, nameof(Encoding.UTF8)))
                                     {
-                                        aes.IV = Encoding.UTF8.GetBytes(InitializationVectorText);
+                                        aes.IV = Encoding.UTF8.GetBytes(initializationVectorText);
                                     }
                                     else if (Equals(initializationVectorStringType, "Base64"))
                                     {
-                                        aes.IV = Convert.FromBase64String(InitializationVectorText);
+                                        aes.IV = Convert.FromBase64String(initializationVectorText);
                                     }
                                 }
 
                                 aes.Mode = decryptedBlockCipherMode;
                                 aes.Padding = paddingMode;
                                 byte[] contentDataBytes = null;
-                                if (selectedDecryptIndex is 0 && !string.IsNullOrEmpty(decryptFile) && File.Exists(decryptFile))
+                                if (selectedDecryptIndex is 0)
                                 {
                                     contentDataBytes = Convert.FromBase64String(File.ReadAllText(decryptFile));
                                 }
-                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
+                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData))
                                 {
                                     contentDataBytes = Convert.FromBase64String(contentData);
                                 }
 
                                 if (contentDataBytes is not null)
                                 {
-                                    ICryptoTransform cryptoTransform = aes.CreateDecryptor(aes.Key, aes.IV);
-                                    MemoryStream memoryStream = new();
-                                    CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                    using ICryptoTransform cryptoTransform = aes.CreateDecryptor(aes.Key, aes.IV);
+                                    using MemoryStream memoryStream = new();
+                                    using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
                                     cryptoStream.Write(contentDataBytes, 0, contentDataBytes.Length);
                                     cryptoStream.FlushFinalBlock();
                                     decryptedData = memoryStream.ToArray();
@@ -1801,16 +1787,16 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.CaesarCipher:
                         {
-                            if (selectedDecryptIndex is 0)
-                            {
-                                contentData = File.ReadAllText(decryptFile);
-                            }
-
                             try
                             {
+                                // 文件可能在预检查后被删除，读取失败也应进入本算法的异常处理。
+                                if (selectedDecryptIndex is 0)
+                                {
+                                    contentData = File.ReadAllText(decryptFile);
+                                }
                                 if (!string.IsNullOrEmpty(contentData))
                                 {
-                                    decryptedData = CaesarCipher.CaesarDecrypt(contentData, Offset);
+                                    decryptedData = CaesarCipher.CaesarDecrypt(contentData, offset);
                                 }
                             }
                             catch (Exception e)
@@ -1842,20 +1828,20 @@ namespace PowerToolbox.Views.Pages
                                 {
                                     if (Equals(initializationVectorStringType, nameof(Encoding.UTF8)))
                                     {
-                                        decryptedIV = Encoding.UTF8.GetBytes(InitializationVectorText);
+                                        decryptedIV = Encoding.UTF8.GetBytes(initializationVectorText);
                                     }
                                     else if (Equals(initializationVectorStringType, "Base64"))
                                     {
-                                        decryptedIV = Convert.FromBase64String(InitializationVectorText);
+                                        decryptedIV = Convert.FromBase64String(initializationVectorText);
                                     }
                                 }
 
                                 byte[] data = null;
-                                if (selectedDecryptIndex is 0 && !string.IsNullOrEmpty(decryptFile) && File.Exists(decryptFile))
+                                if (selectedDecryptIndex is 0)
                                 {
                                     data = Convert.FromBase64String(File.ReadAllText(decryptFile));
                                 }
-                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
+                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData))
                                 {
                                     data = Convert.FromBase64String(contentData);
                                 }
@@ -1876,7 +1862,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                DES des = DES.Create();
+                                using DES des = DES.Create();
                                 if (!string.IsNullOrEmpty(decryptKeyText) && !string.IsNullOrEmpty(decryptKeyStringType))
                                 {
                                     if (Equals(decryptKeyStringType, nameof(Encoding.UTF8)))
@@ -1893,37 +1879,34 @@ namespace PowerToolbox.Views.Pages
                                 {
                                     if (Equals(initializationVectorStringType, nameof(Encoding.UTF8)))
                                     {
-                                        des.IV = Encoding.UTF8.GetBytes(InitializationVectorText);
+                                        des.IV = Encoding.UTF8.GetBytes(initializationVectorText);
                                     }
                                     else if (Equals(initializationVectorStringType, "Base64"))
                                     {
-                                        des.IV = Convert.FromBase64String(InitializationVectorText);
+                                        des.IV = Convert.FromBase64String(initializationVectorText);
                                     }
                                 }
 
                                 des.Mode = decryptedBlockCipherMode;
                                 des.Padding = paddingMode;
                                 byte[] contentDataBytes = null;
-                                if (selectedDecryptIndex is 0 && !string.IsNullOrEmpty(decryptFile) && File.Exists(decryptFile))
+                                if (selectedDecryptIndex is 0)
                                 {
                                     contentDataBytes = Convert.FromBase64String(File.ReadAllText(decryptFile));
                                 }
-                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
+                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData))
                                 {
                                     contentDataBytes = Convert.FromBase64String(contentData);
                                 }
 
                                 if (contentDataBytes is not null)
                                 {
-                                    ICryptoTransform cryptoTransform = des.CreateDecryptor(des.Key, des.IV);
-                                    MemoryStream memoryStream = new();
-                                    CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                    using ICryptoTransform cryptoTransform = des.CreateDecryptor(des.Key, des.IV);
+                                    using MemoryStream memoryStream = new();
+                                    using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
                                     cryptoStream.Write(contentDataBytes, 0, contentDataBytes.Length);
                                     cryptoStream.FlushFinalBlock();
                                     decryptedData = memoryStream.ToArray();
-                                    cryptoStream.Dispose();
-                                    memoryStream.Dispose();
-                                    cryptoTransform.Dispose();
                                 }
                             }
                             catch (Exception e)
@@ -1935,13 +1918,13 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.MorseCode:
                         {
-                            if (selectedDecryptIndex is 0)
-                            {
-                                contentData = File.ReadAllText(decryptFile);
-                            }
-
                             try
                             {
+                                // 文件可能在预检查后被删除，读取失败也应进入本算法的异常处理。
+                                if (selectedDecryptIndex is 0)
+                                {
+                                    contentData = File.ReadAllText(decryptFile);
+                                }
                                 if (!string.IsNullOrEmpty(contentData))
                                 {
                                     decryptedData = MorseCode.MorseDecode(contentData);
@@ -1958,7 +1941,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                Rabbit rabbit = new();
+                                using Rabbit rabbit = new();
                                 if (!string.IsNullOrEmpty(decryptKeyText) && !string.IsNullOrEmpty(decryptKeyStringType))
                                 {
                                     if (Equals(decryptKeyStringType, nameof(Encoding.UTF8)))
@@ -1975,37 +1958,34 @@ namespace PowerToolbox.Views.Pages
                                 {
                                     if (Equals(initializationVectorStringType, nameof(Encoding.UTF8)))
                                     {
-                                        rabbit.IV = Encoding.UTF8.GetBytes(InitializationVectorText);
+                                        rabbit.IV = Encoding.UTF8.GetBytes(initializationVectorText);
                                     }
                                     else if (Equals(initializationVectorStringType, "Base64"))
                                     {
-                                        rabbit.IV = Convert.FromBase64String(InitializationVectorText);
+                                        rabbit.IV = Convert.FromBase64String(initializationVectorText);
                                     }
                                 }
 
                                 rabbit.Mode = CipherMode.CBC;
                                 rabbit.Padding = paddingMode;
                                 byte[] contentDataBytes = null;
-                                if (selectedDecryptIndex is 0 && !string.IsNullOrEmpty(decryptFile) && File.Exists(decryptFile))
+                                if (selectedDecryptIndex is 0)
                                 {
                                     contentDataBytes = Convert.FromBase64String(File.ReadAllText(decryptFile));
                                 }
-                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
+                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData))
                                 {
                                     contentDataBytes = Convert.FromBase64String(contentData);
                                 }
 
                                 if (contentDataBytes is not null)
                                 {
-                                    ICryptoTransform cryptoTransform = rabbit.CreateDecryptor(rabbit.Key, rabbit.IV);
-                                    MemoryStream memoryStream = new();
-                                    CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                    using ICryptoTransform cryptoTransform = rabbit.CreateDecryptor(rabbit.Key, rabbit.IV);
+                                    using MemoryStream memoryStream = new();
+                                    using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
                                     cryptoStream.Write(contentDataBytes, 0, contentDataBytes.Length);
                                     cryptoStream.FlushFinalBlock();
                                     decryptedData = memoryStream.ToArray();
-                                    cryptoStream.Dispose();
-                                    memoryStream.Dispose();
-                                    cryptoTransform.Dispose();
                                 }
                             }
                             catch (Exception e)
@@ -2019,7 +1999,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                RC2 rc2 = RC2.Create();
+                                using RC2 rc2 = RC2.Create();
                                 if (!string.IsNullOrEmpty(decryptKeyText) && !string.IsNullOrEmpty(decryptKeyStringType))
                                 {
                                     if (Equals(decryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2036,37 +2016,34 @@ namespace PowerToolbox.Views.Pages
                                 {
                                     if (Equals(initializationVectorStringType, nameof(Encoding.UTF8)))
                                     {
-                                        rc2.IV = Encoding.UTF8.GetBytes(InitializationVectorText);
+                                        rc2.IV = Encoding.UTF8.GetBytes(initializationVectorText);
                                     }
                                     else if (Equals(initializationVectorStringType, "Base64"))
                                     {
-                                        rc2.IV = Convert.FromBase64String(InitializationVectorText);
+                                        rc2.IV = Convert.FromBase64String(initializationVectorText);
                                     }
                                 }
 
                                 rc2.Mode = decryptedBlockCipherMode;
                                 rc2.Padding = paddingMode;
                                 byte[] contentDataBytes = null;
-                                if (selectedDecryptIndex is 0 && !string.IsNullOrEmpty(decryptFile) && File.Exists(decryptFile))
+                                if (selectedDecryptIndex is 0)
                                 {
                                     contentDataBytes = Convert.FromBase64String(File.ReadAllText(decryptFile));
                                 }
-                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
+                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData))
                                 {
                                     contentDataBytes = Convert.FromBase64String(contentData);
                                 }
 
                                 if (contentDataBytes is not null)
                                 {
-                                    ICryptoTransform cryptoTransform = rc2.CreateDecryptor(rc2.Key, rc2.IV);
-                                    MemoryStream memoryStream = new();
-                                    CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                    using ICryptoTransform cryptoTransform = rc2.CreateDecryptor(rc2.Key, rc2.IV);
+                                    using MemoryStream memoryStream = new();
+                                    using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
                                     cryptoStream.Write(contentDataBytes, 0, contentDataBytes.Length);
                                     cryptoStream.FlushFinalBlock();
                                     decryptedData = memoryStream.ToArray();
-                                    cryptoStream.Dispose();
-                                    memoryStream.Dispose();
-                                    cryptoTransform.Dispose();
                                 }
                             }
                             catch (Exception e)
@@ -2080,7 +2057,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                RC4 rc4 = RC4.Create();
+                                using RC4 rc4 = RC4.Create();
                                 if (!string.IsNullOrEmpty(decryptKeyText) && !string.IsNullOrEmpty(decryptKeyStringType))
                                 {
                                     if (Equals(decryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2096,26 +2073,23 @@ namespace PowerToolbox.Views.Pages
                                 rc4.Mode = decryptedBlockCipherMode;
                                 rc4.Padding = paddingMode;
                                 byte[] contentDataBytes = null;
-                                if (selectedDecryptIndex is 0 && !string.IsNullOrEmpty(decryptFile) && File.Exists(decryptFile))
+                                if (selectedDecryptIndex is 0)
                                 {
                                     contentDataBytes = Convert.FromBase64String(File.ReadAllText(decryptFile));
                                 }
-                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
+                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData))
                                 {
                                     contentDataBytes = Convert.FromBase64String(contentData);
                                 }
 
                                 if (contentDataBytes is not null)
                                 {
-                                    ICryptoTransform cryptoTransform = rc4.CreateDecryptor(rc4.Key, rc4.IV);
-                                    MemoryStream memoryStream = new();
-                                    CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                    using ICryptoTransform cryptoTransform = rc4.CreateDecryptor(rc4.Key, rc4.IV);
+                                    using MemoryStream memoryStream = new();
+                                    using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
                                     cryptoStream.Write(contentDataBytes, 0, contentDataBytes.Length);
                                     cryptoStream.FlushFinalBlock();
                                     decryptedData = memoryStream.ToArray();
-                                    cryptoStream.Dispose();
-                                    memoryStream.Dispose();
-                                    cryptoTransform.Dispose();
                                 }
                             }
                             catch (Exception e)
@@ -2129,7 +2103,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                RC5 rc5 = new();
+                                using RC5 rc5 = new();
                                 if (!string.IsNullOrEmpty(decryptKeyText) && !string.IsNullOrEmpty(decryptKeyStringType))
                                 {
                                     if (Equals(decryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2146,37 +2120,34 @@ namespace PowerToolbox.Views.Pages
                                 {
                                     if (Equals(initializationVectorStringType, nameof(Encoding.UTF8)))
                                     {
-                                        rc5.IV = Encoding.UTF8.GetBytes(InitializationVectorText);
+                                        rc5.IV = Encoding.UTF8.GetBytes(initializationVectorText);
                                     }
                                     else if (Equals(initializationVectorStringType, "Base64"))
                                     {
-                                        rc5.IV = Convert.FromBase64String(InitializationVectorText);
+                                        rc5.IV = Convert.FromBase64String(initializationVectorText);
                                     }
                                 }
 
                                 rc5.Mode = decryptedBlockCipherMode;
                                 rc5.Padding = paddingMode;
                                 byte[] contentDataBytes = null;
-                                if (selectedDecryptIndex is 0 && !string.IsNullOrEmpty(decryptFile) && File.Exists(decryptFile))
+                                if (selectedDecryptIndex is 0)
                                 {
                                     contentDataBytes = Convert.FromBase64String(File.ReadAllText(decryptFile));
                                 }
-                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
+                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData))
                                 {
                                     contentDataBytes = Convert.FromBase64String(contentData);
                                 }
 
                                 if (contentDataBytes is not null)
                                 {
-                                    ICryptoTransform cryptoTransform = rc5.CreateDecryptor(rc5.Key, rc5.IV);
-                                    MemoryStream memoryStream = new();
-                                    CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                    using ICryptoTransform cryptoTransform = rc5.CreateDecryptor(rc5.Key, rc5.IV);
+                                    using MemoryStream memoryStream = new();
+                                    using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
                                     cryptoStream.Write(contentDataBytes, 0, contentDataBytes.Length);
                                     cryptoStream.FlushFinalBlock();
                                     decryptedData = memoryStream.ToArray();
-                                    cryptoStream.Dispose();
-                                    memoryStream.Dispose();
-                                    cryptoTransform.Dispose();
                                 }
                             }
                             catch (Exception e)
@@ -2190,7 +2161,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                RC6 rc6 = new();
+                                using RC6 rc6 = new();
                                 if (!string.IsNullOrEmpty(decryptKeyText) && !string.IsNullOrEmpty(decryptKeyStringType))
                                 {
                                     if (Equals(decryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2207,37 +2178,34 @@ namespace PowerToolbox.Views.Pages
                                 {
                                     if (Equals(initializationVectorStringType, nameof(Encoding.UTF8)))
                                     {
-                                        rc6.IV = Encoding.UTF8.GetBytes(InitializationVectorText);
+                                        rc6.IV = Encoding.UTF8.GetBytes(initializationVectorText);
                                     }
                                     else if (Equals(initializationVectorStringType, "Base64"))
                                     {
-                                        rc6.IV = Convert.FromBase64String(InitializationVectorText);
+                                        rc6.IV = Convert.FromBase64String(initializationVectorText);
                                     }
                                 }
 
                                 rc6.Mode = decryptedBlockCipherMode;
                                 rc6.Padding = paddingMode;
                                 byte[] contentDataBytes = null;
-                                if (selectedDecryptIndex is 0 && !string.IsNullOrEmpty(decryptFile) && File.Exists(decryptFile))
+                                if (selectedDecryptIndex is 0)
                                 {
                                     contentDataBytes = Convert.FromBase64String(File.ReadAllText(decryptFile));
                                 }
-                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
+                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData))
                                 {
                                     contentDataBytes = Convert.FromBase64String(contentData);
                                 }
 
                                 if (contentDataBytes is not null)
                                 {
-                                    ICryptoTransform cryptoTransform = rc6.CreateDecryptor(rc6.Key, rc6.IV);
-                                    MemoryStream memoryStream = new();
-                                    CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                    using ICryptoTransform cryptoTransform = rc6.CreateDecryptor(rc6.Key, rc6.IV);
+                                    using MemoryStream memoryStream = new();
+                                    using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
                                     cryptoStream.Write(contentDataBytes, 0, contentDataBytes.Length);
                                     cryptoStream.FlushFinalBlock();
                                     decryptedData = memoryStream.ToArray();
-                                    cryptoStream.Dispose();
-                                    memoryStream.Dispose();
-                                    cryptoTransform.Dispose();
                                 }
                             }
                             catch (Exception e)
@@ -2251,7 +2219,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                Rijndael rijndael = Rijndael.Create();
+                                using Rijndael rijndael = Rijndael.Create();
                                 if (!string.IsNullOrEmpty(decryptKeyText) && !string.IsNullOrEmpty(decryptKeyStringType))
                                 {
                                     if (Equals(decryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2268,37 +2236,34 @@ namespace PowerToolbox.Views.Pages
                                 {
                                     if (Equals(initializationVectorStringType, nameof(Encoding.UTF8)))
                                     {
-                                        rijndael.IV = Encoding.UTF8.GetBytes(InitializationVectorText);
+                                        rijndael.IV = Encoding.UTF8.GetBytes(initializationVectorText);
                                     }
                                     else if (Equals(initializationVectorStringType, "Base64"))
                                     {
-                                        rijndael.IV = Convert.FromBase64String(InitializationVectorText);
+                                        rijndael.IV = Convert.FromBase64String(initializationVectorText);
                                     }
                                 }
 
                                 rijndael.Mode = decryptedBlockCipherMode;
                                 rijndael.Padding = paddingMode;
                                 byte[] contentDataBytes = null;
-                                if (selectedDecryptIndex is 0 && !string.IsNullOrEmpty(decryptFile) && File.Exists(decryptFile))
+                                if (selectedDecryptIndex is 0)
                                 {
                                     contentDataBytes = Convert.FromBase64String(File.ReadAllText(decryptFile));
                                 }
-                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
+                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData))
                                 {
                                     contentDataBytes = Convert.FromBase64String(contentData);
                                 }
 
                                 if (contentDataBytes is not null)
                                 {
-                                    ICryptoTransform cryptoTransform = rijndael.CreateDecryptor(rijndael.Key, rijndael.IV);
-                                    MemoryStream memoryStream = new();
-                                    CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                    using ICryptoTransform cryptoTransform = rijndael.CreateDecryptor(rijndael.Key, rijndael.IV);
+                                    using MemoryStream memoryStream = new();
+                                    using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
                                     cryptoStream.Write(contentDataBytes, 0, contentDataBytes.Length);
                                     cryptoStream.FlushFinalBlock();
                                     decryptedData = memoryStream.ToArray();
-                                    cryptoStream.Dispose();
-                                    memoryStream.Dispose();
-                                    cryptoTransform.Dispose();
                                 }
                             }
                             catch (Exception e)
@@ -2314,13 +2279,13 @@ namespace PowerToolbox.Views.Pages
                             {
                                 if (!string.IsNullOrEmpty(decryptPrivateKeyText))
                                 {
-                                    RSA rsa = RSA.Create();
+                                    using RSA rsa = RSA.Create();
                                     byte[] contentDataBytes = null;
-                                    if (selectedDecryptIndex is 0 && !string.IsNullOrEmpty(decryptFile) && File.Exists(decryptFile))
+                                    if (selectedDecryptIndex is 0)
                                     {
                                         contentDataBytes = Convert.FromBase64String(File.ReadAllText(decryptFile));
                                     }
-                                    else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
+                                    else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData))
                                     {
                                         contentDataBytes = Convert.FromBase64String(contentData);
                                     }
@@ -2337,7 +2302,6 @@ namespace PowerToolbox.Views.Pages
                                             decryptedData = rsa.Decrypt(contentDataBytes, RSAEncryptionPadding.OaepSHA1);
                                         }
                                     }
-                                    rsa.Dispose();
                                 }
                             }
                             catch (Exception e)
@@ -2351,7 +2315,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                SM4 sm4 = new();
+                                using SM4 sm4 = new();
                                 if (!string.IsNullOrEmpty(decryptKeyText) && !string.IsNullOrEmpty(decryptKeyStringType))
                                 {
                                     if (Equals(decryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2368,37 +2332,34 @@ namespace PowerToolbox.Views.Pages
                                 {
                                     if (Equals(initializationVectorStringType, nameof(Encoding.UTF8)))
                                     {
-                                        sm4.IV = Encoding.UTF8.GetBytes(InitializationVectorText);
+                                        sm4.IV = Encoding.UTF8.GetBytes(initializationVectorText);
                                     }
                                     else if (Equals(initializationVectorStringType, "Base64"))
                                     {
-                                        sm4.IV = Convert.FromBase64String(InitializationVectorText);
+                                        sm4.IV = Convert.FromBase64String(initializationVectorText);
                                     }
                                 }
 
                                 sm4.Mode = decryptedBlockCipherMode;
                                 sm4.Padding = paddingMode;
                                 byte[] contentDataBytes = null;
-                                if (selectedDecryptIndex is 0 && !string.IsNullOrEmpty(decryptFile) && File.Exists(decryptFile))
+                                if (selectedDecryptIndex is 0)
                                 {
                                     contentDataBytes = Convert.FromBase64String(File.ReadAllText(decryptFile));
                                 }
-                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
+                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData))
                                 {
                                     contentDataBytes = Convert.FromBase64String(contentData);
                                 }
 
                                 if (contentDataBytes is not null)
                                 {
-                                    ICryptoTransform cryptoTransform = sm4.CreateDecryptor(sm4.Key, sm4.IV);
-                                    MemoryStream memoryStream = new();
-                                    CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                    using ICryptoTransform cryptoTransform = sm4.CreateDecryptor(sm4.Key, sm4.IV);
+                                    using MemoryStream memoryStream = new();
+                                    using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
                                     cryptoStream.Write(contentDataBytes, 0, contentDataBytes.Length);
                                     cryptoStream.FlushFinalBlock();
                                     decryptedData = memoryStream.ToArray();
-                                    cryptoStream.Dispose();
-                                    memoryStream.Dispose();
-                                    cryptoTransform.Dispose();
                                 }
                             }
                             catch (Exception e)
@@ -2412,7 +2373,7 @@ namespace PowerToolbox.Views.Pages
                         {
                             try
                             {
-                                TripleDES tripleDes = TripleDES.Create();
+                                using TripleDES tripleDes = TripleDES.Create();
                                 if (!string.IsNullOrEmpty(decryptKeyText) && !string.IsNullOrEmpty(decryptKeyStringType))
                                 {
                                     if (Equals(decryptKeyStringType, nameof(Encoding.UTF8)))
@@ -2429,37 +2390,34 @@ namespace PowerToolbox.Views.Pages
                                 {
                                     if (Equals(initializationVectorStringType, nameof(Encoding.UTF8)))
                                     {
-                                        tripleDes.IV = Encoding.UTF8.GetBytes(InitializationVectorText);
+                                        tripleDes.IV = Encoding.UTF8.GetBytes(initializationVectorText);
                                     }
                                     else if (Equals(initializationVectorStringType, "Base64"))
                                     {
-                                        tripleDes.IV = Convert.FromBase64String(InitializationVectorText);
+                                        tripleDes.IV = Convert.FromBase64String(initializationVectorText);
                                     }
                                 }
 
                                 tripleDes.Mode = decryptedBlockCipherMode;
                                 tripleDes.Padding = paddingMode;
                                 byte[] contentDataBytes = null;
-                                if (selectedDecryptIndex is 0 && !string.IsNullOrEmpty(decryptFile) && File.Exists(decryptFile))
+                                if (selectedDecryptIndex is 0)
                                 {
                                     contentDataBytes = Convert.FromBase64String(File.ReadAllText(decryptFile));
                                 }
-                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData) && textEncoding is not null)
+                                else if (selectedDecryptIndex is 1 && !string.IsNullOrEmpty(contentData))
                                 {
                                     contentDataBytes = Convert.FromBase64String(contentData);
                                 }
 
                                 if (contentDataBytes is not null)
                                 {
-                                    ICryptoTransform cryptoTransform = tripleDes.CreateDecryptor(tripleDes.Key, tripleDes.IV);
-                                    MemoryStream memoryStream = new();
-                                    CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
+                                    using ICryptoTransform cryptoTransform = tripleDes.CreateDecryptor(tripleDes.Key, tripleDes.IV);
+                                    using MemoryStream memoryStream = new();
+                                    using CryptoStream cryptoStream = new(memoryStream, cryptoTransform, CryptoStreamMode.Write);
                                     cryptoStream.Write(contentDataBytes, 0, contentDataBytes.Length);
                                     cryptoStream.FlushFinalBlock();
                                     decryptedData = memoryStream.ToArray();
-                                    cryptoStream.Dispose();
-                                    memoryStream.Dispose();
-                                    cryptoTransform.Dispose();
                                 }
                             }
                             catch (Exception e)
@@ -2471,13 +2429,13 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.XOR:
                         {
-                            if (selectedDecryptIndex is 0)
-                            {
-                                contentData = File.ReadAllText(decryptFile);
-                            }
-
                             try
                             {
+                                // 文件可能在预检查后被删除，读取失败也应进入本算法的异常处理。
+                                if (selectedDecryptIndex is 0)
+                                {
+                                    contentData = File.ReadAllText(decryptFile);
+                                }
                                 if (!string.IsNullOrEmpty(contentData))
                                 {
                                     decryptedData = XOR.XORDecrypt(contentData, decryptKeyText);
@@ -2486,7 +2444,7 @@ namespace PowerToolbox.Views.Pages
                             catch (Exception e)
                             {
                                 decryptException = e;
-                                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataDecryptPage), nameof(GetDecryptedDataAsync), Convert.ToInt32(DataDecryptType.MorseCode) + 1, e);
+                                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataDecryptPage), nameof(GetDecryptedDataAsync), Convert.ToInt32(DataDecryptType.XOR) + 1, e);
                             }
                             break;
                         }
@@ -2543,9 +2501,9 @@ namespace PowerToolbox.Views.Pages
             {
                 try
                 {
-                    if (File.Exists(SaveDecryptedFilePath))
+                    if (File.Exists(saveDecryptedFilePath))
                     {
-                        nint pidlList = Shell32Library.ILCreateFromPath(SaveDecryptedFilePath);
+                        nint pidlList = Shell32Library.ILCreateFromPath(saveDecryptedFilePath);
                         if (pidlList is not 0)
                         {
                             Shell32Library.SHOpenFolderAndSelectItems(pidlList, 0, 0, 0);
@@ -2554,7 +2512,7 @@ namespace PowerToolbox.Views.Pages
                     }
                     else
                     {
-                        string directoryPath = Path.GetDirectoryName(SaveDecryptedFilePath);
+                        string directoryPath = Path.GetDirectoryName(saveDecryptedFilePath);
 
                         if (Directory.Exists(directoryPath))
                         {
@@ -2576,10 +2534,10 @@ namespace PowerToolbox.Views.Pages
         /// <summary>
         /// 解密检查
         /// </summary>
-        private bool DecryptCheck(int selectedDecryptIndex, DataDecryptTypeModel dataDecryptType, string decryptContent, CipherMode cipherMode, string decryptKeyText, string decryptPrivateKeyText, string initializationVectorText, Encoding textEncoding, string decryptFile)
+        private bool DecryptCheck(int selectedDecryptIndex, DataDecryptTypeModel dataDecryptType, string decryptContent, CipherMode cipherMode, string decryptKeyText, string decryptPrivateKeyText, string initializationVectorText, Encoding textEncoding, string decryptFile, bool parseAsTextData)
         {
             // 检查要解密的文件
-            if (this.selectedDecryptIndex is 0)
+            if (selectedDecryptIndex is 0)
             {
                 if (string.IsNullOrEmpty(decryptFile))
                 {
@@ -2601,7 +2559,7 @@ namespace PowerToolbox.Views.Pages
                 }
             }
             // 检查要解密的字符串
-            else if (this.selectedDecryptIndex is 1)
+            else if (selectedDecryptIndex is 1)
             {
                 if (string.IsNullOrEmpty(decryptContent))
                 {
@@ -2630,7 +2588,7 @@ namespace PowerToolbox.Views.Pages
                 {
                     case DataDecryptType.AES:
                         {
-                            if (textEncoding is null)
+                            if (parseAsTextData && textEncoding is null)
                             {
                                 ResultSeverity = InfoBarSeverity.Error;
                                 ResultMessage = TextEncodingInvalidString;
@@ -2654,7 +2612,7 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.CaesarCipher:
                         {
-                            if (this.selectedDecryptIndex is not 1)
+                            if (selectedDecryptIndex is not 1)
                             {
                                 ResultSeverity = InfoBarSeverity.Error;
                                 ResultMessage = DecryptTypeMustContentString;
@@ -2664,7 +2622,7 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.ChaCha20:
                         {
-                            if (textEncoding is null)
+                            if (parseAsTextData && textEncoding is null)
                             {
                                 ResultSeverity = InfoBarSeverity.Error;
                                 ResultMessage = TextEncodingInvalidString;
@@ -2688,7 +2646,7 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.DES:
                         {
-                            if (textEncoding is null)
+                            if (parseAsTextData && textEncoding is null)
                             {
                                 ResultSeverity = InfoBarSeverity.Error;
                                 ResultMessage = TextEncodingInvalidString;
@@ -2712,7 +2670,7 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.MorseCode:
                         {
-                            if (this.selectedDecryptIndex is not 1)
+                            if (selectedDecryptIndex is not 1)
                             {
                                 ResultSeverity = InfoBarSeverity.Error;
                                 ResultMessage = DecryptTypeMustContentString;
@@ -2722,7 +2680,7 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.Rabbit:
                         {
-                            if (textEncoding is null)
+                            if (parseAsTextData && textEncoding is null)
                             {
                                 ResultSeverity = InfoBarSeverity.Error;
                                 ResultMessage = TextEncodingInvalidString;
@@ -2746,7 +2704,7 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.RC2:
                         {
-                            if (textEncoding is null)
+                            if (parseAsTextData && textEncoding is null)
                             {
                                 ResultSeverity = InfoBarSeverity.Error;
                                 ResultMessage = TextEncodingInvalidString;
@@ -2770,7 +2728,7 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.RC4:
                         {
-                            if (textEncoding is null)
+                            if (parseAsTextData && textEncoding is null)
                             {
                                 ResultSeverity = InfoBarSeverity.Error;
                                 ResultMessage = TextEncodingInvalidString;
@@ -2787,7 +2745,7 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.RC5:
                         {
-                            if (textEncoding is null)
+                            if (parseAsTextData && textEncoding is null)
                             {
                                 ResultSeverity = InfoBarSeverity.Error;
                                 ResultMessage = TextEncodingInvalidString;
@@ -2811,7 +2769,7 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.RC6:
                         {
-                            if (textEncoding is null)
+                            if (parseAsTextData && textEncoding is null)
                             {
                                 ResultSeverity = InfoBarSeverity.Error;
                                 ResultMessage = TextEncodingInvalidString;
@@ -2835,7 +2793,7 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.Rijndael:
                         {
-                            if (textEncoding is null)
+                            if (parseAsTextData && textEncoding is null)
                             {
                                 ResultSeverity = InfoBarSeverity.Error;
                                 ResultMessage = TextEncodingInvalidString;
@@ -2859,7 +2817,7 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.RSA:
                         {
-                            if (textEncoding is null)
+                            if (parseAsTextData && textEncoding is null)
                             {
                                 ResultSeverity = InfoBarSeverity.Error;
                                 ResultMessage = TextEncodingInvalidString;
@@ -2876,7 +2834,7 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.SM4:
                         {
-                            if (textEncoding is null)
+                            if (parseAsTextData && textEncoding is null)
                             {
                                 ResultSeverity = InfoBarSeverity.Error;
                                 ResultMessage = TextEncodingInvalidString;
@@ -2900,7 +2858,7 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.TripleDES:
                         {
-                            if (textEncoding is null)
+                            if (parseAsTextData && textEncoding is null)
                             {
                                 ResultSeverity = InfoBarSeverity.Error;
                                 ResultMessage = TextEncodingInvalidString;
@@ -2924,7 +2882,7 @@ namespace PowerToolbox.Views.Pages
                         }
                     case DataDecryptType.XOR:
                         {
-                            if (this.selectedDecryptIndex is not 1)
+                            if (selectedDecryptIndex is not 1)
                             {
                                 ResultSeverity = InfoBarSeverity.Error;
                                 ResultMessage = DecryptTypeMustContentString;
@@ -3012,7 +2970,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private async Task<(bool, Exception)> SaveDecryptedDataAsync(string localFile, object decryptedData, Encoding textEncoding)
         {
-            if (decryptedData is null || textEncoding is null)
+            if (decryptedData is null)
             {
                 return default;
             }
@@ -3029,7 +2987,16 @@ namespace PowerToolbox.Views.Pages
                     {
                         if (decryptedData is string decryptedDataString)
                         {
-                            File.WriteAllText(localFile, decryptedDataString.TrimEnd());
+                            // 保留所有字符。显式选择文本编码时按该编码输出，隐藏编码选项的文本算法沿用 UTF-8。
+                            if (textEncoding is null || textEncoding.CodePage == Encoding.UTF8.CodePage)
+                            {
+                                // UTF-8 保持原先无 BOM 的文件格式，避免往返时额外添加三个字节。
+                                File.WriteAllText(localFile, decryptedDataString);
+                            }
+                            else
+                            {
+                                File.WriteAllText(localFile, decryptedDataString, textEncoding);
+                            }
                             isSaved = true;
                         }
                         else if (decryptedData is byte[] decryptedDataBytes)
@@ -3046,32 +3013,6 @@ namespace PowerToolbox.Views.Pages
                 }
 
                 return ValueTuple.Create(isSaved, exception);
-            });
-        }
-
-        /// <summary>
-        /// 查看解密后的本地文件
-        /// </summary>
-        private void ViewLocalFile(string decryptedFile)
-        {
-            if (string.IsNullOrEmpty(decryptedFile))
-            {
-                return;
-            }
-
-            Task.Run(() =>
-            {
-                try
-                {
-                    if (File.Exists(decryptedFile))
-                    {
-                        Process.Start(decryptedFile);
-                    }
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DataDecryptPage), nameof(ViewLocalFile), 1, e);
-                }
             });
         }
 
@@ -3100,14 +3041,15 @@ namespace PowerToolbox.Views.Pages
             try
             {
                 using FileStream fileStream = new(fileName, FileMode.Open, FileAccess.Read);
-                int i = 0;
-                int length = (int)fileStream.Length;
-                byte data;
-                while (i < length && isTextFile)
+                // 按实际读取的长度检查，避免文件大于 2 GB 时长度转换溢出，也避免逐字节跨流调用。
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = fileStream.Read(buffer, 0, buffer.Length)) > 0)
                 {
-                    data = (byte)fileStream.ReadByte();
-                    isTextFile = data is not 0;
-                    i++;
+                    if (Array.IndexOf(buffer, (byte)0, 0, count) >= 0)
+                    {
+                        return false;
+                    }
                 }
                 return isTextFile;
             }

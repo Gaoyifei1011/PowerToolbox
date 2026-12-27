@@ -37,6 +37,8 @@ namespace PowerToolbox.Extensions.DataType.Classes
         /// </summary>
         internal double TotalSize { get; set; }
 
+        internal long TimeStamp { get; set; }
+
         /// <summary>
         /// 文件下载速度
         /// </summary>

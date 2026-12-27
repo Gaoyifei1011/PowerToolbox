@@ -116,9 +116,7 @@ namespace PowerToolbox.Extensions.BarCodeGenerator
                 for (int col = 0; col < size - 1; col++)
                 {
                     bool val = modules[row, col];
-                    if (val == modules[row, col + 1] &&
-                        val == modules[row + 1, col] &&
-                        val == modules[row + 1, col + 1])
+                    if (val == modules[row, col + 1] && val == modules[row + 1, col] && val == modules[row + 1, col + 1])
                     {
                         penalty += 3;
                     }

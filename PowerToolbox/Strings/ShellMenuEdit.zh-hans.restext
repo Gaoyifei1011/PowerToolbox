@@ -1,4 +1,4 @@
-All=所有
+﻿All=所有
 Background=背景
 Browser=浏览
 DarkThemeIcon=深色主题图标
@@ -36,8 +36,8 @@ SelectIcon=选择图标
 SelectProgram=选择程序
 TipContent1=1.菜单标题、程序文件路径为必填项
 TipContent2=2.菜单参数使用以下规则匹配文件和文件夹匹配类型
-TipContent3=① 单个文件匹配规则：{file} 和 {folder} 表示选中的第一个文件
-TipContent4=② 多个文件匹配规则：{files-split:''} 和 {folders-split:''} 表示选中的所有文件，split:'' 中的单引号添加文件分割参数。例如 split:' ' 表示以 ' ' 分割选中的所有文件
+TipContent3=① {file} 和 {folder} 分别表示选中的第一个文件和第一个文件夹。
+TipContent4=② {files-split:''} 和 {folders-split:''} 分别表示所有选中的文件和文件夹。单引号中填写分隔符，例如 {files-split:' '} 用空格分隔文件路径。
 UnknownDarkThemeIconPath=未设置深色主题图标路径
 UnknownDefaultIconPath=未设置默认图标路径
 UnknownLightThemeIconPath=未设置浅色主题图标路径

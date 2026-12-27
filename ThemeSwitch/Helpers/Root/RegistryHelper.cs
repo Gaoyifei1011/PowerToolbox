@@ -10,6 +10,15 @@ namespace ThemeSwitch.Helpers.Root
     /// </summary>
     internal static class RegistryHelper
     {
+        // 保留原有根键限制。根键由调用方持有，辅助类只负责释放自己打开或创建的子键。
+        private static bool IsSupportedRoot(RegistryKey rootRegistryKey)
+        {
+            return rootRegistryKey is not null &&
+                (Equals(rootRegistryKey, Registry.ClassesRoot) || Equals(rootRegistryKey, Registry.CurrentConfig) ||
+                 Equals(rootRegistryKey, Registry.CurrentUser) || Equals(rootRegistryKey, Registry.LocalMachine) ||
+                 Equals(rootRegistryKey, Registry.PerformanceData) || Equals(rootRegistryKey, Registry.Users));
+        }
+
         /// <summary>
         /// 读取注册表指定项的内容
         /// </summary>
@@ -18,7 +27,9 @@ namespace ThemeSwitch.Helpers.Root
             T value = default;
             try
             {
-                if ((Equals(rootRegistryKey, Registry.ClassesRoot) || Equals(rootRegistryKey, Registry.CurrentConfig) || Equals(rootRegistryKey, Registry.CurrentUser) || Equals(rootRegistryKey, Registry.LocalMachine) || Equals(rootRegistryKey, Registry.PerformanceData) || Equals(rootRegistryKey, Registry.Users)) && rootRegistryKey.OpenSubKey(rootKey, false) is RegistryKey registryKey && registryKey.GetValue(key) is object getValue)
+                // 子键存在但键值缺失、类型转换抛出异常时，也必须及时释放句柄。
+                using RegistryKey registryKey = IsSupportedRoot(rootRegistryKey) ? rootRegistryKey.OpenSubKey(rootKey, false) : null;
+                if (registryKey?.GetValue(key) is object getValue)
                 {
                     // 读取布尔值
                     if (Equals(typeof(T), typeof(bool)) || Equals(typeof(T), typeof(bool?)))
@@ -31,7 +42,8 @@ namespace ThemeSwitch.Helpers.Root
                     }
                     else if (Equals(typeof(T), typeof(uint)) || Equals(typeof(T), typeof(uint?)))
                     {
-                        value = (T)(object)Convert.ToUInt32(getValue);
+                        // 注册表通过有符号整数返回原始位模式，最高位为 1 时不能直接做数值转换。
+                        value = (T)(object)(getValue is int bits ? unchecked((uint)bits) : Convert.ToUInt32(getValue));
                     }
                     else if (Equals(typeof(T), typeof(long)) || Equals(typeof(T), typeof(long?)))
                     {
@@ -39,7 +51,8 @@ namespace ThemeSwitch.Helpers.Root
                     }
                     else if (Equals(typeof(T), typeof(ulong)) || Equals(typeof(T), typeof(ulong?)))
                     {
-                        value = (T)(object)Convert.ToUInt64(getValue);
+                        // 注册表通过有符号整数返回原始位模式，最高位为 1 时不能直接做数值转换。
+                        value = (T)(object)(getValue is long bits ? unchecked((ulong)bits) : Convert.ToUInt64(getValue));
                     }
                     else if (Equals(typeof(T), typeof(string)))
                     {
@@ -49,9 +62,6 @@ namespace ThemeSwitch.Helpers.Root
                     {
                         value = (T)getValue;
                     }
-
-                    registryKey.Close();
-                    registryKey.Dispose();
                 }
             }
             catch (Exception e)
@@ -68,17 +78,27 @@ namespace ThemeSwitch.Helpers.Root
         {
             try
             {
-                if ((Equals(rootRegistryKey, Registry.ClassesRoot) || Equals(rootRegistryKey, Registry.CurrentConfig) || Equals(rootRegistryKey, Registry.CurrentUser) || Equals(rootRegistryKey, Registry.LocalMachine) || Equals(rootRegistryKey, Registry.PerformanceData) || Equals(rootRegistryKey, Registry.Users)) && rootRegistryKey.CreateSubKey(rootKey, true) is RegistryKey registryKey)
+                using RegistryKey registryKey = IsSupportedRoot(rootRegistryKey) ? rootRegistryKey.CreateSubKey(rootKey, true) : null;
+                if (registryKey is null)
+                {
+                    // 没有取得可写子键时不能报告保存成功。
+                    return false;
+                }
+                else
                 {
                     // 存储 32 位整数类型或者布尔值
                     if (Equals(typeof(T), typeof(bool)) || Equals(typeof(T), typeof(int)) || Equals(typeof(T), typeof(uint)))
                     {
-                        registryKey.SetValue(key, Convert.ToInt32(value), RegistryValueKind.DWord);
+                        // 使用与注册表类型等宽的整数。无符号值只重解释位模式，保留全部 32 位。
+                        int bits = value is uint unsigned ? unchecked((int)unsigned) : Convert.ToInt32(value);
+                        registryKey.SetValue(key, bits, RegistryValueKind.DWord);
                     }
                     // 存储 64 位整数类型
                     else if (Equals(typeof(T), typeof(long)) || Equals(typeof(T), typeof(ulong)))
                     {
-                        registryKey.SetValue(key, Convert.ToInt32(value), RegistryValueKind.QWord);
+                        // 使用与注册表类型等宽的整数。无符号值只重解释位模式，保留全部 64 位。
+                        long bits = value is ulong unsigned ? unchecked((long)unsigned) : Convert.ToInt64(value);
+                        registryKey.SetValue(key, bits, RegistryValueKind.QWord);
                     }
                     // 存储字符串类型
                     else if (Equals(typeof(T), typeof(string)))
@@ -100,9 +120,6 @@ namespace ThemeSwitch.Helpers.Root
                     {
                         registryKey.SetValue(key, value);
                     }
-
-                    registryKey.Close();
-                    registryKey.Dispose();
                 }
                 return true;
             }
@@ -121,21 +138,24 @@ namespace ThemeSwitch.Helpers.Root
         {
             try
             {
-                if ((Equals(rootRegistryKey, Registry.ClassesRoot) || Equals(rootRegistryKey, Registry.CurrentConfig) || Equals(rootRegistryKey, Registry.CurrentUser) || Equals(rootRegistryKey, Registry.LocalMachine) || Equals(rootRegistryKey, Registry.PerformanceData) || Equals(rootRegistryKey, Registry.Users)) && rootRegistryKey.CreateSubKey(rootKey, true) is RegistryKey registryKey)
+                if (!IsSupportedRoot(rootRegistryKey))
                 {
-                    // 删除整项
-                    if (key is null)
-                    {
-                        rootRegistryKey.DeleteSubKeyTree(rootKey, false);
-                    }
-                    // 删除项下的某一个键值
-                    else
-                    {
-                        registryKey.DeleteValue(key);
-                    }
+                    return false;
+                }
 
-                    registryKey.Close();
-                    registryKey.Dispose();
+                // 删除操作不应创建不存在的子键。删除整棵树时也不需要先持有该子键的句柄。
+                if (key is null)
+                {
+                    rootRegistryKey.DeleteSubKeyTree(rootKey, false);
+                }
+                else
+                {
+                    using RegistryKey registryKey = rootRegistryKey.OpenSubKey(rootKey, true);
+                    if (registryKey is null)
+                    {
+                        return false;
+                    }
+                    registryKey.DeleteValue(key);
                 }
                 return true;
             }

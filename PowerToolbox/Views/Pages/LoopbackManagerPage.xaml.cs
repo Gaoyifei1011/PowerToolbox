@@ -7,7 +7,7 @@ using PowerToolbox.Extensions.DataType.Enums;
 using PowerToolbox.Models;
 using PowerToolbox.Services.Root;
 using PowerToolbox.Views.Windows;
-using PowerToolbox.WindowsAPI.PInvoke.Advapi32;
+using PowerToolbox.WindowsAPI.PInvoke.Kernel32;
 using PowerToolbox.WindowsAPI.PInvoke.FirewallAPI;
 using PowerToolbox.WindowsAPI.PInvoke.Shlwapi;
 using System;
@@ -222,24 +222,29 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private async void OnSaveClicked(object sender, RoutedEventArgs args)
         {
-            if (LoopbackResultKind is not LoopbackResultKind.Loading)
+            // 配置读取失败时不能按空列表保存。等待后台操作时冻结选择，避免连续保存相互覆盖。
+            if (LoopbackResultKind is LoopbackResultKind.HasResult && IsSaved)
             {
                 IsSaved = false;
-                List<LoopbackModel> selectedLoopbackList = [];
-                foreach (LoopbackModel loopbackItem in LoopbackCollection)
+                HashSet<string> selected = new(StringComparer.OrdinalIgnoreCase);
+                HashSet<string> visible = new(StringComparer.OrdinalIgnoreCase);
+                foreach (LoopbackModel item in LoopbackCollection)
                 {
-                    loopbackItem.IsOldChecked = false;
+                    visible.Add(item.AppContainerSID);
                 }
-                foreach (object loopbackItemObj in LoopbackManagerListView.SelectedItems)
+                foreach (object item in LoopbackManagerListView.SelectedItems)
                 {
-                    if (loopbackItemObj is LoopbackModel loopbackItem)
+                    if (item is LoopbackModel model)
                     {
-                        loopbackItem.IsOldChecked = true;
-                        selectedLoopbackList.Add(loopbackItem);
+                        selected.Add(model.AppContainerSID);
                     }
                 }
-                SelectedItemsCount = LoopbackManagerListView.SelectedItems.Count;
-                bool result = await SaveLoopbackStateAsync(selectedLoopbackList.AsReadOnly());
+
+                LoopbackResultKind = LoopbackResultKind.Loading;
+                UpdateAnimatedVisualState(true);
+                bool result = await SaveLoopbackStateAsync(visible, selected);
+                // 解除加载保护后重新读取实际结果，不预先把尚未提交的勾选写入重置基准。
+                LoopbackResultKind = LoopbackResultKind.HasResult;
                 synchronizationContext.Post(async (_) =>
                 {
                     await MainWindow.Current.ShowNotificationAsync(new(OperationKind.LoopbackSetResult, result));
@@ -297,7 +302,20 @@ namespace PowerToolbox.Views.Pages
                 IsSaved = false;
                 LoopbackCollection.Clear();
                 SelectedItemsCount = LoopbackManagerListView.SelectedItems.Count;
-                ReadOnlyCollection<LoopbackModel> loopbackCollection = await GetLoopbackInfoCollectionAsync();
+                ReadOnlyCollection<LoopbackModel> loopbackCollection;
+                try
+                {
+                    loopbackCollection = await GetLoopbackInfoCollectionAsync();
+                }
+                catch (Exception e)
+                {
+                    // 原生调用失败与设备没有应用是两种不同状态，前者保留系统错误信息。
+                    LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(LoopbackManagerPage), nameof(GetLoopbackDataAsync), 2, e);
+                    LoopbackFailedContent = e.Message;
+                    LoopbackResultKind = LoopbackResultKind.Failed;
+                    UpdateAnimatedVisualState(false);
+                    return;
+                }
 
                 if (loopbackCollection.Count is 0)
                 {
@@ -349,93 +367,94 @@ namespace PowerToolbox.Views.Pages
             return await Task.Run(() =>
             {
                 List<LoopbackModel> loopbackList = [];
-                ReadOnlyCollection<INET_FIREWALL_APP_CONTAINER> inetLoopbackCollection = GetLoopbackCollection();
-                ReadOnlyCollection<SID_AND_ATTRIBUTES> inetLoopbackEnabledCollection = GetLoopbackEnabledCollection();
+                HashSet<string> enabled = GetLoopbackEnabledCollection();
 
-                foreach (INET_FIREWALL_APP_CONTAINER inetContainerItem in inetLoopbackCollection)
+                // 返回的结构中，字符串会被封送为托管对象，但 SID 和 binaries 仍是借用指针。
+                // 必须在释放整块数组之前完成 SID 转换和文件名复制，不能让原生指针随列表返回。
+                uint status = FirewallAPILibrary.NetworkIsolationEnumAppContainers(
+                    NETISO_FLAG.NETISO_FLAG_FORCE_COMPUTE_BINARIES, out uint count, out nint containers);
+                if (status is not 0)
                 {
-                    try
+                    throw new Win32Exception((int)status);
+                }
+
+                try
+                {
+                    int stride = Marshal.SizeOf<INET_FIREWALL_APP_CONTAINER>();
+                    for (int index = 0; index < count; index++)
                     {
-                        bool isLoopbackEnabled = GetLoopbackEnabled(inetContainerItem.appContainerSid, inetLoopbackEnabledCollection);
-
-                        StringBuilder displayNameBuilder = new(1024);
-                        ShlwapiLibrary.SHLoadIndirectString(inetContainerItem.displayName, displayNameBuilder, displayNameBuilder.Capacity, 0);
-
-                        StringBuilder descriptionBuilder = new(1024);
-                        ShlwapiLibrary.SHLoadIndirectString(inetContainerItem.description, descriptionBuilder, descriptionBuilder.Capacity, 0);
-
-                        INET_FIREWALL_AC_BINARIES inetBinaries = inetContainerItem.binaries;
-                        string[] stringBinaries = null;
-                        if (inetBinaries.count is not 0 && inetBinaries.binaries is not 0)
-                        {
-                            stringBinaries = new string[inetBinaries.count];
-                            long num = inetBinaries.binaries;
-                            for (int i = 0; i < inetBinaries.count; i++)
-                            {
-                                stringBinaries[i] = Marshal.PtrToStringUni(Marshal.ReadIntPtr((nint)num));
-                                num += IntPtr.Size;
-                            }
-                        }
-
-                        SecurityIdentifier appContainerSid = null;
-
                         try
                         {
-                            byte revision = Marshal.ReadByte(inetContainerItem.appContainerSid, 0);
-                            if (revision is 1 && inetContainerItem.appContainerSid is not 0)
+                            INET_FIREWALL_APP_CONTAINER inetContainerItem = Marshal.PtrToStructure<INET_FIREWALL_APP_CONTAINER>(
+                                IntPtr.Add(containers, checked(index * stride)));
+                            SecurityIdentifier appContainerSid = GetSecurityIdentifier(inetContainerItem.appContainerSid);
+                            if (appContainerSid is null)
                             {
-                                appContainerSid = GetSecurityIdentifier(inetContainerItem.appContainerSid);
+                                continue;
                             }
-                        }
-                        catch (Exception e)
-                        {
-                            LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(LoopbackManagerPage), nameof(GetLoopbackInfoCollectionAsync), 1, e);
-                        }
 
-                        string userName = string.Empty;
+                            StringBuilder displayNameBuilder = new(1024);
+                            ShlwapiLibrary.SHLoadIndirectString(inetContainerItem.displayName, displayNameBuilder, displayNameBuilder.Capacity, 0);
 
-                        try
-                        {
-                            byte revision = Marshal.ReadByte(inetContainerItem.appContainerSid, 0);
-                            if (revision is 1 && inetContainerItem.userSid is not 0 && GetSecurityIdentifier(inetContainerItem.userSid) is SecurityIdentifier userSid)
+                            StringBuilder descriptionBuilder = new(1024);
+                            ShlwapiLibrary.SHLoadIndirectString(inetContainerItem.description, descriptionBuilder, descriptionBuilder.Capacity, 0);
+
+                            INET_FIREWALL_AC_BINARIES inetBinaries = inetContainerItem.binaries;
+                            string[] stringBinaries = null;
+                            if (inetBinaries.count is not 0 && inetBinaries.binaries is not 0)
                             {
-                                IdentityReferenceCollection identityReferenceCollection = [userSid];
-                                IdentityReferenceCollection translated = identityReferenceCollection.Translate(typeof(NTAccount), false);
-                                userName = translated[0] is NTAccount account ? account.Value : NotAvailableString;
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(LoopbackManagerPage), nameof(GetLoopbackInfoCollectionAsync), 2, e);
-                        }
-
-                        string logoFullPath = GetLogoInfo(inetContainerItem.workingDirectory);
-                        if (inetContainerItem.appContainerSid != IntPtr.Zero)
-                        {
-                            SecurityIdentifier appContainerSidIdentifier = GetSecurityIdentifier(inetContainerItem.appContainerSid);
-
-                            if (appContainerSidIdentifier is not null)
-                            {
-                                loopbackList.Add(new()
+                                stringBinaries = new string[inetBinaries.count];
+                                long num = inetBinaries.binaries;
+                                for (int i = 0; i < inetBinaries.count; i++)
                                 {
-                                    AppContainerName = string.IsNullOrEmpty(inetContainerItem.appContainerName) ? NotAvailableString : inetContainerItem.appContainerName,
-                                    AppContainerSID = appContainerSidIdentifier is not null ? appContainerSidIdentifier.Value : NotAvailableString,
-                                    DisplayName = string.IsNullOrEmpty(Convert.ToString(displayNameBuilder)) ? NotAvailableString : Convert.ToString(displayNameBuilder),
-                                    Description = string.IsNullOrEmpty(Convert.ToString(descriptionBuilder)) ? NotAvailableString : Convert.ToString(descriptionBuilder),
-                                    WorkingDirectory = string.IsNullOrEmpty(inetContainerItem.workingDirectory) ? NotAvailableString : inetContainerItem.workingDirectory,
-                                    PackageFullName = string.IsNullOrEmpty(inetContainerItem.packageFullName) ? NotAvailableString : inetContainerItem.packageFullName,
-                                    PackageIconUri = Uri.TryCreate(logoFullPath, UriKind.Absolute, out Uri uri) ? uri : null,
-                                    AppBinariesPath = stringBinaries is not null ? string.Concat(stringBinaries) : NotAvailableString,
-                                    AppContainerUserName = userName,
-                                    IsOldChecked = isLoopbackEnabled
-                                });
+                                    stringBinaries[i] = Marshal.PtrToStringUni(Marshal.ReadIntPtr((nint)num));
+                                    num += IntPtr.Size;
+                                }
                             }
+
+                            string userName = NotAvailableString;
+
+                            try
+                            {
+                                // 用户 SID 独立校验。账户已删除或无法翻译时仍展示容器。
+                                if (GetSecurityIdentifier(inetContainerItem.userSid) is SecurityIdentifier userSid)
+                                {
+                                    IdentityReferenceCollection identityReferenceCollection = [userSid];
+                                    IdentityReferenceCollection translated = identityReferenceCollection.Translate(typeof(NTAccount), false);
+                                    userName = translated[0] is NTAccount account ? account.Value : NotAvailableString;
+                                }
+                            }
+                            catch (Exception e)
+                            {
+                                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(LoopbackManagerPage), nameof(GetLoopbackInfoCollectionAsync), 2, e);
+                            }
+
+                            string logoFullPath = GetLogoInfo(inetContainerItem.workingDirectory);
+                            loopbackList.Add(new()
+                            {
+                                AppContainerName = string.IsNullOrEmpty(inetContainerItem.appContainerName) ? NotAvailableString : inetContainerItem.appContainerName,
+                                AppContainerSID = appContainerSid.Value,
+                                DisplayName = string.IsNullOrEmpty(Convert.ToString(displayNameBuilder)) ? NotAvailableString : Convert.ToString(displayNameBuilder),
+                                Description = string.IsNullOrEmpty(Convert.ToString(descriptionBuilder)) ? NotAvailableString : Convert.ToString(descriptionBuilder),
+                                WorkingDirectory = string.IsNullOrEmpty(inetContainerItem.workingDirectory) ? NotAvailableString : inetContainerItem.workingDirectory,
+                                PackageFullName = string.IsNullOrEmpty(inetContainerItem.packageFullName) ? NotAvailableString : inetContainerItem.packageFullName,
+                                PackageIconUri = Uri.TryCreate(logoFullPath, UriKind.Absolute, out Uri uri) ? uri : null,
+                                AppBinariesPath = stringBinaries is not null ? string.Join(Environment.NewLine, stringBinaries) : NotAvailableString,
+                                AppContainerUserName = userName,
+                                IsOldChecked = enabled.Contains(appContainerSid.Value)
+                            });
+                        }
+                        catch (Exception e)
+                        {
+                            LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(LoopbackManagerPage), nameof(GetLoopbackInfoCollectionAsync), 3, e);
                         }
                     }
-                    catch (Exception e)
+                }
+                finally
+                {
+                    if (containers is not 0)
                     {
-                        LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(LoopbackManagerPage), nameof(GetLoopbackInfoCollectionAsync), 3, e);
-                        continue;
+                        FirewallAPILibrary.NetworkIsolationFreeAppContainers(containers);
                     }
                 }
                 loopbackList.Sort((item1, item2) => item1.DisplayName.CompareTo(item2.DisplayName));
@@ -444,128 +463,92 @@ namespace PowerToolbox.Views.Pages
         }
 
         /// <summary>
-        /// 获取网络回环列表数据
+        /// 将系统配置转换为托管 SID 集合，不让任何原生地址离开当前方法。
         /// </summary>
-        private ReadOnlyCollection<INET_FIREWALL_APP_CONTAINER> GetLoopbackCollection()
+        private static HashSet<string> GetLoopbackEnabledCollection()
         {
-            nint arrayValue = 0;
-            uint size = 0;
-            List<INET_FIREWALL_APP_CONTAINER> inetContainerList = [];
-
-            GCHandle handle_pdwCntPublicACs = GCHandle.Alloc(size, GCHandleType.Pinned);
-            GCHandle handle_ppACs = GCHandle.Alloc(arrayValue, GCHandleType.Pinned);
-            FirewallAPILibrary.NetworkIsolationEnumAppContainers(NETISO_FLAG.NETISO_FLAG_MAX, out size, out arrayValue);
-
-            nint pACs = arrayValue;
-
-            int structSize = Marshal.SizeOf<INET_FIREWALL_APP_CONTAINER>();
-
-            for (int index = 0; index < size; index++)
+            HashSet<string> enabled = [with(StringComparer.OrdinalIgnoreCase)];
+            uint status = FirewallAPILibrary.NetworkIsolationGetAppContainerConfig(out uint count, out nint entries);
+            if (status is not 0)
             {
-                INET_FIREWALL_APP_CONTAINER container = Marshal.PtrToStructure<INET_FIREWALL_APP_CONTAINER>(arrayValue);
-
-                inetContainerList.Add(container);
-                arrayValue = new IntPtr((long)arrayValue + structSize);
+                throw new Win32Exception((int)status);
             }
 
-            handle_pdwCntPublicACs.Free();
-            handle_ppACs.Free();
-
-            FirewallAPILibrary.NetworkIsolationFreeAppContainers(pACs);
-            return inetContainerList.AsReadOnly();
+            // 此 API 与枚举容器的释放约定不同，按微软示例分别释放每个 SID 和数组本身。
+            // https://learn.microsoft.com/windows/win32/api/netfw/nf-netfw-networkisolationgetappcontainerconfig
+            int stride = Marshal.SizeOf<SID_AND_ATTRIBUTES>();
+            try
+            {
+                for (int index = 0; index < count; index++)
+                {
+                    nint sid = Marshal.ReadIntPtr(entries, checked(index * stride));
+                    // 全量提交时忽略损坏的条目会误删原设置，因此本次读取整体失败。
+                    SecurityIdentifier identifier = GetSecurityIdentifier(sid) ?? throw new InvalidDataException("应用容器配置中的 SID 无效。");
+                    enabled.Add(identifier.Value);
+                }
+                return enabled;
+            }
+            finally
+            {
+                if (entries is not 0)
+                {
+                    nint heap = Kernel32Library.GetProcessHeap();
+                    for (int index = 0; index < count; index++)
+                    {
+                        nint sid = Marshal.ReadIntPtr(entries, checked(index * stride));
+                        if (sid is not 0)
+                        {
+                            Kernel32Library.HeapFree(heap, 0, sid);
+                        }
+                    }
+                    Kernel32Library.HeapFree(heap, 0, entries);
+                }
+            }
         }
 
         /// <summary>
-        /// 获取已开启网络回环的信息列表数据
+        /// 保存当前列表的选择。系统接口接收完整配置，先合并页面没有展示的条目。
         /// </summary>
-        private ReadOnlyCollection<SID_AND_ATTRIBUTES> GetLoopbackEnabledCollection()
+        private async Task<bool> SaveLoopbackStateAsync(HashSet<string> visible, HashSet<string> selected)
         {
-            nint arrayValue = 0;
-            uint size = 0;
-            List<SID_AND_ATTRIBUTES> inetContainerConfigList = [];
-
-            GCHandle handle_pdwCntPublicACs = GCHandle.Alloc(size, GCHandleType.Pinned);
-            GCHandle handle_ppACs = GCHandle.Alloc(arrayValue, GCHandleType.Pinned);
-            FirewallAPILibrary.NetworkIsolationGetAppContainerConfig(out size, out arrayValue);
-
-            int structSize = Marshal.SizeOf<SID_AND_ATTRIBUTES>();
-            for (int index = 0; index < size; index++)
+            return await Task.Run(() =>
             {
-                SID_AND_ATTRIBUTES cur = Marshal.PtrToStructure<SID_AND_ATTRIBUTES>(arrayValue);
-                inetContainerConfigList.Add(cur);
-                arrayValue = new IntPtr((long)arrayValue + structSize);
-            }
-
-            handle_pdwCntPublicACs.Free();
-            handle_ppACs.Free();
-            return inetContainerConfigList.AsReadOnly();
-        }
-
-        /// <summary>
-        /// 检查应用网络回环是否已开启
-        /// </summary>
-        private bool GetLoopbackEnabled(nint appContainerSid, ReadOnlyCollection<SID_AND_ATTRIBUTES> loopbackEnabledCollection)
-        {
-            if (loopbackEnabledCollection is null || loopbackEnabledCollection.Count is 0)
-            {
-                return default;
-            }
-
-            foreach (SID_AND_ATTRIBUTES sidItem in loopbackEnabledCollection)
-            {
+                List<GCHandle> handles = [];
                 try
                 {
-                    byte revision = Marshal.ReadByte(sidItem.Sid, 0);
-                    if (revision is not 1)
-                    {
-                        return false;
-                    }
+                    HashSet<string> updated = GetLoopbackEnabledCollection();
+                    updated.ExceptWith(visible);
+                    updated.UnionWith(selected);
 
-                    revision = Marshal.ReadByte(appContainerSid, 0);
-                    if (revision is not 1)
+                    // 用 BCL 生成二进制 SID，只在同步调用期间固定数组。
+                    // 旧实现未检查 ConvertStringSidToSid 是否成功，也没有释放其分配的内存。
+                    SID_AND_ATTRIBUTES[] entries = new SID_AND_ATTRIBUTES[updated.Count];
+                    handles.Capacity = updated.Count;
+                    foreach (string value in updated)
                     {
-                        return false;
+                        SecurityIdentifier sid = new(value);
+                        byte[] bytes = new byte[sid.BinaryLength];
+                        sid.GetBinaryForm(bytes, 0);
+                        GCHandle handle = GCHandle.Alloc(bytes, GCHandleType.Pinned);
+                        int index = handles.Count;
+                        handles.Add(handle);
+                        entries[index].Sid = handle.AddrOfPinnedObject();
                     }
-
-                    if (Equals(GetSecurityIdentifier(sidItem.Sid), GetSecurityIdentifier(appContainerSid)))
-                    {
-                        return true;
-                    }
+                    return FirewallAPILibrary.NetworkIsolationSetAppContainerConfig((uint)entries.Length, entries) is 0;
                 }
                 catch (Exception e)
                 {
-                    LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(LoopbackManagerPage), nameof(GetLoopbackEnabled), 1, e);
+                    LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(LoopbackManagerPage), nameof(SaveLoopbackStateAsync), 1, e);
                     return false;
                 }
-            }
-
-            return false;
-        }
-
-        /// <summary>
-        /// 保存网络回环状态
-        /// </summary>
-        private async Task<bool> SaveLoopbackStateAsync(ReadOnlyCollection<LoopbackModel> loopbackCollection)
-        {
-            if (loopbackCollection is null)
-            {
-                return default;
-            }
-
-            return await Task.Run(() =>
-            {
-                SID_AND_ATTRIBUTES[] sidAndAttributesArray = new SID_AND_ATTRIBUTES[loopbackCollection.Count];
-                for (int index = 0; index < loopbackCollection.Count; index++)
+                finally
                 {
-                    LoopbackModel loopbackItem = loopbackCollection[index];
-                    Advapi32Library.ConvertStringSidToSid(loopbackItem.AppContainerSID, out nint psid);
-                    sidAndAttributesArray[index] = new()
+                    // 转换途中出现异常时也要解除前面已固定的数组。
+                    foreach (GCHandle handle in handles)
                     {
-                        Attributes = 0,
-                        Sid = psid
-                    };
+                        handle.Free();
+                    }
                 }
-                return FirewallAPILibrary.NetworkIsolationSetAppContainerConfig((uint)loopbackCollection.Count, sidAndAttributesArray) is 0;
             });
         }
 
@@ -743,7 +726,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private bool GetIsSaved(LoopbackResultKind loopbackResultKind, bool isSaved)
         {
-            return loopbackResultKind is not LoopbackResultKind.Loading && isSaved;
+            return loopbackResultKind is LoopbackResultKind.HasResult && isSaved;
         }
 
         #endregion 第七部分：数据操作与业务逻辑

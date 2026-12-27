@@ -502,12 +502,12 @@ namespace PowerToolbox.Views.Pages
                             {
                                 if (!string.IsNullOrEmpty(oldAndNewNameItem.OriginalFileName))
                                 {
-                                    string fileName = Path.GetFileNameWithoutExtension(oldAndNewNameItem.OriginalFileName);
-                                    if (!string.IsNullOrEmpty(changeToText))
-                                    {
-                                        oldAndNewNameItem.NewFileName = fileName + "." + changeToText;
-                                    }
-                                    oldAndNewNameItem.NewFilePath = oldAndNewNameItem.OriginalFilePath.Replace(oldAndNewNameItem.OriginalFileName, oldAndNewNameItem.NewFileName);
+                                    // 清空输入后不能沿用上一次预览结果。允许用户输入 txt 或 .txt。
+                                    string suffix = changeToText?.TrimStart('.');
+                                    oldAndNewNameItem.NewFileName = string.IsNullOrEmpty(suffix)
+                                        ? oldAndNewNameItem.OriginalFileName
+                                        : Path.GetFileNameWithoutExtension(oldAndNewNameItem.OriginalFileName) + "." + suffix;
+                                    oldAndNewNameItem.UpdateNewFilePath();
                                 }
                             }
                         }
@@ -528,7 +528,7 @@ namespace PowerToolbox.Views.Pages
                                         extensionName = extensionName.Replace(searchText, replaceText);
                                     }
                                     oldAndNewNameItem.NewFileName = fileName + extensionName;
-                                    oldAndNewNameItem.NewFilePath = oldAndNewNameItem.OriginalFilePath.Replace(oldAndNewNameItem.OriginalFileName, oldAndNewNameItem.NewFileName);
+                                    oldAndNewNameItem.UpdateNewFilePath();
                                 }
                             }
                         }
@@ -711,37 +711,19 @@ namespace PowerToolbox.Views.Pages
                     {
                         if (!string.IsNullOrEmpty(oldAndNewNameItem.OriginalFileName) && !string.IsNullOrEmpty(oldAndNewNameItem.OriginalFilePath))
                         {
-                            if ((new FileInfo(oldAndNewNameItem.OriginalFilePath).Attributes & System.IO.FileAttributes.Directory) is not 0)
+                            // 三个改名页面共用相同的路径规则。单个文件失败时继续处理剩余项。
+                            try
                             {
-                                try
-                                {
-                                    Directory.Move(oldAndNewNameItem.OriginalFilePath, oldAndNewNameItem.NewFilePath);
-                                }
-                                catch (Exception e)
-                                {
-                                    operationFailedList.Add(new()
-                                    {
-                                        FileName = oldAndNewNameItem.OriginalFileName,
-                                        FilePath = oldAndNewNameItem.OriginalFilePath,
-                                        Exception = e
-                                    });
-                                }
+                                oldAndNewNameItem.ApplyRename();
                             }
-                            else
+                            catch (Exception e)
                             {
-                                try
+                                operationFailedList.Add(new()
                                 {
-                                    File.Move(oldAndNewNameItem.OriginalFilePath, oldAndNewNameItem.NewFilePath);
-                                }
-                                catch (Exception e)
-                                {
-                                    operationFailedList.Add(new()
-                                    {
-                                        FileName = oldAndNewNameItem.OriginalFileName,
-                                        FilePath = oldAndNewNameItem.OriginalFilePath,
-                                        Exception = e
-                                    });
-                                }
+                                    FileName = oldAndNewNameItem.OriginalFileName,
+                                    FilePath = oldAndNewNameItem.OriginalFilePath,
+                                    Exception = e
+                                });
                             }
                         }
                     }

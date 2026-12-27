@@ -392,7 +392,7 @@ namespace PowerToolbox.Views.NotificationTips
                 else
                 {
                     IsSuccessOperation = false;
-                    OperationContent = ResourceService.NotificationTipResource.GetString("DesktopShortcutFailed");
+                    OperationContent = ResourceService.NotificationTipResource.GetString("DesktopShortFailed");
                 }
                 IsInitialized = true;
             }

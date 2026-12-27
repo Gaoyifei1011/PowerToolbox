@@ -23,6 +23,6 @@ ModifyingNow=Unlocking now,please wait......
 OpenTaskManager=Open task manager
 SelectFile=Select file
 SelectFolder=Select folder
-Total=Total£º{0}
+Total=Total: {0}
 Unlock=Release occupation
 ViewErrorInformation=View error information

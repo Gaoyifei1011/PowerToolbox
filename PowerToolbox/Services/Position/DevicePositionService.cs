@@ -41,14 +41,15 @@ namespace PowerToolbox.Services.Position
                     };
                     geoCoordinateWatcher.PositionChanged += OnPositionChanged;
                     geoCoordinateWatcher.StatusChanged += OnStatusChanged;
-                    geoCoordinateWatcher.Start();
+                    // Start 期间就可能收到状态回调。先建立状态，避免回调已关闭服务后又被标为已初始化。
                     IsInitialized = true;
+                    geoCoordinateWatcher.Start();
                 }
             }
             catch (Exception e)
             {
                 LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DevicePositionService), nameof(Initialize), 1, e);
-                IsInitialized = false;
+                UnInitialize();
             }
         }
 
@@ -57,26 +58,31 @@ namespace PowerToolbox.Services.Position
         /// </summary>
         internal static void UnInitialize()
         {
+            // 先取消当前引用，迟到的旧回调不能再覆盖新位置，启动失败时也允许下次重试。
+            GeoCoordinateWatcher watcher = geoCoordinateWatcher;
+            geoCoordinateWatcher = null;
+            IsInitialized = false;
+            IsLoaded = false;
+            GeoPositionStatus = GeoPositionStatus.NoData;
+            Permission = GeoPositionPermission.Unknown;
+            Longitude = 0;
+            Latitude = 0;
+            if (watcher is null)
+            {
+                return;
+            }
+
             try
             {
-                if (IsInitialized && geoCoordinateWatcher is not null)
+                using (watcher)
                 {
-                    geoCoordinateWatcher.PositionChanged -= OnPositionChanged;
-                    geoCoordinateWatcher.StatusChanged -= OnStatusChanged;
-                    geoCoordinateWatcher.Stop();
-                    GeoPositionStatus = GeoPositionStatus.NoData;
-                    Permission = GeoPositionPermission.Unknown;
-                    Longitude = 0;
-                    Latitude = 0;
-                    geoCoordinateWatcher = null;
-                    IsInitialized = false;
-                    IsLoaded = false;
+                    watcher.PositionChanged -= OnPositionChanged;
+                    watcher.StatusChanged -= OnStatusChanged;
+                    watcher.Stop();
                 }
             }
             catch (Exception e)
             {
-                IsInitialized = false;
-                IsLoaded = false;
                 LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DevicePositionService), nameof(UnInitialize), 1, e);
             }
         }
@@ -86,62 +92,24 @@ namespace PowerToolbox.Services.Position
         /// </summary>
         private static void OnStatusChanged(object sender, GeoPositionStatusChangedEventArgs args)
         {
-            switch (args.Status)
+            if (sender is not GeoCoordinateWatcher watcher || !ReferenceEquals(watcher, geoCoordinateWatcher))
             {
-                case GeoPositionStatus.Ready:
-                    {
-                        IsLoaded = true;
-                        GeoPositionStatus = args.Status;
-                        Permission = (sender as GeoCoordinateWatcher).Permission;
-                        if (sender is GeoCoordinateWatcher geoCoordinateWatcher)
-                        {
-                            Latitude = geoCoordinateWatcher.Position.Location.Latitude;
-                            Longitude = geoCoordinateWatcher.Position.Location.Longitude;
-                        }
-
-                        StatusOrPositionChanged?.Invoke();
-                        break;
-                    }
-
-                case GeoPositionStatus.Initializing:
-                    {
-                        GeoPositionStatus = args.Status;
-                        Permission = (sender as GeoCoordinateWatcher).Permission;
-                        Latitude = 0;
-                        Longitude = 0;
-                        StatusOrPositionChanged?.Invoke();
-                        break;
-                    }
-                case GeoPositionStatus.NoData:
-                    {
-                        GeoPositionStatus = args.Status;
-                        Permission = (sender as GeoCoordinateWatcher).Permission;
-                        Latitude = 0;
-                        Longitude = 0;
-                        StatusOrPositionChanged?.Invoke();
-                        break;
-                    }
-                case GeoPositionStatus.Disabled:
-                    {
-                        GeoPositionStatus = args.Status;
-                        Permission = (sender as GeoCoordinateWatcher).Permission;
-                        Latitude = 0;
-                        Longitude = 0;
-                        StatusOrPositionChanged?.Invoke();
-                        break;
-                    }
-                default:
-                    {
-                        GeoPositionStatus = GeoPositionStatus.NoData;
-                        Permission = (sender as GeoCoordinateWatcher).Permission;
-                        Latitude = 0;
-                        Longitude = 0;
-                        StatusOrPositionChanged?.Invoke();
-                        break;
-                    }
+                return;
             }
 
-            // 如果定位服务被禁用，直接卸载当前服务
+            Permission = watcher.Permission;
+            GeoPositionStatus = args.Status;
+            GeoCoordinate location = args.Status is GeoPositionStatus.Ready ? watcher.Position.Location : null;
+            // 从 Ready 转为 NoData 时，之前的成功标志必须一起失效。不能把 (0, 0) 当成新位置。
+            IsLoaded = location is not null && !location.IsUnknown;
+            if (!IsLoaded && args.Status is GeoPositionStatus.Ready)
+            {
+                GeoPositionStatus = GeoPositionStatus.NoData;
+            }
+            Latitude = IsLoaded ? location.Latitude : 0;
+            Longitude = IsLoaded ? location.Longitude : 0;
+            StatusOrPositionChanged?.Invoke();
+
             if (Permission is GeoPositionPermission.Denied || GeoPositionStatus is GeoPositionStatus.Disabled)
             {
                 UnInitialize();
@@ -153,8 +121,12 @@ namespace PowerToolbox.Services.Position
         /// </summary>
         private static void OnPositionChanged(object sender, GeoPositionChangedEventArgs<GeoCoordinate> args)
         {
-            if (!args.Position.Location.IsUnknown)
+            // 首次 Ready 可能早于首个有效坐标，收到位置后再恢复可用状态。
+            if (sender is GeoCoordinateWatcher watcher && ReferenceEquals(watcher, geoCoordinateWatcher) &&
+                watcher.Status is GeoPositionStatus.Ready && !args.Position.Location.IsUnknown)
             {
+                GeoPositionStatus = GeoPositionStatus.Ready;
+                IsLoaded = true;
                 Latitude = args.Position.Location.Latitude;
                 Longitude = args.Position.Location.Longitude;
                 StatusOrPositionChanged?.Invoke();

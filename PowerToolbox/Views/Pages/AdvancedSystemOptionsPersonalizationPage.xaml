@@ -461,8 +461,8 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsPersonalizationResource.GetString('SyncProviderNotifications')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                         <ToggleSwitch
                             IsOn="{x:Bind IsSyncProviderNotificationsEnabled, Mode=OneWay}"
-                            OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('SyncProviderNotificationsOffContent')}"
-                            OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('SyncProviderNotificationsOnContent')}"
+                            OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsPersonalizationResource.GetString('SyncProviderNotificationsOffContent')}"
+                            OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsPersonalizationResource.GetString('SyncProviderNotificationsOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnSyncProviderNotificationsToggled}" />
                     </customcontrol:SettingsCard>
@@ -487,8 +487,8 @@
                     <customcontrol:SettingsCard Header="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsPersonalizationResource.GetString('CreateShortcutWithoutShortcutText')}" Style="{StaticResource DefaultSettingsExpanderItemStyle}">
                         <ToggleSwitch
                             IsOn="{x:Bind IsShortcutWithoutShortcutTextEnabled, Mode=OneWay}"
-                            OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('CreateShortcutWithoutShortcutTextOffContent')}"
-                            OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('CreateShortcutWithoutShortcutTextOnContent')}"
+                            OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsPersonalizationResource.GetString('CreateShortcutWithoutShortcutTextOffContent')}"
+                            OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsPersonalizationResource.GetString('CreateShortcutWithoutShortcutTextOnContent')}"
                             Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                             Toggled="{x:Bind OnCreateShortcutWithoutShortcutTextToggled}" />
                     </customcontrol:SettingsCard>

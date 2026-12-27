@@ -89,6 +89,23 @@ namespace PowerToolbox.WindowsAPI.PInvoke.Kernel32
         internal static extern bool GetPhysicallyInstalledSystemMemory(out ulong totalMemoryInKilobytes);
 
         /// <summary>
+        /// 检索调用进程的默认堆的句柄。 然后，可以在对堆函数的后续调用中使用此句柄。
+        /// </summary>
+        /// <returns>如果函数成功，则返回值是调用进程的堆的句柄。如果函数失败，则返回值为 NULL。</returns>
+        [DllImport(Kernel32, CharSet = CharSet.Unicode, EntryPoint = "GetProcessHeap", PreserveSig = true, SetLastError = false)]
+        internal static extern nint GetProcessHeap();
+
+        /// <summary>
+        /// 释放由 HeapAlloc 或 HeapReAlloc 函数从堆分配的内存块。
+        /// </summary>
+        /// <param name="hHeap">要释放其内存块的堆的句柄。 此句柄由 HeapCreate 或 GetProcessHeap 函数返回。</param>
+        /// <param name="dwFlags">堆免费选项。 使用 HeapCreate 函数创建堆时，指定以下值将替代 flOptions 参数中指定的相应值。</param>
+        /// <param name="lpMem">指向要释放的内存的指针。 此指针由 HeapAlloc 或 HeapReAlloc 函数返回。 此指针可以为 NULL。</param>
+        /// <returns>如果该函数成功，则返回值为非零值。如果函数失败，则返回值为零。</returns>
+        [DllImport(Kernel32, CharSet = CharSet.Unicode, EntryPoint = "HeapFree", PreserveSig = true, SetLastError = false)]
+        internal static extern bool HeapFree(nint hHeap, uint dwFlags, nint lpMem);
+
+        /// <summary>
         /// 使应用程序能够通知系统它正在使用中，从而防止系统在应用程序运行时进入睡眠状态或关闭显示器。
         /// </summary>
         /// <param name="esFlags">线程的执行要求。</param>

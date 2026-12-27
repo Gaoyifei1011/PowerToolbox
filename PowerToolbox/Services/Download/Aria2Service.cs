@@ -30,10 +30,14 @@ namespace PowerToolbox.Services.Download
         private static readonly string aria2FilePath = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "Mile.Aria2.exe");
         private static readonly string defaultAria2Arguments = "-c --enable-rpc=true --rpc-allow-origin-all=true --rpc-listen-all=true --rpc-listen-port=6600 --stop-with-process={0} -D";
         private static readonly string rpcServerLink = "http://127.0.0.1:6600/rpc";
+
+        // 同一本地 RPC 端点复用连接池，每个请求的内容和响应仍单独释放。
+        private static readonly HttpClient httpClient = new();
+
         private static string aria2Arguments;
         private static System.Timers.Timer aria2Timer;
 
-        private static SemaphoreSlim Aria2SemaphoreSlim { get; set; } = new(1, 1);
+        private static SemaphoreSlim Aria2SemaphoreSlim { get; } = new(1, 1);
 
         private static Dictionary<string, string> Aria2DownloadDict { get; } = [];
 
@@ -41,6 +45,7 @@ namespace PowerToolbox.Services.Download
 
         internal static event Action<DownloadProgress> DownloadProgress;
 
+        /// <summary>
         /// 初始化Aria2配置文件
         /// </summary>
         internal static void InitializeAria2Conf()
@@ -54,10 +59,9 @@ namespace PowerToolbox.Services.Download
                 if (!File.Exists(Aria2ConfPath))
                 {
                     byte[] mileAria2 = Strings.Resources.Aria2Conf;
-                    FileStream fileStream = new(Aria2ConfPath, FileMode.Create);
+                    // 仅创建新文件，避免并发初始化时覆盖已经存在的用户配置。
+                    using FileStream fileStream = new(Aria2ConfPath, FileMode.CreateNew);
                     fileStream.Write(mileAria2, 0, mileAria2.Length);
-                    fileStream.Flush();
-                    fileStream.Close();
                 }
 
                 // 使用自定义的配置文件目录
@@ -112,8 +116,7 @@ namespace PowerToolbox.Services.Download
                     aria2Timer?.Stop();
                     aria2Timer?.Dispose();
                     aria2Timer = null;
-                    Aria2SemaphoreSlim?.Dispose();
-                    Aria2SemaphoreSlim = null;
+                    // 在途请求的 finally 仍要释放信号量，让它与静态下载字典保持相同生命周期。
                 }
                 catch (Exception e)
                 {
@@ -145,11 +148,10 @@ namespace PowerToolbox.Services.Download
 
                 string versionString = versionDocument.OuterXml;
                 byte[] contentBytes = Encoding.UTF8.GetBytes(versionString);
-                StringContent stringContent = new(versionString);
+                using StringContent stringContent = new(versionString);
                 stringContent.Headers.ContentLength = contentBytes.Length;
                 stringContent.Headers.ContentType.CharSet = "utf-8";
-                HttpClient httpClient = new();
-                HttpResponseMessage response = await httpClient.PostAsync(new Uri(rpcServerLink), stringContent);
+                using HttpResponseMessage response = await httpClient.PostAsync(new Uri(rpcServerLink), stringContent);
                 return response.IsSuccessStatusCode;
             }
             catch (Exception e)
@@ -258,11 +260,10 @@ namespace PowerToolbox.Services.Download
 
                         string createDownloadString = createDownloadElement.OuterXml;
                         byte[] contentBytes = Encoding.UTF8.GetBytes(createDownloadString);
-                        StringContent stringContent = new(createDownloadString);
+                        using StringContent stringContent = new(createDownloadString);
                         stringContent.Headers.ContentLength = contentBytes.Length;
                         stringContent.Headers.ContentType.CharSet = "utf-8";
-                        HttpClient httpClient = new();
-                        HttpResponseMessage response = await httpClient.PostAsync(new Uri(rpcServerLink), stringContent);
+                        using HttpResponseMessage response = await httpClient.PostAsync(new Uri(rpcServerLink), stringContent);
 
                         // 请求成功
                         if (response.IsSuccessStatusCode)
@@ -374,11 +375,10 @@ namespace PowerToolbox.Services.Download
 
                         string continueString = continueDownloadElement.OuterXml;
                         byte[] contentBytes = Encoding.UTF8.GetBytes(continueString);
-                        StringContent stringContent = new(continueString);
+                        using StringContent stringContent = new(continueString);
                         stringContent.Headers.ContentLength = contentBytes.Length;
                         stringContent.Headers.ContentType.CharSet = "utf-8";
-                        HttpClient httpClient = new();
-                        HttpResponseMessage response = await httpClient.PostAsync(new Uri(rpcServerLink), stringContent);
+                        using HttpResponseMessage response = await httpClient.PostAsync(new Uri(rpcServerLink), stringContent);
 
                         // 请求成功
                         if (response.IsSuccessStatusCode)
@@ -488,11 +488,10 @@ namespace PowerToolbox.Services.Download
 
                         string pauseDownloadString = pauseDownloadElement.OuterXml;
                         byte[] contentBytes = Encoding.UTF8.GetBytes(pauseDownloadString);
-                        StringContent stringContent = new(pauseDownloadString);
+                        using StringContent stringContent = new(pauseDownloadString);
                         stringContent.Headers.ContentLength = contentBytes.Length;
                         stringContent.Headers.ContentType.CharSet = "utf-8";
-                        HttpClient httpClient = new();
-                        HttpResponseMessage response = await httpClient.PostAsync(new Uri(rpcServerLink), stringContent);
+                        using HttpResponseMessage response = await httpClient.PostAsync(new Uri(rpcServerLink), stringContent);
 
                         // 请求成功
                         if (response.IsSuccessStatusCode)
@@ -602,11 +601,10 @@ namespace PowerToolbox.Services.Download
 
                         string deleteDownloadString = deleteDownloadElement.OuterXml;
                         byte[] contentBytes = Encoding.UTF8.GetBytes(deleteDownloadString);
-                        StringContent stringContent = new(deleteDownloadString);
+                        using StringContent stringContent = new(deleteDownloadString);
                         stringContent.Headers.ContentLength = contentBytes.Length;
                         stringContent.Headers.ContentType.CharSet = "utf-8";
-                        HttpClient httpClient = new();
-                        HttpResponseMessage response = await httpClient.PostAsync(new Uri(rpcServerLink), stringContent);
+                        using HttpResponseMessage response = await httpClient.PostAsync(new Uri(rpcServerLink), stringContent);
 
                         // 请求成功
                         if (response.IsSuccessStatusCode)
@@ -648,8 +646,6 @@ namespace PowerToolbox.Services.Download
                                             TotalSize = 0,
                                         });
                                     }
-
-                                    await RemoveResultAsync();
                                 }
                                 catch (Exception e)
                                 {
@@ -723,16 +719,15 @@ namespace PowerToolbox.Services.Download
 
                     string tellStatusString = tellStatusDocument.OuterXml;
                     byte[] contentBytes = Encoding.UTF8.GetBytes(tellStatusString);
-                    StringContent stringContent = new(tellStatusString);
+                    using StringContent stringContent = new(tellStatusString);
                     stringContent.Headers.ContentLength = contentBytes.Length;
                     stringContent.Headers.ContentType.CharSet = "utf-8";
-                    HttpClient httpClient = new();
-                    HttpResponseMessage response = await httpClient.PostAsync(new Uri(rpcServerLink), stringContent);
+                    using HttpResponseMessage response = await httpClient.PostAsync(new Uri(rpcServerLink), stringContent);
 
                     // 请求成功
                     if (response.IsSuccessStatusCode)
                     {
-                        isTellStatusSuccessfully = true;
+                        // HTTP 200 也可能包含 XML-RPC fault。解析出明确状态之前不能把任务当作失败移除。
                         /*
                         <methodResponse>
                          <params>
@@ -802,6 +797,15 @@ namespace PowerToolbox.Services.Download
                         {
                             downloadProgressState = DownloadProgressState.Finished;
                         }
+                        else if (string.Equals(status, "removed", StringComparison.OrdinalIgnoreCase))
+                        {
+                            downloadProgressState = DownloadProgressState.Deleted;
+                        }
+                        else
+                        {
+                            return (false, downloadProgressState, 0, 0, 0);
+                        }
+                        isTellStatusSuccessfully = true;
                     }
                 }
             }
@@ -818,7 +822,11 @@ namespace PowerToolbox.Services.Download
         /// </summary>
         private static async void OnTimerElapsed(object sender, ElapsedEventArgs args)
         {
-            Aria2SemaphoreSlim?.Wait();
+            // 上轮轮询或用户命令尚未结束时跳过一轮，避免定时器堆积等待线程。
+            if (!Aria2SemaphoreSlim.Wait(0))
+            {
+                return;
+            }
 
             try
             {
@@ -842,7 +850,7 @@ namespace PowerToolbox.Services.Download
                         });
 
                         // 任务下载失败或完成时从 Aria2 进程中删除队列任务
-                        if (downloadProgressState is DownloadProgressState.Failed || downloadProgressState is DownloadProgressState.Finished)
+                        if (downloadProgressState is DownloadProgressState.Failed or DownloadProgressState.Finished or DownloadProgressState.Deleted)
                         {
                             finishedDownloadKeyCollection.Add(aria2DownloadItem.Key);
                         }
@@ -852,9 +860,8 @@ namespace PowerToolbox.Services.Download
                 foreach (string finishedDownloadKey in finishedDownloadKeyCollection)
                 {
                     Aria2DownloadDict.Remove(finishedDownloadKey);
+                    await RemoveResultAsync(finishedDownloadKey);
                 }
-
-                await RemoveResultAsync();
             }
             catch (Exception e)
             {
@@ -869,43 +876,20 @@ namespace PowerToolbox.Services.Download
         /// <summary>
         /// 移除下载完成结果
         /// </summary>
-        private static async Task RemoveResultAsync()
+        private static async Task RemoveResultAsync(string downloadID)
         {
-            await Task.Run(async () =>
+            // 只清理本轮已报告终态的 GID。全局 purge 会误删尚未轮询到或属于其他调用方的结果。
+            try
             {
-                try
-                {
-                    // 判断下载进程是否存在
-                    if (await IsAria2ExistedAsync())
-                    {
-                        /*
-                        <methodCall>
-                         <methodName>aria2.purgeDownloadResult</methodName>
-                        </methodCall>
-                        */
-                        XmlDocument removeResultDocument = new();
-                        XmlDeclaration xmlDeclaration = removeResultDocument.CreateXmlDeclaration("1.0", "UTF-8", null);
-                        removeResultDocument.AppendChild(xmlDeclaration);
-                        XmlElement methodCallElement = removeResultDocument.CreateElement("methodCall");
-                        removeResultDocument.AppendChild(methodCallElement);
-                        XmlElement methodNameElement = removeResultDocument.CreateElement("methodName");
-                        methodNameElement.InnerText = "aria2.purgeDownloadResult";
-                        methodCallElement.AppendChild(methodNameElement);
-
-                        string removeResultString = removeResultDocument.OuterXml;
-                        byte[] contentBytes = Encoding.UTF8.GetBytes(removeResultString);
-                        StringContent stringContent = new(removeResultString);
-                        stringContent.Headers.ContentLength = contentBytes.Length;
-                        stringContent.Headers.ContentType.CharSet = "utf-8";
-                        HttpClient httpClient = new();
-                        await httpClient.PostAsync(new Uri(rpcServerLink), stringContent);
-                    }
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(Aria2Service), nameof(RemoveResultAsync), 1, e);
-                }
-            });
+                XElement request = new("methodCall", new XElement("methodName", "aria2.removeDownloadResult"), new XElement("params", new XElement("param", new XElement("value", new XElement("string", downloadID)))));
+                using StringContent content = new(request.ToString(SaveOptions.DisableFormatting), Encoding.UTF8, "text/xml");
+                using HttpResponseMessage response = await httpClient.PostAsync(new Uri(rpcServerLink), content);
+                response.EnsureSuccessStatusCode();
+            }
+            catch (Exception e)
+            {
+                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(Aria2Service), nameof(RemoveResultAsync), 1, e);
+            }
         }
 
         private static string GetValue(XDocument xDocument, string name, string defaultValue)

@@ -278,7 +278,8 @@ namespace PowerToolbox.Services.Shell
             int? menuIndex = RegistryHelper.ReadRegistryKey<int?>(Registry.CurrentUser, menuKey, "MenuIndex");
 
             shellMenuItem.MenuKey = menuKey;
-            shellMenuItem.MenuGuid = string.IsNullOrEmpty(menuGuid) ? Guid.Empty : new(menuGuid);
+            // 注册表可能来自旧版或不完整的导入。单个无效标识不应中断全部菜单的加载。
+            shellMenuItem.MenuGuid = Guid.TryParse(menuGuid, out Guid parsedGuid) ? parsedGuid : Guid.Empty;
             shellMenuItem.MenuTitleText = menuTitleText;
             shellMenuItem.UseIcon = useIcon.HasValue && useIcon.Value;
             shellMenuItem.UseProgramIcon = useProgramIcon.HasValue && useProgramIcon.Value;

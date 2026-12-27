@@ -27,11 +27,64 @@ namespace PowerToolboxShellExtension.Commands
         private readonly Guid IID_IUnknown = new("00000000-0000-0000-C000-000000000046");
         private nint site = nint.Zero;
 
-        [GeneratedRegex("""{files-split:'([\s\S]*?)'}""", RegexOptions.IgnoreCase | RegexOptions.Compiled, "en-us")]
-        private static partial Regex MultiFileRegex { get; }
+        // 一次扫描原始模板，避免替换后的实际路径中恰好包含另一种占位符而被再次展开。
+        [GeneratedRegex("""\{(file|folder|files-split:'([\s\S]*?)'|folders-split:'([\s\S]*?)')\}""", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+        private static partial Regex ParameterRegex { get; }
 
-        [GeneratedRegex("""{folders-split:'([\s\S]*?)'}""")]
-        private static partial Regex MultiFolderRegex { get; }
+        private static string ExpandParameters(string template, List<string> files, List<string> folders)
+        {
+            return ParameterRegex.Replace(template ?? string.Empty, match =>
+            {
+                string token = match.Groups[1].Value;
+                if (string.Equals(token, "file", StringComparison.OrdinalIgnoreCase))
+                {
+                    return files.Count is 0 ? string.Empty : files[0];
+                }
+                if (string.Equals(token, "folder", StringComparison.OrdinalIgnoreCase))
+                {
+                    return folders.Count is 0 ? string.Empty : folders[0];
+                }
+                return match.Groups[2].Success
+                    ? string.Join(match.Groups[2].Value, files)
+                    : string.Join(match.Groups[3].Value, folders);
+            });
+        }
+
+        /// <summary>
+        /// 获取背景菜单的目录。虚拟目录、无站点或接口不可用时没有可传递的文件系统路径。
+        /// </summary>
+        private unsafe string GetBackgroundPath()
+        {
+            nint providerPtr = 0;
+            nint viewPtr = 0;
+            nint itemPtr = 0;
+            try
+            {
+                if (site is 0 || Marshal.QueryInterface(site, typeof(WindowsAPI.ComTypes.IServiceProvider).GUID, out providerPtr) < 0 || providerPtr is 0)
+                {
+                    return null;
+                }
+                var provider = ComInterfaceMarshaller<WindowsAPI.ComTypes.IServiceProvider>.ConvertToManaged((void*)providerPtr);
+                if (provider.QueryService(SID_SFolderView, typeof(IFolderView).GUID, out viewPtr) < 0 || viewPtr is 0)
+                {
+                    return null;
+                }
+                IFolderView view = ComInterfaceMarshaller<IFolderView>.ConvertToManaged((void*)viewPtr);
+                if (view.GetFolder(typeof(IShellItem).GUID, out itemPtr) < 0 || itemPtr is 0)
+                {
+                    return null;
+                }
+                IShellItem item = ComInterfaceMarshaller<IShellItem>.ConvertToManaged((void*)itemPtr);
+                return item.GetDisplayName(SIGDN.SIGDN_FILESYSPATH, out string path) is 0 ? path : null;
+            }
+            finally
+            {
+                // 每个原生查询成功时都交付一个独立引用，提前返回也要按相反顺序释放。
+                if (itemPtr is not 0) Marshal.Release(itemPtr);
+                if (viewPtr is not 0) Marshal.Release(viewPtr);
+                if (providerPtr is not 0) Marshal.Release(providerPtr);
+            }
+        }
 
         /// <summary>
         /// 根菜单标题
@@ -151,7 +204,9 @@ namespace PowerToolboxShellExtension.Commands
         /// </summary>
         public int GetCanonicalName(out Guid pguidCommandName)
         {
-            pguidCommandName = typeof(ExplorerCommand).GUID;
+            // 以菜单项自身的持久化标识区分不同命令，旧数据缺失时沿用原类标识。
+            pguidCommandName = shellMenuItem is not null && shellMenuItem.MenuGuid != Guid.Empty
+                ? shellMenuItem.MenuGuid : typeof(ExplorerCommand).GUID;
             return 0;
         }
 
@@ -163,29 +218,15 @@ namespace PowerToolboxShellExtension.Commands
             if (FileShellMenuService.GetFileShellMenu() && shellMenuItem is not null)
             {
                 // Directory\Background
-                if (psiItemArray is null && !site.Equals(nint.Zero))
+                if (psiItemArray is null)
                 {
-                    string folderPath = string.Empty;
-
-                    // 查询点击背景时对应的文件夹路径
-                    Marshal.QueryInterface(site, typeof(WindowsAPI.ComTypes.IServiceProvider).GUID, out nint serviceProviderPtr);
-                    WindowsAPI.ComTypes.IServiceProvider serviceProvider = ComInterfaceMarshaller<WindowsAPI.ComTypes.IServiceProvider>.ConvertToManaged((void*)serviceProviderPtr);
-
-                    serviceProvider.QueryService(SID_SFolderView, typeof(IFolderView).GUID, out nint folderViewPtr);
-                    if (!folderViewPtr.Equals(nint.Zero))
-                    {
-                        IFolderView folderView = ComInterfaceMarshaller<IFolderView>.ConvertToManaged((void*)folderViewPtr);
-                        folderView.GetFolder(typeof(IShellItem).GUID, out nint iShellItemPtr);
-
-                        IShellItem shellItem = ComInterfaceMarshaller<IShellItem>.ConvertToManaged((void*)iShellItemPtr);
-                        shellItem.GetDisplayName(SIGDN.SIGDN_FILESYSPATH, out folderPath);
-                    }
+                    string folderPath = GetBackgroundPath();
 
                     // 检查点击背景右键菜单是来自桌面的还是普通目录
                     if (!string.IsNullOrEmpty(folderPath))
                     {
                         string standardDesktopPath = Path.GetFullPath(Environment.GetFolderPath(Environment.SpecialFolder.Desktop).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
-                        string clickedPath = Path.GetFullPath(folderPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+                        string clickedPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folderPath));
 
                         pCmdState = string.Equals(standardDesktopPath, clickedPath, StringComparison.OrdinalIgnoreCase) ? EnumerateMatchFolderDesktop(shellMenuItem) : EnumerateMatchFolderDirectory(shellMenuItem);
                     }
@@ -197,9 +238,9 @@ namespace PowerToolboxShellExtension.Commands
                 // 其他：文件或目录
                 else
                 {
-                    if (psiItemArray.GetCount(out uint count) is 0 && count >= 1 && psiItemArray.GetItemAt(0, out IShellItem shellItem) is 0)
+                    if (psiItemArray.GetCount(out uint count) is 0 && count >= 1 && psiItemArray.GetItemAt(0, out IShellItem shellItem) is 0 &&
+                        shellItem is not null && shellItem.GetDisplayName(SIGDN.SIGDN_FILESYSPATH, out string filePath) is 0 && !string.IsNullOrEmpty(filePath))
                     {
-                        shellItem.GetDisplayName(SIGDN.SIGDN_FILESYSPATH, out string filePath);
                         FileInfo fileInfo = new(filePath);
 
                         // 选中的第一个是目录
@@ -238,140 +279,56 @@ namespace PowerToolboxShellExtension.Commands
             // 没有子菜单，该菜单可以直接调用命令
             if (shellMenuItem is not null && shellMenuItem.SubShellMenuItemList.Count is 0)
             {
-                int fileMatchedCount = 0;
-                int folderMatchedCount = 0;
-                string selectedFilePath = string.Empty;
-                string selectedFolderPath = string.Empty;
                 List<string> fileList = [];
                 List<string> folderList = [];
-                List<string> multiFileMatchedStringList = [];
-                List<string> multiFolderMatchedStringList = [];
-                List<string> replaceFileStringList = [];
-                List<string> replaceFolderStringList = [];
-
-                // psiItemArray 为空，可能为背景。查询点击背景时对应的文件夹路径
+                string workingDirectory = null;
                 if (psiItemArray is null)
                 {
-                    Marshal.QueryInterface(site, typeof(WindowsAPI.ComTypes.IServiceProvider).GUID, out nint serviceProviderPtr);
-                    WindowsAPI.ComTypes.IServiceProvider serviceProvider = ComInterfaceMarshaller<WindowsAPI.ComTypes.IServiceProvider>.ConvertToManaged((void*)serviceProviderPtr);
-
-                    serviceProvider.QueryService(SID_SFolderView, typeof(IFolderView).GUID, out nint folderViewPtr);
-                    if (!folderViewPtr.Equals(nint.Zero))
+                    workingDirectory = GetBackgroundPath();
+                    if (!string.IsNullOrEmpty(workingDirectory))
                     {
-                        IFolderView folderView = ComInterfaceMarshaller<IFolderView>.ConvertToManaged((void*)folderViewPtr);
-                        folderView.GetFolder(typeof(IShellItem).GUID, out nint iShellItemPtr);
-
-                        IShellItem shellItem = ComInterfaceMarshaller<IShellItem>.ConvertToManaged((void*)iShellItemPtr);
-                        shellItem.GetDisplayName(SIGDN.SIGDN_FILESYSPATH, out string filePath);
-                        selectedFolderPath = filePath;
-                        folderList.Add(filePath);
+                        folderList.Add(workingDirectory);
                     }
                 }
-                // psiItemArray不为空，正常获取所有选中的文件或目录
                 else if (psiItemArray.GetCount(out uint count) is 0)
                 {
                     for (uint index = 0; index < count; index++)
                     {
-                        if (psiItemArray.GetItemAt(index, out IShellItem shellItem) is 0)
+                        // 虚拟项可能没有 SIGDN_FILESYSPATH，不能把空字符串传给 FileInfo。
+                        if (psiItemArray.GetItemAt(index, out IShellItem item) is not 0 || item is null ||
+                            item.GetDisplayName(SIGDN.SIGDN_FILESYSPATH, out string path) is not 0 || string.IsNullOrEmpty(path))
                         {
-                            shellItem.GetDisplayName(SIGDN.SIGDN_FILESYSPATH, out string filePath);
-                            FileInfo fileInfo = new(filePath);
-
-                            // 当前项是目录
-                            if ((fileInfo.Attributes & FileAttributes.Directory) is not 0)
-                            {
-                                folderList.Add(filePath);
-                                if (index is 0)
-                                {
-                                    selectedFolderPath = filePath;
-                                }
-                            }
-                            // 当前项是文件
-                            else
-                            {
-                                fileList.Add(filePath);
-                                if (index is 0)
-                                {
-                                    selectedFilePath = filePath;
-                                }
-                            }
+                            continue;
+                        }
+                        if (Directory.Exists(path))
+                        {
+                            folderList.Add(path);
+                            workingDirectory ??= path;
+                        }
+                        else if (File.Exists(path))
+                        {
+                            fileList.Add(path);
+                            workingDirectory ??= Path.GetDirectoryName(path);
                         }
                     }
                 }
-                // 读取参数
-                string parameter = string.IsNullOrEmpty(shellMenuItem.MenuParameter) ? string.Empty : shellMenuItem.MenuParameter;
 
-                // 替换模板参数
-                parameter = parameter.Replace("{file}", selectedFilePath);
-                parameter = parameter.Replace("{folder}", selectedFolderPath);
-
-                MatchCollection multiFileMatchCollection = MultiFileRegex.Matches(parameter);
-                MatchCollection multiFolderMatchCollection = MultiFolderRegex.Matches(parameter);
-
-                // 匹配文件
-                foreach (Match multiFileMatchItem in multiFileMatchCollection)
+                if (string.IsNullOrEmpty(workingDirectory))
                 {
-                    GroupCollection multiFileGroupCollection = multiFileMatchItem.Groups;
-
-                    if (multiFileGroupCollection.Count is 2)
-                    {
-                        multiFileMatchedStringList.Add(multiFileGroupCollection[0].Value);
-                        replaceFileStringList.Add(multiFileGroupCollection[1].Value);
-                        fileMatchedCount++;
-                    }
+                    return unchecked((int)0x80004005);
                 }
 
-                // 匹配目录
-                foreach (Match multiFolderMatchItem in multiFolderMatchCollection)
+                // 混选时分别获取第一个文件和第一个目录。工作目录仍取首个有效项，
+                // 整组选择只执行一次，避免两个路径都存在时启动两次。
+                string parameter = ExpandParameters(shellMenuItem.MenuParameter, fileList, folderList);
+                nint hwnd = 0;
+                if (site is not 0)
                 {
-                    GroupCollection multiFolderGroupCollection = multiFolderMatchItem.Groups;
-
-                    if (multiFolderGroupCollection.Count is 2)
-                    {
-                        multiFolderMatchedStringList.Add(multiFolderGroupCollection[0].Value);
-                        replaceFolderStringList.Add(multiFolderGroupCollection[1].Value);
-                        folderMatchedCount++;
-                    }
+                    ShlwapiLibrary.IUnknown_GetWindow(site, out hwnd);
                 }
-
-                // 替换匹配到的所有文件
-                for (int index = 0; index < fileMatchedCount; index++)
-                {
-                    string fileString = string.Join(replaceFileStringList[index], fileList);
-                    parameter = parameter.Replace(multiFileMatchedStringList[index], fileString);
-                }
-
-                // 替换匹配到的所有目录
-                for (int index = 0; index < folderMatchedCount; index++)
-                {
-                    string folderString = string.Join(replaceFolderStringList[index], folderList);
-                    parameter = parameter.Replace(multiFolderMatchedStringList[index], folderString);
-                }
-
-                ShlwapiLibrary.IUnknown_GetWindow(site, out nint hwnd);
-                if (!string.IsNullOrEmpty(selectedFilePath))
-                {
-                    if (shellMenuItem.IsAlwaysRunAsAdministrator)
-                    {
-                        Shell32Library.ShellExecute(hwnd, "runas", shellMenuItem.MenuProgramPath, parameter, Path.GetDirectoryName(selectedFilePath), 1);
-                    }
-                    else
-                    {
-                        Shell32Library.ShellExecute(hwnd, "open", shellMenuItem.MenuProgramPath, parameter, Path.GetDirectoryName(selectedFilePath), 1);
-                    }
-                }
-
-                if (!string.IsNullOrEmpty(selectedFolderPath))
-                {
-                    if (shellMenuItem.IsAlwaysRunAsAdministrator)
-                    {
-                        Shell32Library.ShellExecute(hwnd, "runas", shellMenuItem.MenuProgramPath, parameter, selectedFolderPath, 1);
-                    }
-                    else
-                    {
-                        Shell32Library.ShellExecute(hwnd, "open", shellMenuItem.MenuProgramPath, parameter, selectedFolderPath, 1);
-                    }
-                }
+                nint result = Shell32Library.ShellExecute(hwnd, shellMenuItem.IsAlwaysRunAsAdministrator ? "runas" : "open",
+                    shellMenuItem.MenuProgramPath, parameter, workingDirectory, 1);
+                return result > 32 ? 0 : unchecked((int)0x80004005);
             }
             return 0;
         }
@@ -421,7 +378,23 @@ namespace PowerToolboxShellExtension.Commands
         /// </summary>
         public int SetSite(nint pUnkSite)
         {
-            return pUnkSite.Equals(nint.Zero) ? unchecked((int)0x80004002) : Marshal.QueryInterface(pUnkSite, IID_IUnknown, out site);
+            // SetSite(null) 表示断开。更新时先取得新引用，查询失败则保留原站点。
+            nint next = 0;
+            if (pUnkSite is not 0)
+            {
+                int status = Marshal.QueryInterface(pUnkSite, IID_IUnknown, out next);
+                if (status < 0)
+                {
+                    return status;
+                }
+            }
+            nint previous = site;
+            site = next;
+            if (previous is not 0)
+            {
+                Marshal.Release(previous);
+            }
+            return 0;
         }
 
         /// <summary>
@@ -431,7 +404,8 @@ namespace PowerToolboxShellExtension.Commands
         {
             if (!site.Equals(nint.Zero))
             {
-                return Marshal.QueryInterface(site, IID_IUnknown, out ppvSite);
+                // 返回调用者请求的接口，不能固定返回 IUnknown 的虚表。
+                return Marshal.QueryInterface(site, riid, out ppvSite);
             }
             else
             {

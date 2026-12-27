@@ -1,4 +1,4 @@
-All=All
+ï»¿All=All
 Background=Background
 Browser=Browser
 DarkThemeIcon=Dark theme icon
@@ -36,8 +36,8 @@ SelectIcon=Select icon
 SelectProgram=Select program
 TipContent1=1.The menu title and program file path are mandatory
 TipContent2=2. For menu parameters, use the following rules to match file and folder matching types
-TipContent3=¢Ù Single file matching rules: {file} and {folder} represent the first selected file
-TipContent4=¢Ú Multiple file matching rules: {files-split:''} and {files-split:''} indicate all files selected, and the single quotation marks in split:' ' add file splitting parameters. For example, split:' ' indicates that all files selected are split by white spac
+TipContent3=3. Use {file} for the first selected file and {folder} for the first selected folder.
+TipContent4=4. Use {files-split:''} for all files and {folders-split:''} for all folders. Put the separator between the quotes. For example, {files-split:' '} joins file paths with spaces.
 UnknownDarkThemeIconPath=The dark theme icon path is not set
 UnknownDefaultIconPath=The icon path is not set
 UnknownLightThemeIconPath=The light theme icon path is not set

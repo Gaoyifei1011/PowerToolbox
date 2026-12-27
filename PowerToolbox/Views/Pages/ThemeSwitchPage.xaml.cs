@@ -960,7 +960,6 @@ namespace PowerToolbox.Views.Pages
             AppThemeDarkTime = AutoThemeSwitchService.AppThemeDarkTime;
             SunriseOffset = AutoThemeSwitchService.SunriseOffset;
             SunsetOffset = AutoThemeSwitchService.SunsetOffset;
-            SystemThemeLightTime = AutoThemeSwitchService.SystemThemeLightTime;
             SelectedSystemThemeStyle = SystemThemeStyleCollection[0];
             SelectedAppThemeStyle = AppThemeStyleCollection[0];
             SelectedAutoThemeSwitchType = AutoThemeSwitchTypeCollection[0];
@@ -1046,8 +1045,10 @@ namespace PowerToolbox.Views.Pages
                 {
                     if (!DevicePositionService.IsInitialized)
                     {
-                        DevicePositionService.Initialize();
+                        // 先订阅再启动，避免错过首次同步通知，也避免启动重试后重复订阅。
+                        DevicePositionService.StatusOrPositionChanged -= OnStatusOrPositionChanged;
                         DevicePositionService.StatusOrPositionChanged += OnStatusOrPositionChanged;
+                        DevicePositionService.Initialize();
                     }
                 }
                 catch (Exception e)
@@ -1262,7 +1263,16 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void SendThemeChangeNotification()
         {
-            User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, Marshal.StringToHGlobalUni("ImmersiveColorSet"), SMTO.SMTO_ABORTIFHUNG, 50, out _);
+            // 消息参数只用于本次同步广播，超时或异常也应释放分配的非托管内存。
+            nint parameter = Marshal.StringToHGlobalUni("ImmersiveColorSet");
+            try
+            {
+                User32Library.SendMessageTimeout(0xffff, WindowMessage.WM_SETTINGCHANGE, 0, parameter, SMTO.SMTO_ABORTIFHUNG, 50, out _);
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(parameter);
+            }
         }
 
         /// <summary>
@@ -1327,10 +1337,12 @@ namespace PowerToolbox.Views.Pages
         {
             Latitude = Convert.ToString(DevicePositionService.Latitude);
             Longitude = Convert.ToString(DevicePositionService.Longitude);
-            SunTimes sunTime = SunRiseSetHelper.CalculateSunriseSunset(DevicePositionService.Latitude, DevicePositionService.Longitude, DateTimeOffset.Now.Year, DateTimeOffset.Now.Month, DateTimeOffset.Now.Day);
+            // 日期只读取一次，避免跨午夜时混用两天的年月日。
+            DateTime today = DateTime.Today;
+            SunTimes sunTime = SunRiseSetHelper.CalculateSunriseSunset(DevicePositionService.Latitude, DevicePositionService.Longitude, today.Year, today.Month, today.Day);
 
             // 正常地区时间
-            if (!sunTime.IsPolarDay && !sunTime.IsPolarNight)
+            if (sunTime.HasSunrise && sunTime.HasSunset)
             {
                 IsPolarDayRegion = false;
                 IsPolarNightRegion = false;
@@ -1341,7 +1353,8 @@ namespace PowerToolbox.Views.Pages
                 TimeSpan sunriseTime = new(calculatedSunriseTime.Hours, calculatedSunriseTime.Minutes, 0);
                 TimeSpan sunsetTime = new(calculatedSunsetTime.Hours, calculatedSunsetTime.Minutes, 0);
 
-                if (sunriseTime < sunsetTime)
+                // 先校验完整偏移值，负时间或次日时间取 Hours 后会丢失日期信息。
+                if (calculatedSunriseTime >= TimeSpan.Zero && calculatedSunsetTime < TimeSpan.FromDays(1) && calculatedSunriseTime < calculatedSunsetTime)
                 {
                     SunriseTime = sunriseTime.ToString(@"hh\:mm");
                     SunsetTime = sunsetTime.ToString(@"hh\:mm");
@@ -1354,46 +1367,26 @@ namespace PowerToolbox.Views.Pages
                     SunsetTime = standardSunsetTime.ToString(@"hh\:mm");
                 }
             }
+            // 极圈过渡期可能只有一个事件。缺少另一个事件时不能将 -1 作为有效时间。
+            else if (sunTime.HasSunrise || sunTime.HasSunset)
+            {
+                IsPolarDayRegion = false;
+                IsPolarNightRegion = false;
+                SunriseTime = sunTime.HasSunrise ? new TimeSpan(sunTime.SunriseHour, sunTime.SunriseMinute, 0).ToString(@"hh\:mm") : NotAvailableString;
+                SunsetTime = sunTime.HasSunset ? new TimeSpan(sunTime.SunsetHour, sunTime.SunsetMinute, 0).ToString(@"hh\:mm") : NotAvailableString;
+            }
             // 极地地区时间
             else
             {
                 SunriseOffset = 0;
                 SunsetOffset = 0;
 
-                // 北半球极地时间
-                if (DevicePositionService.Latitude > 0)
-                {
-                    // 北极极昼
-                    if (sunTime.IsPolarDay)
-                    {
-                        IsPolarDayRegion = false;
-                        IsPolarNightRegion = true;
-                        SunsetTime = PolarDayString;
-                    }
-                    else
-                    {
-                        IsPolarDayRegion = true;
-                        IsPolarNightRegion = false;
-                        SunriseTime = PolarNightString;
-                    }
-                }
-                // 南半球极地时间
-                else
-                {
-                    // 南极极昼
-                    if (sunTime.IsPolarDay)
-                    {
-                        IsPolarDayRegion = false;
-                        IsPolarNightRegion = true;
-                        SunsetTime = PolarDayString;
-                    }
-                    else
-                    {
-                        IsPolarDayRegion = true;
-                        IsPolarNightRegion = false;
-                        SunriseTime = PolarNightString;
-                    }
-                }
+                // 计算结果已包含纬度方向。XAML 用反向可见性隐藏无效时间，
+                // 因此极昼应显示日落位置的提示，极夜应显示日出位置的提示。
+                IsPolarDayRegion = sunTime.IsPolarDay;
+                IsPolarNightRegion = sunTime.IsPolarNight;
+                SunriseTime = sunTime.IsPolarNight ? PolarNightString : NotAvailableString;
+                SunsetTime = sunTime.IsPolarDay ? PolarDayString : NotAvailableString;
             }
         }
 

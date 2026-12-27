@@ -349,6 +349,10 @@ namespace PowerToolbox.Views.Pages
                         if (string.Equals(downloadItem.DownloadID, downloadScheduler.DownloadID))
                         {
                             downloadItem.IsOperating = false;
+                            // 暂停、重排队及失败时同步速度和进度，不能显示暂停前的下载速率。
+                            downloadItem.DownloadSpeed = downloadScheduler.DownloadSpeed;
+                            downloadItem.CompletedSize = downloadScheduler.CompletedSize;
+                            downloadItem.TotalSize = downloadScheduler.TotalSize;
                             downloadItem.DownloadProgressState = downloadScheduler.DownloadProgressState;
                             return;
                         }
@@ -398,6 +402,10 @@ namespace PowerToolbox.Views.Pages
                         if (string.Equals(downloadItem.DownloadID, downloadScheduler.DownloadID))
                         {
                             downloadItem.IsOperating = false;
+                            // 暂停、重排队及失败时同步速度和进度，不能显示暂停前的下载速率。
+                            downloadItem.DownloadSpeed = downloadScheduler.DownloadSpeed;
+                            downloadItem.CompletedSize = downloadScheduler.CompletedSize;
+                            downloadItem.TotalSize = downloadScheduler.TotalSize;
                             downloadItem.DownloadProgressState = downloadScheduler.DownloadProgressState;
                             return;
                         }
@@ -433,7 +441,7 @@ namespace PowerToolbox.Views.Pages
                             downloadItem.DownloadSpeed = downloadScheduler.DownloadSpeed;
                             downloadItem.CompletedSize = downloadScheduler.CompletedSize;
                             downloadItem.TotalSize = downloadScheduler.TotalSize;
-                            downloadItem.DownloadProgressState = downloadScheduler.DownloadProgressState;
+                            downloadItem.IsOperating = false;
 
                             if (memoryStream is not null)
                             {

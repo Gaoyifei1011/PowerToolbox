@@ -8,7 +8,13 @@ namespace PowerToolbox.Extensions.Hashing
     /// </summary>
     internal sealed class Crc64 : HashAlgorithm
     {
-        private ulong crc64Result = 0;
+        private ulong crc64Result;
+
+        internal Crc64()
+        {
+            HashSizeValue = 64;
+            Initialize();
+        }
 
         private static readonly ulong[] crc64Table =
         [
@@ -80,7 +86,9 @@ namespace PowerToolbox.Extensions.Hashing
 
         public override void Initialize()
         {
-            crc64Result = 0;
+            // CRC-64/XZ 只在一条消息开始时初始化一次，结束时再统一取反。
+            // Stream 可能多次调用 HashCore，分块边界不应改变校验结果。
+            crc64Result = ulong.MaxValue;
         }
 
         protected override void HashCore(byte[] array, int ibStart, int cbSize)
@@ -90,7 +98,6 @@ namespace PowerToolbox.Extensions.Hashing
                 return;
             }
 
-            crc64Result = ~crc64Result;
             for (int i = 0; i < cbSize; i++)
             {
                 uint tableIndex = ((uint)(crc64Result ^ array[ibStart + i])) & 0xff;
@@ -100,8 +107,7 @@ namespace PowerToolbox.Extensions.Hashing
 
         protected override byte[] HashFinal()
         {
-            crc64Result = ~crc64Result;
-            return BitConverter.GetBytes(crc64Result);
+            return BitConverter.GetBytes(~crc64Result);
         }
     }
 }

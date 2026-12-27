@@ -103,8 +103,8 @@
 
                             <ToggleSwitch
                                 IsOn="{x:Bind IncludeCheckSum, Mode=OneWay}"
-                                OffContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('IncludeCheckSumOffContent')}"
-                                OnContent="{x:Bind rootservice:ResourceService.AdvancedSystemOptionsSystemResource.GetString('IncludeCheckSumOnContent')}"
+                                OffContent="{x:Bind rootservice:ResourceService.BarCodeResource.GetString('IncludeCheckSumOffContent')}"
+                                OnContent="{x:Bind rootservice:ResourceService.BarCodeResource.GetString('IncludeCheckSumOnContent')}"
                                 Style="{StaticResource ToggleSwitchOnOffContentPositionOppositeStyle}"
                                 Toggled="{x:Bind OnIncludeCheckSumToggled}" />
                         </customcontrol:SettingsCard>

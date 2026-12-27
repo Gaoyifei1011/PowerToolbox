@@ -89,7 +89,7 @@ namespace PowerToolbox.Extensions.Hashing
 
         protected override void HashCore(byte[] array, int ibStart, int cbSize)
         {
-            if (buffered != 0)
+            if (buffered is not 0)
             {
                 int take = Math.Min(BlockSize - buffered, cbSize);
                 Buffer.BlockCopy(array, ibStart, buffer, buffered, take);
@@ -112,7 +112,7 @@ namespace PowerToolbox.Extensions.Hashing
                 cbSize -= BlockSize;
             }
 
-            if (cbSize != 0)
+            if (cbSize is not 0)
             {
                 Buffer.BlockCopy(array, ibStart, buffer, 0, cbSize);
                 buffered = cbSize;
@@ -280,7 +280,7 @@ namespace PowerToolbox.Extensions.Hashing
                     ulong word = 0;
                     for (int bit = 0; bit < 8; bit++)
                     {
-                        if ((pi[value] & (1 << bit)) != 0)
+                        if ((pi[value] & (1 << bit)) is not 0)
                             word ^= matrix[63 - 8 * row - bit];
                     }
                     table[row * 256 + value] = word;

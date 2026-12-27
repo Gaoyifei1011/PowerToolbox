@@ -25,7 +25,8 @@ namespace PowerToolbox.Extensions.Hashing
         private int remainingLength;
         private long totalLength;
         private int currentIndex;
-        private byte[] currentArray;
+        // 保存不足一个分组的尾部数据，不能持有调用方之后会复用的读取缓冲区。
+        private readonly byte[] currentArray = new byte[32];
 
         internal XXHash64(uint seed)
         {
@@ -85,6 +86,11 @@ namespace PowerToolbox.Extensions.Hashing
 
         public override void Initialize()
         {
+            // 显式重置长度与游标，允许中途取消后重新开始，空流也不沿用上一条消息的尾部。
+            totalLength = 0;
+            currentIndex = 0;
+            remainingLength = 0;
+            State = 0;
             ACC64_1 = seed64 + PRIME64_1 + PRIME64_2;
             ACC64_2 = seed64 + PRIME64_2;
             ACC64_3 = seed64 + 0;
@@ -93,41 +99,53 @@ namespace PowerToolbox.Extensions.Hashing
 
         protected override void HashCore(byte[] array, int ibStart, int cbSize)
         {
-            if (array is null)
+            // cbSize 是本次输入的字节数，ibStart 是偏移量，不能再从长度中减去偏移量。
+            if (array is null || ibStart < 0 || cbSize < 0 || cbSize > array.Length - ibStart)
             {
-                return;
+                throw new ArgumentOutOfRangeException(nameof(cbSize));
             }
-
-            if (State is not 1)
-            {
-                State = 1;
-            }
-
-            int size = cbSize - ibStart;
-            remainingLength = size & 31;
-            if (cbSize >= 32)
-            {
-                int limit = size - remainingLength;
-                do
-                {
-                    ACC64_1 = Round64(ACC64_1, funcGetLittleEndianUInt64(array, ibStart));
-                    ibStart += 8;
-                    ACC64_2 = Round64(ACC64_2, funcGetLittleEndianUInt64(array, ibStart));
-                    ibStart += 8;
-                    ACC64_3 = Round64(ACC64_3, funcGetLittleEndianUInt64(array, ibStart));
-                    ibStart += 8;
-                    ACC64_4 = Round64(ACC64_4, funcGetLittleEndianUInt64(array, ibStart));
-                    ibStart += 8;
-                } while (ibStart < limit);
-            }
+            State = 1;
             totalLength += cbSize;
-            if (remainingLength is 0)
+
+            // 先补齐上一批剩下的分组。短读或 TransformBlock 的边界不一定按 32 字节对齐。
+            if (remainingLength > 0)
             {
-                return;
+                int take = Math.Min(32 - remainingLength, cbSize);
+                Buffer.BlockCopy(array, ibStart, currentArray, remainingLength, take);
+                remainingLength += take;
+                ibStart += take;
+                cbSize -= take;
+                if (remainingLength < 32)
+                {
+                    return;
+                }
+                ProcessStripe(currentArray, 0);
+                remainingLength = 0;
             }
 
-            currentArray = array;
-            currentIndex = ibStart;
+            // 完整分组直接在输入数组中处理，最后仅复制不足一组的部分，额外空间固定。
+            while (cbSize >= 32)
+            {
+                ProcessStripe(array, ibStart);
+                ibStart += 32;
+                cbSize -= 32;
+            }
+            if (cbSize > 0)
+            {
+                Buffer.BlockCopy(array, ibStart, currentArray, 0, cbSize);
+                remainingLength = cbSize;
+            }
+        }
+
+        private void ProcessStripe(byte[] array, int ibStart)
+        {
+            ACC64_1 = Round64(ACC64_1, funcGetLittleEndianUInt64(array, ibStart));
+            ibStart += 8;
+            ACC64_2 = Round64(ACC64_2, funcGetLittleEndianUInt64(array, ibStart));
+            ibStart += 8;
+            ACC64_3 = Round64(ACC64_3, funcGetLittleEndianUInt64(array, ibStart));
+            ibStart += 8;
+            ACC64_4 = Round64(ACC64_4, funcGetLittleEndianUInt64(array, ibStart));
         }
 
         protected override byte[] HashFinal()
@@ -176,7 +194,7 @@ namespace PowerToolbox.Extensions.Hashing
             hash64 = (hash64 ^ (hash64 >> 29)) * PRIME64_3;
             hash64 ^= hash64 >> 32;
 
-            totalLength = State = 0;
+            totalLength = currentIndex = remainingLength = State = 0;
             return BitConverter.GetBytes(funcGetFinalHashUInt64(hash64));
         }
 

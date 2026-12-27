@@ -27,7 +27,6 @@ namespace PowerToolbox.Services.Root
             {
                 try
                 {
-                    string Result = RegistryHelper.ReadRegistryKey<string>(Registry.CurrentUser, windowInfoRegistryPath, windowName);
                     if (RegistryHelper.ReadRegistryKey<string>(Registry.CurrentUser, windowInfoRegistryPath, windowName) is string windowPlacementRoot && !string.IsNullOrEmpty(windowPlacementRoot))
                     {
                         XmlDocument xmlDocument = new();
@@ -36,26 +35,41 @@ namespace PowerToolbox.Services.Root
                         XmlElement windowPlacementRootElement = xmlDocument.DocumentElement;
                         ReadOnlyCollection<Rectangle> monitorInfoCollection = GetAllMonitorInfoCollection();
 
-                        // 检查显示器布局自我们记录位置以来是否有变化
+                        // 屏幕枚举顺序可能改变。每条记录仅需匹配一块尚未使用的屏幕，
+                        // 不能要求它同时等于所有屏幕。逐个移除匹配项也能识别重复记录和热插拔。
                         XmlNodeList monitorNodeList = windowPlacementRootElement.SelectNodes("Monitor/MonitorItem");
+                        if (monitorNodeList.Count is 0 || monitorNodeList.Count != monitorInfoCollection.Count)
+                        {
+                            return null;
+                        }
+
+                        List<Rectangle> remaining = new(monitorInfoCollection);
                         foreach (XmlElement monitorElement in monitorNodeList)
                         {
-                            if (!int.TryParse(monitorElement.GetAttribute("Left"), out int left) || !int.TryParse(monitorElement.GetAttribute("Top"), out int top) || !int.TryParse(monitorElement.GetAttribute("Right"), out int right) || !int.TryParse(monitorElement.GetAttribute("Bottom"), out int bottom))
+                            // 左侧或上方的副屏可以有负坐标。只约束矩形的宽高和实际布局。
+                            if (!int.TryParse(monitorElement.GetAttribute("Left"), out int left) ||
+                                !int.TryParse(monitorElement.GetAttribute("Top"), out int top) ||
+                                !int.TryParse(monitorElement.GetAttribute("Right"), out int right) ||
+                                !int.TryParse(monitorElement.GetAttribute("Bottom"), out int bottom) ||
+                                right <= left || bottom <= top || !remaining.Remove(Rectangle.FromLTRB(left, top, right, bottom)))
                             {
-                                continue;
-                            }
-
-                            foreach (Rectangle monitorInfo in monitorInfoCollection)
-                            {
-                                if (!Equals(monitorInfo.Left, left) || !Equals(monitorInfo.Top, top) || !Equals(monitorInfo.Right, right) || !Equals(monitorInfo.Bottom, bottom))
-                                {
-                                    return null;
-                                }
+                                return null;
                             }
                         }
 
                         // 读取窗口位置
                         XmlElement windowPlacementElement = windowPlacementRootElement.SelectSingleNode("WindowPlacement") as XmlElement;
+                        // 缺失或损坏的坐标不能用零补齐，否则会将窗口还原到错误的位置。
+                        if (windowPlacementElement is null ||
+                            !int.TryParse(windowPlacementElement.GetAttribute("NormalPositionLeft"), out int normalLeft) ||
+                            !int.TryParse(windowPlacementElement.GetAttribute("NormalPositionTop"), out int normalTop) ||
+                            !int.TryParse(windowPlacementElement.GetAttribute("NormalPositionRight"), out int normalRight) ||
+                            !int.TryParse(windowPlacementElement.GetAttribute("NormalPositionBottom"), out int normalBottom) ||
+                            normalRight <= normalLeft || normalBottom <= normalTop)
+                        {
+                            return null;
+                        }
+
                         WINDOWPLACEMENT windowPlacement = new()
                         {
                             length = sizeof(WINDOWPLACEMENT)
@@ -72,11 +86,13 @@ namespace PowerToolbox.Services.Root
                         windowPlacement.ptMinPosition.Y = int.TryParse(windowPlacementElement.GetAttribute("MinPositionY"), out int minPositionY) ? minPositionY : default;
                         windowPlacement.ptMaxPosition.X = int.TryParse(windowPlacementElement.GetAttribute("MaxPositionX"), out int maxPositionX) ? maxPositionX : default;
                         windowPlacement.ptMaxPosition.Y = int.TryParse(windowPlacementElement.GetAttribute("MaxPositionY"), out int maxPositionY) ? maxPositionY : default;
-                        windowPlacement.rcNormalPosition.left = int.TryParse(windowPlacementElement.GetAttribute("NormalPositionLeft"), out int normalPositionLeft) ? normalPositionLeft : default;
-                        windowPlacement.rcNormalPosition.top = int.TryParse(windowPlacementElement.GetAttribute("NormalPositionTop"), out int normalPositionTop) ? normalPositionTop : default;
-                        windowPlacement.rcNormalPosition.right = int.TryParse(windowPlacementElement.GetAttribute("NormalPositionRight"), out int normalPositionRight) ? normalPositionRight : default;
-                        windowPlacement.rcNormalPosition.bottom = int.TryParse(windowPlacementElement.GetAttribute("NormalPositionBottom"), out int normalPositionBottom) ? normalPositionBottom : default;
-                        if (windowPlacement.showCmd is SHOWWINDOWCMD.SW_SHOWMINIMIZED && windowPlacement.flags is WINDOWPLACEMENTFLAGS.WPF_RESTORETOMAXIMIZED)
+                        windowPlacement.rcNormalPosition.left = normalLeft;
+                        windowPlacement.rcNormalPosition.top = normalTop;
+                        windowPlacement.rcNormalPosition.right = normalRight;
+                        windowPlacement.rcNormalPosition.bottom = normalBottom;
+
+                        // flags 允许组合，最小化前是否最大化只取决于这一位。
+                        if (windowPlacement.showCmd is SHOWWINDOWCMD.SW_SHOWMINIMIZED && (windowPlacement.flags & WINDOWPLACEMENTFLAGS.WPF_RESTORETOMAXIMIZED) is not 0)
                         {
                             windowPlacement.showCmd = SHOWWINDOWCMD.SW_MAXIMIZE;
                         }
@@ -139,8 +155,9 @@ namespace PowerToolbox.Services.Root
                     windowPlacementElement.SetAttribute("ShowCmd", Convert.ToString(windowPlacement.showCmd));
                     windowPlacementElement.SetAttribute("MinPositionX", Convert.ToString(windowPlacement.ptMinPosition.X));
                     windowPlacementElement.SetAttribute("MinPositionY", Convert.ToString(windowPlacement.ptMinPosition.Y));
+                    // 最小化与最大化有独立坐标，分别写入，确保下次加载时可往返还原。
                     windowPlacementElement.SetAttribute("MaxPositionX", Convert.ToString(windowPlacement.ptMaxPosition.X));
-                    windowPlacementElement.SetAttribute("MaxPositionY", Convert.ToString(windowPlacement.ptMinPosition.Y));
+                    windowPlacementElement.SetAttribute("MaxPositionY", Convert.ToString(windowPlacement.ptMaxPosition.Y));
                     windowPlacementElement.SetAttribute("NormalPositionLeft", Convert.ToString(windowPlacement.rcNormalPosition.left));
                     windowPlacementElement.SetAttribute("NormalPositionTop", Convert.ToString(windowPlacement.rcNormalPosition.top));
                     windowPlacementElement.SetAttribute("NormalPositionBottom", Convert.ToString(windowPlacement.rcNormalPosition.bottom));

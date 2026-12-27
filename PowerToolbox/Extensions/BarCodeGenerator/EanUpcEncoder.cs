@@ -139,12 +139,7 @@ namespace PowerToolbox.Extensions.BarCodeGenerator
             {
                 int expectedChecksum = ComputeChecksumDigit(data.Substring(0, lengthWithoutChecksum).ToCharArray());
                 int actualChecksum = DigitToInt(data[lengthWithChecksum - 1], nameof(data), symbology);
-                if (expectedChecksum != actualChecksum)
-                {
-                    throw new ArgumentException($"The data is not a valid {symbology} value because the checksum digit is invalid.", nameof(data));
-                }
-
-                return data;
+                return expectedChecksum != actualChecksum ? throw new ArgumentException($"The data is not a valid {symbology} value because the checksum digit is invalid.", nameof(data)) : data;
             }
 
             throw new ArgumentException($"The data should be {lengthWithoutChecksum} or {lengthWithChecksum} digits long for {symbology}.", nameof(data));

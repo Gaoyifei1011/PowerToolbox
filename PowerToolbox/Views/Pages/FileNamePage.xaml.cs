@@ -313,11 +313,11 @@ namespace PowerToolbox.Views.Pages
             {
                 if (sender.Modifiers is VirtualKeyModifiers.None)
                 {
-                    await PrepareChangeFileNameAsync(RenameRule, StartNumber, IsChecked, LookUpText, ReplaceText, ExtensionName, false, SelectedNumberFormat.SelectedValue, new([.. NumberFormatList.Select(x => x.SelectedValue)]));
+                    await PrepareChangeFileNameAsync(RenameRule, StartNumber, IsChecked, LookUpText, ReplaceText, ExtensionName, false, SelectedNumberFormat?.SelectedValue, new([.. NumberFormatList.Select(x => x.SelectedValue)]));
                 }
                 else if (sender.Modifiers is VirtualKeyModifiers.Control)
                 {
-                    await PrepareChangeFileNameAsync(RenameRule, StartNumber, IsChecked, LookUpText, ReplaceText, ExtensionName, true, SelectedNumberFormat.SelectedValue, new([.. NumberFormatList.Select(x => x.SelectedValue)]));
+                    await PrepareChangeFileNameAsync(RenameRule, StartNumber, IsChecked, LookUpText, ReplaceText, ExtensionName, true, SelectedNumberFormat?.SelectedValue, new([.. NumberFormatList.Select(x => x.SelectedValue)]));
                 }
             }
             args.Handled = true;
@@ -418,7 +418,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private async void OnPreviewClicked(object sender, RoutedEventArgs args)
         {
-            await PrepareChangeFileNameAsync(RenameRule, StartNumber, IsChecked, LookUpText, ReplaceText, ExtensionName, false, SelectedNumberFormat.SelectedValue, new([.. NumberFormatList.Select(x => x.SelectedValue)]));
+            await PrepareChangeFileNameAsync(RenameRule, StartNumber, IsChecked, LookUpText, ReplaceText, ExtensionName, false, SelectedNumberFormat?.SelectedValue, new([.. NumberFormatList.Select(x => x.SelectedValue)]));
         }
 
         /// <summary>
@@ -426,7 +426,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private async void OnModifyClicked(object sender, RoutedEventArgs args)
         {
-            await PrepareChangeFileNameAsync(RenameRule, StartNumber, IsChecked, LookUpText, ReplaceText, ExtensionName, true, SelectedNumberFormat.SelectedValue, new([.. NumberFormatList.Select(x => x.SelectedValue)]));
+            await PrepareChangeFileNameAsync(RenameRule, StartNumber, IsChecked, LookUpText, ReplaceText, ExtensionName, true, SelectedNumberFormat?.SelectedValue, new([.. NumberFormatList.Select(x => x.SelectedValue)]));
         }
 
         /// <summary>
@@ -540,7 +540,12 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private async Task PrepareChangeFileNameAsync(string renameRule, string startNumber, bool isChecked, string lookUpText, string replaceText, string extensionName, bool needChange, object numberFormat, ReadOnlyCollection<object> numberFormatCollection)
         {
-            if (!string.IsNullOrEmpty(renameRule) || !string.IsNullOrEmpty(startNumber) || isChecked || !string.IsNullOrEmpty(lookUpText) || !string.IsNullOrEmpty(replaceText) || numberFormat is null || numberFormatCollection is null || numberFormatCollection.Count is 0)
+            // 起始序号和替换文本本身不构成操作。只有使用编号占位符时才依赖格式列表。
+            bool hasRule = !string.IsNullOrEmpty(renameRule);
+            bool usesNumber = hasRule && renameRule.Contains("<#>");
+            if ((hasRule || (isChecked && !string.IsNullOrEmpty(extensionName)) || !string.IsNullOrEmpty(lookUpText)) &&
+                (!usesNumber || (numberFormat is not null && numberFormatCollection is not null &&
+                    numberFormatCollection.Count >= 8 && numberFormatCollection.Contains(numberFormat))))
             {
                 IsOperationFailed = false;
                 OperationFailedList.Clear();
@@ -575,15 +580,19 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private void PreviewChangedFileName(string startNumber, string renameRule, bool isChecked, string lookUpText, string replaceText, string extensionName, object numberFormat, ReadOnlyCollection<object> numberFormatCollection)
         {
-            int startIndex = 0;
+            long startIndex = 0;
             if (!string.IsNullOrEmpty(startNumber))
             {
-                int.TryParse(startNumber, out startIndex);
+                if (int.TryParse(startNumber, out int firstNumber))
+                {
+                    startIndex = firstNumber;
+                }
             }
 
             lock (fileNameLock)
             {
-                int endIndex = FileNameCollection.Count + startIndex;
+                // 末项是起始值加数量减一。例如从 1 开始的 9 项应为 1 到 9，不能提前补零。
+                long endIndex = startIndex + FileNameCollection.Count - 1;
                 int numberLength = Convert.ToString(endIndex).Length;
 
                 foreach (OldAndNewNameModel oldAndNewNameItem in FileNameCollection)
@@ -594,6 +603,14 @@ namespace PowerToolbox.Views.Pages
                     {
                         try
                         {
+                            // 按页面自带的改名示例，<&> 只代表文件主名，最后统一补原扩展名。
+                            // 带点的文件夹名称是整体，不能把最后一段当作扩展名重复附加。
+                            string originalName = oldAndNewNameItem.OriginalFileName;
+                            string suffix = Directory.Exists(oldAndNewNameItem.OriginalFilePath) ? string.Empty : Path.GetExtension(originalName);
+                            if (suffix.Length == originalName.Length)
+                            {
+                                suffix = string.Empty;
+                            }
                             string tempFileName = renameRule;
                             if (tempFileName.Contains("<#>"))
                             {
@@ -640,7 +657,7 @@ namespace PowerToolbox.Views.Pages
                             }
                             if (tempFileName.Contains("<&>"))
                             {
-                                tempFileName = tempFileName.Replace("<&>", oldAndNewNameItem.OriginalFileName);
+                                tempFileName = tempFileName.Replace("<&>", originalName.Substring(0, originalName.Length - suffix.Length));
                             }
                             if (tempFileName.Contains("<N>"))
                             {
@@ -668,7 +685,7 @@ namespace PowerToolbox.Views.Pages
                                     tempFileName = tempFileName.Replace("<C>", fileInfo.CreationTime.ToString("yyyy-MM-dd"));
                                 }
                             }
-                            tempNewFileName = tempFileName + Path.GetExtension(oldAndNewNameItem.OriginalFileName);
+                            tempNewFileName = tempFileName + suffix;
                         }
                         catch (Exception e)
                         {
@@ -680,21 +697,22 @@ namespace PowerToolbox.Views.Pages
                     // 修改文件扩展名
                     if (isChecked)
                     {
-                        string fileName = Path.GetFileNameWithoutExtension(tempNewFileName);
-                        if (!string.IsNullOrEmpty(extensionName))
+                        // 用户输入可以带点或不带点。非法文件名保留到统一校验处，避免预览阶段抛异常。
+                        string extension = extensionName?.TrimStart('.');
+                        if (!string.IsNullOrEmpty(extension) && tempNewFileName.IndexOfAny(Path.GetInvalidFileNameChars()) < 0)
                         {
-                            tempNewFileName = fileName + extensionName;
+                            tempNewFileName = Path.GetFileNameWithoutExtension(tempNewFileName) + "." + extension;
                         }
                     }
 
                     // 查找并替换字符串
-                    if (tempNewFileName.Contains(lookUpText) && !string.IsNullOrEmpty(replaceText) && !string.IsNullOrEmpty(lookUpText))
+                    if (!string.IsNullOrEmpty(lookUpText) && !string.IsNullOrEmpty(replaceText))
                     {
                         tempNewFileName = tempNewFileName.Replace(lookUpText, replaceText);
                     }
 
                     oldAndNewNameItem.NewFileName = tempNewFileName;
-                    oldAndNewNameItem.NewFilePath = oldAndNewNameItem.OriginalFilePath.Replace(oldAndNewNameItem.OriginalFileName, oldAndNewNameItem.NewFileName);
+                    oldAndNewNameItem.UpdateNewFilePath();
                 }
             }
         }
@@ -891,37 +909,19 @@ namespace PowerToolbox.Views.Pages
                     {
                         if (!string.IsNullOrEmpty(oldAndNewNameItem.OriginalFileName) && !string.IsNullOrEmpty(oldAndNewNameItem.OriginalFilePath))
                         {
-                            if ((new FileInfo(oldAndNewNameItem.OriginalFilePath).Attributes & System.IO.FileAttributes.Directory) is not 0)
+                            // 三个改名页面共用相同的路径规则。单个文件失败时继续处理剩余项。
+                            try
                             {
-                                try
-                                {
-                                    Directory.Move(oldAndNewNameItem.OriginalFilePath, oldAndNewNameItem.NewFilePath);
-                                }
-                                catch (Exception e)
-                                {
-                                    operationFailedList.Add(new()
-                                    {
-                                        FileName = oldAndNewNameItem.OriginalFileName,
-                                        FilePath = oldAndNewNameItem.OriginalFilePath,
-                                        Exception = e
-                                    });
-                                }
+                                oldAndNewNameItem.ApplyRename();
                             }
-                            else
+                            catch (Exception e)
                             {
-                                try
+                                operationFailedList.Add(new()
                                 {
-                                    File.Move(oldAndNewNameItem.OriginalFilePath, oldAndNewNameItem.NewFilePath);
-                                }
-                                catch (Exception e)
-                                {
-                                    operationFailedList.Add(new()
-                                    {
-                                        FileName = oldAndNewNameItem.OriginalFileName,
-                                        FilePath = oldAndNewNameItem.OriginalFilePath,
-                                        Exception = e
-                                    });
-                                }
+                                    FileName = oldAndNewNameItem.OriginalFileName,
+                                    FilePath = oldAndNewNameItem.OriginalFilePath,
+                                    Exception = e
+                                });
                             }
                         }
                     }

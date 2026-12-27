@@ -32,19 +32,26 @@ namespace PowerToolbox.Services.Download
         /// </summary>
         internal static void Initialize()
         {
-            if (backgroundCopyManager is null)
+            // 预热与第一次下载可能并发。实际创建任务时也会通过同一把锁获取实例。
+            Task.Run(() =>
             {
-                Task.Factory.StartNew((param) =>
+                try
                 {
-                    try
-                    {
-                        backgroundCopyManager = (IBackgroundCopyManager)Activator.CreateInstance(Type.GetTypeFromCLSID(CLSID_BackgroundCopyManager));
-                    }
-                    catch (Exception e)
-                    {
-                        LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(BitsService), nameof(Initialize), 1, e);
-                    }
-                }, null, CancellationToken.None, TaskCreationOptions.DenyChildAttach, System.Threading.Tasks.TaskScheduler.Default);
+                    GetManager();
+                }
+                catch (Exception e)
+                {
+                    LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(BitsService), nameof(Initialize), 1, e);
+                }
+            });
+        }
+
+        private static IBackgroundCopyManager GetManager()
+        {
+            lock (bitsLock)
+            {
+                // 初始化失败不缓存空引用，下一次用户发起请求时允许重试。
+                return backgroundCopyManager ??= (IBackgroundCopyManager)Activator.CreateInstance(Type.GetTypeFromCLSID(CLSID_BackgroundCopyManager));
             }
         }
 
@@ -75,50 +82,65 @@ namespace PowerToolbox.Services.Download
                 return;
             }
 
-            Task.Factory.StartNew((param) =>
+            Task.Run(() =>
             {
+                IBackgroundCopyJob job = null;
+                BackgroundCopyCallback callback = null;
+                bool queued = false;
                 try
                 {
-                    if (backgroundCopyManager is not null)
+                    // 接口保留了 HRESULT。必须逐步确认成功，否则任务可能从未启动却一直显示排队。
+                    IBackgroundCopyManager manager = GetManager();
+                    Marshal.ThrowExceptionForHR(manager.CreateJob(displayName, BG_JOB_TYPE.BG_JOB_TYPE_DOWNLOAD, out Guid id, out job));
+                    Marshal.ThrowExceptionForHR(job.AddFile(url, saveFilePath));
+                    // 普通整文件下载需要 JobTransferred 通知，文件区间通知不能替代作业完成通知。
+                    Marshal.ThrowExceptionForHR(job.SetNotifyFlags(BG_JOB_NOTIFICATION_TYPE.BG_NOTIFY_JOB_TRANSFERRED |
+                        BG_JOB_NOTIFICATION_TYPE.BG_NOTIFY_JOB_ERROR | BG_JOB_NOTIFICATION_TYPE.BG_NOTIFY_JOB_MODIFICATION));
+                    callback = new() { DownloadID = id.ToString() };
+                    callback.StatusChanged += OnStatusChanged;
+                    Marshal.ThrowExceptionForHR(job.SetNotifyInterface(callback));
+
+                    lock (bitsLock)
                     {
-                        backgroundCopyManager.CreateJob(displayName, BG_JOB_TYPE.BG_JOB_TYPE_DOWNLOAD, out Guid downloadID, out IBackgroundCopyJob downloadJob);
-                        downloadJob.AddFile(url, saveFilePath);
-                        downloadJob.SetNotifyFlags(BG_JOB_NOTIFICATION_TYPE.BG_NOTIFY_FILE_RANGES_TRANSFERRED | BG_JOB_NOTIFICATION_TYPE.BG_NOTIFY_JOB_ERROR | BG_JOB_NOTIFICATION_TYPE.BG_NOTIFY_JOB_MODIFICATION);
-                        BackgroundCopyCallback backgroundCopyCallback = new()
-                        {
-                            DownloadID = Convert.ToString(downloadID)
-                        };
-                        backgroundCopyCallback.StatusChanged += OnStatusChanged;
-                        downloadJob.SetNotifyInterface(new UnknownWrapper(backgroundCopyCallback).WrappedObject);
-                        downloadJob.GetProgress(out BG_JOB_PROGRESS progress);
-
-                        lock (bitsLock)
-                        {
-                            if (!BitsDict.ContainsKey(backgroundCopyCallback.DownloadID))
-                            {
-                                BitsDict.Add(backgroundCopyCallback.DownloadID, ValueTuple.Create(saveFilePath, downloadJob, backgroundCopyCallback));
-                            }
-                        }
-
-                        DownloadProgress?.Invoke(new()
-                        {
-                            DownloadID = backgroundCopyCallback.DownloadID,
-                            DownloadProgressState = DownloadProgressState.Queued,
-                            FileName = Path.GetFileName(saveFilePath),
-                            FilePath = saveFilePath,
-                            DownloadSpeed = 0,
-                            CompletedSize = 0,
-                            TotalSize = 0,
-                        });
-
-                        downloadJob.Resume();
+                        BitsDict.Add(callback.DownloadID, (saveFilePath, job, callback));
                     }
+
+                    // Resume 可能立即触发进度通知，必须先在调度器登记作业。
+                    queued = true;
+                    DownloadProgress?.Invoke(new()
+                    {
+                        DownloadID = callback.DownloadID,
+                        DownloadProgressState = DownloadProgressState.Queued,
+                        FileName = Path.GetFileName(saveFilePath),
+                        FilePath = saveFilePath
+                    });
+                    Marshal.ThrowExceptionForHR(job.Resume());
                 }
                 catch (Exception e)
                 {
                     LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(BitsService), nameof(CreateDownload), 1, e);
+                    // 对创建了一半的任务执行回滚，避免遗留挂起的系统作业和无法结束的界面条目。
+                    if (callback is not null)
+                    {
+                        callback.StatusChanged -= OnStatusChanged;
+                    }
+                    if (queued)
+                    {
+                        lock (bitsLock)
+                        {
+                            BitsDict.Remove(callback.DownloadID);
+                        }
+                        DownloadProgress?.Invoke(new()
+                        {
+                            DownloadID = callback.DownloadID,
+                            DownloadProgressState = DownloadProgressState.Failed,
+                            FileName = Path.GetFileName(saveFilePath),
+                            FilePath = saveFilePath
+                        });
+                    }
+                    job?.Cancel();
                 }
-            }, null, CancellationToken.None, TaskCreationOptions.DenyChildAttach, System.Threading.Tasks.TaskScheduler.Default);
+            });
         }
 
         /// <summary>
@@ -249,8 +271,13 @@ namespace PowerToolbox.Services.Download
             {
                 downloadJob.GetProgress(out BG_JOB_PROGRESS progress);
 
-                if (BitsDict.TryGetValue(callback.DownloadID, out (string saveFilePath, IBackgroundCopyJob backgroundCopyJob, BackgroundCopyCallback backgroundCopyCallback) downloadValue))
+                // BITS 可在后台线程同时调用多个作业的回调，读取字典也要与写操作同步。
+                lock (bitsLock)
                 {
+                    if (!BitsDict.TryGetValue(callback.DownloadID, out var downloadValue))
+                    {
+                        return;
+                    }
                     DownloadProgress?.Invoke(new()
                     {
                         DownloadID = callback.DownloadID,
@@ -259,7 +286,7 @@ namespace PowerToolbox.Services.Download
                         FilePath = downloadValue.saveFilePath,
                         DownloadSpeed = 0,
                         CompletedSize = progress.BytesTransferred,
-                        TotalSize = progress.BytesTotal,
+                        TotalSize = progress.BytesTotal is ulong.MaxValue ? 0 : progress.BytesTotal,
                     });
                 }
             }
@@ -271,21 +298,27 @@ namespace PowerToolbox.Services.Download
                 try
                 {
                     callback.StatusChanged -= OnStatusChanged;
-                    downloadJob.Complete();
+                    // BITS 传完数据后仍须提交文件。接口保留 HRESULT，失败时不能报告已完成。
+                    int completeResult = downloadJob.Complete();
 
                     lock (bitsLock)
                     {
                         if (BitsDict.TryGetValue(callback.DownloadID, out (string saveFilePath, IBackgroundCopyJob backgroundCopyJob, BackgroundCopyCallback backgroundCopyCallback) downloadValue))
                         {
+                            // 仅在成功提交后移除作业。失败时仍允许删除或在应用退出时取消。
+                            if (completeResult >= 0)
+                            {
+                                BitsDict.Remove(callback.DownloadID);
+                            }
                             DownloadProgress?.Invoke(new()
                             {
                                 DownloadID = callback.DownloadID,
-                                DownloadProgressState = DownloadProgressState.Finished,
+                                DownloadProgressState = completeResult >= 0 ? DownloadProgressState.Finished : DownloadProgressState.Failed,
                                 FileName = Path.GetFileName(downloadValue.saveFilePath),
                                 FilePath = downloadValue.saveFilePath,
                                 DownloadSpeed = 0,
                                 CompletedSize = progress.BytesTransferred,
-                                TotalSize = progress.BytesTotal,
+                                TotalSize = progress.BytesTotal is ulong.MaxValue ? 0 : progress.BytesTotal,
                             });
                         }
                     }
@@ -295,8 +328,8 @@ namespace PowerToolbox.Services.Download
                     LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(BitsService), nameof(OnStatusChanged), 1, e);
                 }
             }
-            // 下载错误
-            else if (state is BG_JOB_STATE.BG_JOB_STATE_ERROR || state is BG_JOB_STATE.BG_JOB_STATE_TRANSIENT_ERROR)
+            // 暂时性错误由 BITS 自动重试，不能提前取消回调，否则恢复后接收不到完成通知。
+            else if (state is BG_JOB_STATE.BG_JOB_STATE_ERROR)
             {
                 downloadJob.GetProgress(out BG_JOB_PROGRESS progress);
 
@@ -307,6 +340,7 @@ namespace PowerToolbox.Services.Download
                     {
                         if (BitsDict.TryGetValue(callback.DownloadID, out (string saveFilePath, IBackgroundCopyJob backgroundCopyJob, BackgroundCopyCallback backgroundCopyCallback) downloadValue))
                         {
+                            // 永久错误任务仍需保留在 BitsDict，供用户删除或应用退出时取消。
                             DownloadProgress?.Invoke(new()
                             {
                                 DownloadID = callback.DownloadID,
@@ -315,7 +349,7 @@ namespace PowerToolbox.Services.Download
                                 FilePath = downloadValue.saveFilePath,
                                 DownloadSpeed = 0,
                                 CompletedSize = progress.BytesTransferred,
-                                TotalSize = progress.BytesTotal,
+                                TotalSize = progress.BytesTotal is ulong.MaxValue ? 0 : progress.BytesTotal,
                             });
                         }
                     }

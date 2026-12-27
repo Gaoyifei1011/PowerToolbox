@@ -497,9 +497,17 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private async void OnSyncProviderNotificationsToggled(object sender, RoutedEventArgs args)
         {
-            if (sender is ToggleSwitch toggleSwitch)
+            // 初始化和读回时，绑定也可能触发 Toggled。仅处理与后台值不同的用户操作。
+            if (sender is ToggleSwitch toggleSwitch && toggleSwitch.IsOn != IsSyncProviderNotificationsEnabled)
             {
-                IsSyncProviderNotificationsEnabled = toggleSwitch.IsOn;
+                bool enabled = toggleSwitch.IsOn;
+                IsSyncProviderNotificationsEnabled = enabled;
+                if (RuntimeHelper.IsElevated)
+                {
+                    await Task.Run(() => RegistryHelper.SaveRegistryKey(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSyncProviderNotifications", enabled));
+                }
+
+                // 写入失败时恢复真实状态，避免界面显示一个没有保存的选项。
                 IsSyncProviderNotificationsEnabled = await GetIsSyncProviderNotificationsEnabledAsync();
             }
         }
@@ -1320,7 +1328,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private async Task SetRightClickMenuStyleAsync(object rightClickMenuStyle, ReadOnlyCollection<object> rightClickMenuStyleCollection)
         {
-            if (rightClickMenuStyle is null || rightClickMenuStyleCollection is null || rightClickMenuStyleCollection.Count is 0)
+            if (rightClickMenuStyle is null || rightClickMenuStyleCollection is null || rightClickMenuStyleCollection.Count < 2)
             {
                 return;
             }
@@ -1362,7 +1370,7 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private async Task SetFileExplorerStyleAsync(object fileExplorerStyle, ReadOnlyCollection<object> fileExplorerStyleCollection)
         {
-            if (fileExplorerStyle is null || fileExplorerStyleCollection is null || fileExplorerStyleCollection.Count is 0)
+            if (fileExplorerStyle is null || fileExplorerStyleCollection is null || fileExplorerStyleCollection.Count < 2)
             {
                 return;
             }
@@ -1375,7 +1383,8 @@ namespace PowerToolbox.Views.Pages
                     RegistryHelper.DeleteRegistryKey(Registry.CurrentUser, @"Software\Classes\CLSID\{6480100b-5a83-4d1e-9f69-8ae5a88e9a33}", true);
                     RegistryHelper.RemoveRegistryKey(Registry.CurrentUser, @"Software\Microsoft\Internet Explorer\Toolbar\ShellBrowser", "ITBar7Layout");
                 }
-                else if (Equals(fileExplorerStyle, fileExplorerStyleCollection[0]))
+                // 列表第一项恢复现代样式，第二项才是经典样式。重复判断第一项会跳过整个写入分支。
+                else if (Equals(fileExplorerStyle, fileExplorerStyleCollection[1]))
                 {
                     RegistryHelper.SaveRegistryKey(Registry.CurrentUser, @"Software\Classes\CLSID\{2aa9162e-c906-4dd9-ad0b-3d24a8eef5a0}", string.Empty, "CLSID_ItemsViewAdapter");
                     RegistryHelper.SaveRegistryKey(Registry.CurrentUser, @"Software\Classes\CLSID\{2aa9162e-c906-4dd9-ad0b-3d24a8eef5a0}\InProcServer32", string.Empty, @"C:\Windows\System32\Windows.UI.FileExplorer.dll_");
@@ -1415,10 +1424,7 @@ namespace PowerToolbox.Views.Pages
         {
             return await Task.Run(() =>
             {
-                if (RuntimeHelper.IsElevated)
-                {
-                    RegistryHelper.SaveRegistryKey(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSyncProviderNotifications", Convert.ToInt32(IsSyncProviderNotificationsEnabled));
-                }
+                // 打开页面只读取系统设置，避免管理员启动时用尚未初始化的 false 覆盖原值。
                 return RegistryHelper.ReadRegistryKey<bool>(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSyncProviderNotifications");
             });
         }
@@ -1464,22 +1470,23 @@ namespace PowerToolbox.Views.Pages
         /// </summary>
         private async Task SetFileExplorerHomePositionAsync(object fileExplorerHomePosition, ReadOnlyCollection<object> fileExplorerHomePositionCollection)
         {
-            if (fileExplorerHomePosition is null || fileExplorerHomePositionCollection is null || fileExplorerHomePositionCollection.Count is 0)
+            if (fileExplorerHomePosition is null || fileExplorerHomePositionCollection is null || fileExplorerHomePositionCollection.Count < 3)
             {
                 return;
             }
 
             await Task.Run(() =>
             {
+                // 与 GetFileExplorerHomePositionAsync 的读回映射一致，依次是此电脑、主页、下载。
                 if (Equals(fileExplorerHomePosition, fileExplorerHomePositionCollection[0]))
                 {
                     RegistryHelper.SaveRegistryKey(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "LaunchTo", 1);
                 }
-                else if (Equals(fileExplorerHomePosition, fileExplorerHomePositionCollection[0]))
+                else if (Equals(fileExplorerHomePosition, fileExplorerHomePositionCollection[1]))
                 {
                     RegistryHelper.SaveRegistryKey(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "LaunchTo", 2);
                 }
-                else if (Equals(fileExplorerHomePosition, fileExplorerHomePositionCollection[0]))
+                else if (Equals(fileExplorerHomePosition, fileExplorerHomePositionCollection[2]))
                 {
                     RegistryHelper.SaveRegistryKey(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "LaunchTo", 3);
                 }

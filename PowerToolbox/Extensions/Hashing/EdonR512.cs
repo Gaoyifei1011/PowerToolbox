@@ -101,7 +101,7 @@ namespace PowerToolbox.Extensions.Hashing
             int remaining = cbSize;
 
             // Complete a partial block first
-            if (_bufferLength != 0)
+            if (_bufferLength is not 0)
             {
                 int left = BlockSize - _bufferLength;
                 int copy = remaining < left ? remaining : left;

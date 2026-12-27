@@ -56,7 +56,7 @@ namespace PowerToolbox.Views.Animations
     // Frame rate:  60 fps
     // Frame count: 240
     // Duration:    4000.0 mS
-    internal sealed partial class AnimatedLoadingVisualSource : IAnimatedVisualSource, IAnimatedVisualSource2
+    internal sealed class AnimatedLoadingVisualSource : IAnimatedVisualSource, IAnimatedVisualSource2
     {
         // Animation duration: 4.000 seconds.
         internal const long c_durationTicks = 40000000;
@@ -116,7 +116,7 @@ namespace PowerToolbox.Views.Animations
         {
         }
 
-        internal sealed partial class AnimatedLoadingVisualSource_AnimatedVisual : IAnimatedVisual, IAnimatedVisual2
+        internal sealed class AnimatedLoadingVisualSource_AnimatedVisual : IAnimatedVisual, IAnimatedVisual2
         {
             private const long c_durationTicks = 40000000;
             private readonly Compositor _c;

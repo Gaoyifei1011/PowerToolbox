@@ -26,9 +26,8 @@ namespace PowerToolbox.Helpers.Root
             bool isRegistryKeyExisted = false;
             try
             {
-                isRegistryKeyExisted = rootRegistryKey is not null && (Equals(rootRegistryKey, Registry.ClassesRoot) || Equals(rootRegistryKey, Registry.CurrentConfig) || Equals(rootRegistryKey, Registry.CurrentUser) || Equals(rootRegistryKey, Registry.LocalMachine) || Equals(rootRegistryKey, Registry.PerformanceData) || Equals(rootRegistryKey, Registry.Users)) && rootRegistryKey.OpenSubKey(rootKey, false) is not null;
-                rootRegistryKey.Close();
-                rootRegistryKey.Dispose();
+                using RegistryKey subKey = IsSupportedRoot(rootRegistryKey) ? rootRegistryKey.OpenSubKey(rootKey, false) : null;
+                isRegistryKeyExisted = subKey is not null;
             }
             catch (Exception e)
             {
@@ -45,7 +44,9 @@ namespace PowerToolbox.Helpers.Root
             T value = default;
             try
             {
-                if (rootRegistryKey is not null && (Equals(rootRegistryKey, Registry.ClassesRoot) || Equals(rootRegistryKey, Registry.CurrentConfig) || Equals(rootRegistryKey, Registry.CurrentUser) || Equals(rootRegistryKey, Registry.LocalMachine) || Equals(rootRegistryKey, Registry.PerformanceData) || Equals(rootRegistryKey, Registry.Users)) && rootRegistryKey.OpenSubKey(rootKey, false) is RegistryKey registryKey && registryKey.GetValue(key) is object getValue)
+                // 子键存在但键值缺失、类型转换抛出异常时，也必须及时释放句柄。
+                using RegistryKey registryKey = IsSupportedRoot(rootRegistryKey) ? rootRegistryKey.OpenSubKey(rootKey, false) : null;
+                if (registryKey?.GetValue(key) is object getValue)
                 {
                     if (Equals(typeof(T), typeof(bool)) || Equals(typeof(T), typeof(bool?)))
                     {
@@ -57,7 +58,8 @@ namespace PowerToolbox.Helpers.Root
                     }
                     else if (Equals(typeof(T), typeof(uint)) || Equals(typeof(T), typeof(uint?)))
                     {
-                        value = (T)(object)Convert.ToUInt32(getValue);
+                        // 注册表通过有符号整数返回原始位模式，最高位为 1 时不能直接做数值转换。
+                        value = (T)(object)(getValue is int bits ? unchecked((uint)bits) : Convert.ToUInt32(getValue));
                     }
                     else if (Equals(typeof(T), typeof(long)) || Equals(typeof(T), typeof(long?)))
                     {
@@ -65,7 +67,8 @@ namespace PowerToolbox.Helpers.Root
                     }
                     else if (Equals(typeof(T), typeof(ulong)) || Equals(typeof(T), typeof(ulong?)))
                     {
-                        value = (T)(object)Convert.ToUInt64(getValue);
+                        // 注册表通过有符号整数返回原始位模式，最高位为 1 时不能直接做数值转换。
+                        value = (T)(object)(getValue is long bits ? unchecked((ulong)bits) : Convert.ToUInt64(getValue));
                     }
                     else if (Equals(typeof(T), typeof(string)))
                     {
@@ -75,8 +78,6 @@ namespace PowerToolbox.Helpers.Root
                     {
                         value = (T)getValue;
                     }
-                    registryKey.Close();
-                    registryKey.Dispose();
                 }
             }
             catch (Exception e)
@@ -94,7 +95,7 @@ namespace PowerToolbox.Helpers.Root
         {
             try
             {
-                if (rootRegistryKey is not null && (Equals(rootRegistryKey, Registry.ClassesRoot) || Equals(rootRegistryKey, Registry.CurrentConfig) || Equals(rootRegistryKey, Registry.CurrentUser) || Equals(rootRegistryKey, Registry.LocalMachine) || Equals(rootRegistryKey, Registry.PerformanceData) || Equals(rootRegistryKey, Registry.Users)))
+                if (IsSupportedRoot(rootRegistryKey))
                 {
                     if (isCrusive)
                     {
@@ -104,8 +105,6 @@ namespace PowerToolbox.Helpers.Root
                     {
                         rootRegistryKey.DeleteSubKey(rootKey);
                     }
-                    rootRegistryKey.Close();
-                    rootRegistryKey.Dispose();
                 }
             }
             catch (Exception e)
@@ -121,17 +120,27 @@ namespace PowerToolbox.Helpers.Root
         {
             try
             {
-                if (rootRegistryKey is not null && (Equals(rootRegistryKey, Registry.ClassesRoot) || Equals(rootRegistryKey, Registry.CurrentConfig) || Equals(rootRegistryKey, Registry.CurrentUser) || Equals(rootRegistryKey, Registry.LocalMachine) || Equals(rootRegistryKey, Registry.PerformanceData) || Equals(rootRegistryKey, Registry.Users)) && rootRegistryKey.CreateSubKey(rootKey, true) is RegistryKey registryKey)
+                using RegistryKey registryKey = IsSupportedRoot(rootRegistryKey) ? rootRegistryKey.CreateSubKey(rootKey, true) : null;
+                if (registryKey is null)
+                {
+                    // 没有取得可写子键时不能报告保存成功。
+                    return false;
+                }
+                else
                 {
                     // 存储 32 位整数类型或者布尔值
                     if (Equals(typeof(T), typeof(bool)) || Equals(typeof(T), typeof(int)) || Equals(typeof(T), typeof(uint)))
                     {
-                        registryKey.SetValue(key, Convert.ToInt32(value), RegistryValueKind.DWord);
+                        // 使用与注册表类型等宽的整数。无符号值只重解释位模式，保留全部 32 位。
+                        int bits = value is uint unsigned ? unchecked((int)unsigned) : Convert.ToInt32(value);
+                        registryKey.SetValue(key, bits, RegistryValueKind.DWord);
                     }
                     // 存储 64 位整数类型
                     else if (Equals(typeof(T), typeof(long)) || Equals(typeof(T), typeof(ulong)))
                     {
-                        registryKey.SetValue(key, Convert.ToInt32(value), RegistryValueKind.QWord);
+                        // 使用与注册表类型等宽的整数。无符号值只重解释位模式，保留全部 64 位。
+                        long bits = value is ulong unsigned ? unchecked((long)unsigned) : Convert.ToInt64(value);
+                        registryKey.SetValue(key, bits, RegistryValueKind.QWord);
                     }
                     // 存储字符串类型
                     else if (Equals(typeof(T), typeof(string)))
@@ -153,9 +162,6 @@ namespace PowerToolbox.Helpers.Root
                     {
                         registryKey.SetValue(key, value);
                     }
-
-                    registryKey.Close();
-                    registryKey.Dispose();
                 }
                 return true;
             }
@@ -173,21 +179,24 @@ namespace PowerToolbox.Helpers.Root
         {
             try
             {
-                if (rootRegistryKey is not null && (Equals(rootRegistryKey, Registry.ClassesRoot) || Equals(rootRegistryKey, Registry.CurrentConfig) || Equals(rootRegistryKey, Registry.CurrentUser) || Equals(rootRegistryKey, Registry.LocalMachine) || Equals(rootRegistryKey, Registry.PerformanceData) || Equals(rootRegistryKey, Registry.Users)) && rootRegistryKey.CreateSubKey(rootKey, true) is RegistryKey registryKey)
+                if (!IsSupportedRoot(rootRegistryKey))
                 {
-                    // 删除整项
-                    if (key is null)
-                    {
-                        rootRegistryKey.DeleteSubKeyTree(rootKey, false);
-                    }
-                    // 删除项下的某一个键值
-                    else
-                    {
-                        registryKey.DeleteValue(key);
-                    }
+                    return false;
+                }
 
-                    registryKey.Close();
-                    registryKey.Dispose();
+                // 删除操作不应创建不存在的子键。删除整棵树时也不需要先持有该子键的句柄。
+                if (key is null)
+                {
+                    rootRegistryKey.DeleteSubKeyTree(rootKey, false);
+                }
+                else
+                {
+                    using RegistryKey registryKey = rootRegistryKey.OpenSubKey(rootKey, true);
+                    if (registryKey is null)
+                    {
+                        return false;
+                    }
+                    registryKey.DeleteValue(key);
                 }
                 return true;
             }
@@ -207,7 +216,8 @@ namespace PowerToolbox.Helpers.Root
 
             try
             {
-                if (rootRegistryKey is not null && (Equals(rootRegistryKey, Registry.ClassesRoot) || Equals(rootRegistryKey, Registry.CurrentConfig) || Equals(rootRegistryKey, Registry.CurrentUser) || Equals(rootRegistryKey, Registry.LocalMachine) || Equals(rootRegistryKey, Registry.PerformanceData) || Equals(rootRegistryKey, Registry.Users)) && rootRegistryKey.OpenSubKey(rootKey) is RegistryKey registryKey)
+                using RegistryKey registryKey = IsSupportedRoot(rootRegistryKey) ? rootRegistryKey.OpenSubKey(rootKey) : null;
+                if (registryKey is not null)
                 {
                     // 添加当前项信息
                     registryEnumKeyItem.RootKey = rootKey;
@@ -220,9 +230,6 @@ namespace PowerToolbox.Helpers.Root
                     {
                         registryEnumKeyItem.SubRegistryKeyList.Add(EnumSubKey(rootRegistryKey, Path.Combine(rootKey, subKey)));
                     }
-
-                    registryKey.Close();
-                    registryKey.Dispose();
                 }
             }
             catch (Exception e)
@@ -242,13 +249,11 @@ namespace PowerToolbox.Helpers.Root
 
             try
             {
-                if (rootRegistryKey is not null && (Equals(rootRegistryKey, Registry.ClassesRoot) || Equals(rootRegistryKey, Registry.CurrentConfig) || Equals(rootRegistryKey, Registry.CurrentUser) || Equals(rootRegistryKey, Registry.LocalMachine) || Equals(rootRegistryKey, Registry.PerformanceData) || Equals(rootRegistryKey, Registry.Users)) && rootRegistryKey.OpenSubKey(rootKey) is RegistryKey registryKey)
+                using RegistryKey registryKey = IsSupportedRoot(rootRegistryKey) ? rootRegistryKey.OpenSubKey(rootKey) : null;
+                if (registryKey is not null)
                 {
                     string[] valueNameArray = registryKey.GetValueNames();
                     valueNameList.AddRange(valueNameArray);
-
-                    registryKey.Close();
-                    registryKey.Dispose();
                 }
             }
             catch (Exception e)
@@ -268,13 +273,11 @@ namespace PowerToolbox.Helpers.Root
 
             try
             {
-                if (rootRegistryKey is not null && (Equals(rootRegistryKey, Registry.ClassesRoot) || Equals(rootRegistryKey, Registry.CurrentConfig) || Equals(rootRegistryKey, Registry.CurrentUser) || Equals(rootRegistryKey, Registry.LocalMachine) || Equals(rootRegistryKey, Registry.PerformanceData) || Equals(rootRegistryKey, Registry.Users)) && rootRegistryKey.OpenSubKey(rootKey) is RegistryKey registryKey)
+                using RegistryKey registryKey = IsSupportedRoot(rootRegistryKey) ? rootRegistryKey.OpenSubKey(rootKey) : null;
+                if (registryKey is not null)
                 {
                     string[] valueNameArray = registryKey.GetSubKeyNames();
                     valueNameList.AddRange(valueNameArray);
-
-                    registryKey.Close();
-                    registryKey.Dispose();
                 }
             }
             catch (Exception e)
@@ -290,30 +293,53 @@ namespace PowerToolbox.Helpers.Root
         /// </summary>
         internal static bool MonitorRegistryValueChange(RegistryKey rootRegistryKey, string rootKey)
         {
-            ManualResetEvent manualResetEvent = null;
-            RegisteredWaitHandle registeredWaitHandle = null;
-
+            RegistryKey registryKey = null;
+            ManualResetEvent changed = null;
             try
             {
-                if (rootRegistryKey is not null && (Equals(rootRegistryKey, Registry.ClassesRoot) || Equals(rootRegistryKey, Registry.CurrentConfig) || Equals(rootRegistryKey, Registry.CurrentUser) || Equals(rootRegistryKey, Registry.LocalMachine) || Equals(rootRegistryKey, Registry.PerformanceData) || Equals(rootRegistryKey, Registry.Users)) && rootRegistryKey.OpenSubKey(rootKey, false) is RegistryKey registryKey)
+                registryKey = IsSupportedRoot(rootRegistryKey) ? rootRegistryKey.OpenSubKey(rootKey, false) : null;
+                if (registryKey is null)
                 {
-                    manualResetEvent = new(false);
-                    int ret = Advapi32Library.RegNotifyChangeKeyValue(registryKey.Handle.DangerousGetHandle(), true, REG_NOTIFY_FILTER.REG_NOTIFY_CHANGE_LAST_SET | REG_NOTIFY_FILTER.REG_NOTIFY_THREAD_AGNOSTIC, manualResetEvent.SafeWaitHandle.DangerousGetHandle(), true);
-                    registeredWaitHandle = ThreadPool.RegisterWaitForSingleObject(manualResetEvent, (state, timeout) =>
-                    {
-                        registeredWaitHandle?.Unregister(manualResetEvent);
-                        manualResetEvent.Close();
-                        registryKey.Close();
-                        NotifyKeyValueChanged?.Invoke(null, rootKey);
-                    }, null, Timeout.Infinite, true);
+                    return false;
                 }
+
+                changed = new(false);
+                int result = Advapi32Library.RegNotifyChangeKeyValue(registryKey.Handle.DangerousGetHandle(), true,
+                    REG_NOTIFY_FILTER.REG_NOTIFY_CHANGE_LAST_SET | REG_NOTIFY_FILTER.REG_NOTIFY_THREAD_AGNOSTIC,
+                    changed.SafeWaitHandle.DangerousGetHandle(), true);
+                if (result is not 0)
+                {
+                    // 原生注册失败时事件不会被置位，不能再注册一个无限期等待。
+                    throw new System.ComponentModel.Win32Exception(result);
+                }
+
+                // 仅触发一次。注册成功后由回调持有并释放两个句柄，不把被监听事件再用作注销完成事件。
+                ThreadPool.RegisterWaitForSingleObject(changed, (state, timeout) =>
+                {
+                    registryKey.Dispose();
+                    changed.Dispose();
+                    NotifyKeyValueChanged?.Invoke(null, rootKey);
+                }, null, Timeout.Infinite, true);
                 return true;
             }
             catch (Exception e)
             {
+                registryKey?.Dispose();
+                changed?.Dispose();
                 LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(RegistryHelper), nameof(MonitorRegistryValueChange), 1, e);
                 return false;
             }
+        }
+
+        /// <summary>
+        /// 保留原有根键限制。根键由调用方持有，辅助类只负责释放自己打开或创建的子键
+        /// </summary>
+        private static bool IsSupportedRoot(RegistryKey rootRegistryKey)
+        {
+            return rootRegistryKey is not null &&
+                (Equals(rootRegistryKey, Registry.ClassesRoot) || Equals(rootRegistryKey, Registry.CurrentConfig) ||
+                 Equals(rootRegistryKey, Registry.CurrentUser) || Equals(rootRegistryKey, Registry.LocalMachine) ||
+                 Equals(rootRegistryKey, Registry.PerformanceData) || Equals(rootRegistryKey, Registry.Users));
         }
     }
 }

@@ -430,7 +430,7 @@ namespace PowerToolbox.Extensions.Encrypt
                         // C0..C_{m-2}, C_{m-1}'(s bytes), C_m (full B bytes)
                         // Reconstruct C_{m-1} full block as: take C_m as last block, then build C_{m-1} by combining C_{m-1}' and trailing bytes of C_m.
                         int len = total;
-                        // find if last portion is partial: we detect by checking if (len % blockSize) != 0
+                        // find if last portion is partial: we detect by checking if (len % blockSize) is not 0
                         int lastPartial = len % blockSize;
                         if (lastPartial is 0)
                         {

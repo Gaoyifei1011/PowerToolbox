@@ -14,10 +14,10 @@ namespace PowerToolbox.Services.Download
     /// </summary>
     internal static class DownloadSchedulerService
     {
-        private static bool isInitialized;
+        private static volatile bool isInitialized;
         private static string doEngineMode;
 
-        internal static SemaphoreSlim DownloadSchedulerSemaphoreSlim { get; private set; } = new(1, 1);
+        internal static SemaphoreSlim DownloadSchedulerSemaphoreSlim { get; } = new(1, 1);
 
         internal static List<DownloadScheduler> DownloadSchedulerList { get; } = [];
 
@@ -28,253 +28,131 @@ namespace PowerToolbox.Services.Download
         /// </summary>
         private static void OnDownloadProgress(DownloadProgress downloadProgress)
         {
-            // 处于等待中（新添加下载任务或者已经恢复下载）
-            if (downloadProgress.DownloadProgressState is DownloadProgressState.Queued)
+            if (!isInitialized || downloadProgress is null || string.IsNullOrEmpty(downloadProgress.DownloadID))
             {
-                DownloadSchedulerSemaphoreSlim?.Wait();
+                return;
+            }
 
+            // 在锁内更新活动列表并生成独立快照。通知订阅方时已经释放锁，
+            // 避免回调查询任务总数时再次等待同一个 SemaphoreSlim。
+            try
+            {
+                DownloadScheduler snapshot;
+                DownloadSchedulerSemaphoreSlim.Wait();
                 try
                 {
-                    // 下载任务已经存在，更新下载状态
-                    foreach (DownloadScheduler downloadSchedulerItem in DownloadSchedulerList)
+                    if (!isInitialized)
                     {
-                        if (string.Equals(downloadSchedulerItem.DownloadID, downloadProgress.DownloadID))
+                        return;
+                    }
+                    DownloadProgressState state = downloadProgress.DownloadProgressState;
+                    DownloadScheduler item = DownloadSchedulerList.Find(entry => string.Equals(entry.DownloadID, downloadProgress.DownloadID));
+                    if (item is null)
+                    {
+                        // 只有首次排队才能创建条目，忽略删除或完成后迟到的进度回调。
+                        if (state != DownloadProgressState.Queued)
                         {
-                            downloadSchedulerItem.DownloadProgressState = downloadProgress.DownloadProgressState;
-                            DownloadProgress?.Invoke(new()
-                            {
-                                DownloadID = downloadSchedulerItem.DownloadID,
-                                FileName = downloadSchedulerItem.FileName,
-                                FilePath = downloadSchedulerItem.FilePath,
-                                DownloadProgressState = downloadSchedulerItem.DownloadProgressState,
-                                CompletedSize = downloadSchedulerItem.CompletedSize,
-                                TotalSize = downloadSchedulerItem.TotalSize,
-                                DownloadSpeed = downloadSchedulerItem.DownloadSpeed,
-                            });
                             return;
+                        }
+                        item = new()
+                        {
+                            DownloadID = downloadProgress.DownloadID,
+                            FileName = downloadProgress.FileName,
+                            FilePath = downloadProgress.FilePath,
+                            CompletedSize = downloadProgress.CompletedSize,
+                            TotalSize = downloadProgress.TotalSize
+                        };
+                        DownloadSchedulerList.Add(item);
+                    }
+
+                    long now = Stopwatch.GetTimestamp();
+                    item.DownloadSpeed = 0;
+                    if (state is DownloadProgressState.Downloading)
+                    {
+                        // Aria2 已给出字节/秒。BITS 和传递优化的回调周期不固定，必须除以实际秒数。
+                        double seconds = (now - item.TimeStamp) / (double)Stopwatch.Frequency;
+                        if (string.Equals(doEngineMode, DownloadOptionsService.DoEngineModeCollection[2]))
+                        {
+                            item.DownloadSpeed = Math.Max(0, downloadProgress.DownloadSpeed);
+                        }
+                        else if (item.TimeStamp is not 0 && seconds > 0)
+                        {
+                            item.DownloadSpeed = Math.Max(0, downloadProgress.CompletedSize - item.CompletedSize) / seconds;
                         }
                     }
 
-                    // 不存在则添加任务
-                    DownloadScheduler downloadScheduler = new()
+                    // 暂停和重新排队常携带零占位值，保留最后一次真实进度。失败也不伪造 1/1。
+                    if (state is DownloadProgressState.Downloading or DownloadProgressState.Finished || (state is DownloadProgressState.Failed && downloadProgress.TotalSize > 0))
                     {
-                        DownloadID = downloadProgress.DownloadID,
-                        DownloadProgressState = downloadProgress.DownloadProgressState,
-                        FileName = downloadProgress.FileName,
-                        FilePath = downloadProgress.FilePath,
-                        CompletedSize = downloadProgress.CompletedSize,
-                        TotalSize = downloadProgress.TotalSize,
-                        DownloadSpeed = downloadProgress.DownloadSpeed,
+                        item.CompletedSize = downloadProgress.CompletedSize;
+                        item.TotalSize = downloadProgress.TotalSize;
+                    }
+                    item.TimeStamp = state is DownloadProgressState.Queued or DownloadProgressState.Downloading ? now : 0;
+                    item.DownloadProgressState = state;
+                    snapshot = new()
+                    {
+                        DownloadID = item.DownloadID,
+                        FileName = item.FileName,
+                        FilePath = item.FilePath,
+                        DownloadProgressState = state,
+                        CompletedSize = item.CompletedSize,
+                        TotalSize = item.TotalSize,
+                        DownloadSpeed = item.DownloadSpeed
                     };
-
-                    DownloadSchedulerList.Add(downloadScheduler);
-                    DownloadProgress?.Invoke(new()
+                    if (state is DownloadProgressState.Failed or DownloadProgressState.Finished or DownloadProgressState.Deleted)
                     {
-                        DownloadID = downloadScheduler.DownloadID,
-                        FileName = downloadScheduler.FileName,
-                        FilePath = downloadScheduler.FilePath,
-                        DownloadProgressState = downloadScheduler.DownloadProgressState,
-                        CompletedSize = downloadScheduler.CompletedSize,
-                        TotalSize = downloadScheduler.TotalSize,
-                        DownloadSpeed = downloadScheduler.DownloadSpeed,
-                    });
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DownloadSchedulerService), nameof(OnDownloadProgress), 1, e);
+                        DownloadSchedulerList.Remove(item);
+                    }
+
+                    // 多个引擎线程可能同时送达事件。按更新顺序排队，只允许一个线程负责发送。
+                    notifications.Enqueue(snapshot);
+                    if (dispatching)
+                    {
+                        return;
+                    }
+                    dispatching = true;
                 }
                 finally
                 {
-                    DownloadSchedulerSemaphoreSlim?.Release();
+                    DownloadSchedulerSemaphoreSlim.Release();
                 }
-            }
-            // 下载任务正在下载中
-            else if (downloadProgress.DownloadProgressState is DownloadProgressState.Downloading)
-            {
-                DownloadSchedulerSemaphoreSlim?.Wait();
 
-                try
+                while (true)
                 {
-                    foreach (DownloadScheduler downloadSchedulerItem in DownloadSchedulerList)
+                    DownloadSchedulerSemaphoreSlim.Wait();
+                    try
                     {
-                        if (string.Equals(downloadSchedulerItem.DownloadID, downloadProgress.DownloadID))
+                        if (notifications.Count is 0)
                         {
-                            downloadSchedulerItem.DownloadProgressState = downloadProgress.DownloadProgressState;
-                            downloadSchedulerItem.DownloadSpeed = downloadProgress.CompletedSize - downloadSchedulerItem.CompletedSize;
-                            downloadSchedulerItem.CompletedSize = downloadProgress.CompletedSize;
-                            downloadSchedulerItem.TotalSize = downloadProgress.TotalSize;
-                            DownloadProgress?.Invoke(new()
-                            {
-                                DownloadID = downloadSchedulerItem.DownloadID,
-                                FileName = downloadSchedulerItem.FileName,
-                                FilePath = downloadSchedulerItem.FilePath,
-                                DownloadProgressState = downloadSchedulerItem.DownloadProgressState,
-                                CompletedSize = downloadSchedulerItem.CompletedSize,
-                                TotalSize = downloadSchedulerItem.TotalSize,
-                                DownloadSpeed = downloadSchedulerItem.DownloadSpeed,
-                            });
+                            dispatching = false;
                             return;
                         }
+                        snapshot = notifications.Dequeue();
                     }
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DownloadSchedulerService), nameof(OnDownloadProgress), 2, e);
-                }
-                finally
-                {
-                    DownloadSchedulerSemaphoreSlim?.Release();
+                    finally
+                    {
+                        DownloadSchedulerSemaphoreSlim.Release();
+                    }
+
+                    try
+                    {
+                        DownloadProgress?.Invoke(snapshot);
+                    }
+                    catch (Exception e)
+                    {
+                        // 单次界面通知失败时仍要处理后续任务，不允许队列永久停在发送状态。
+                        LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DownloadSchedulerService), nameof(OnDownloadProgress), 2, e);
+                    }
                 }
             }
-            // 下载任务已暂停
-            else if (downloadProgress.DownloadProgressState is DownloadProgressState.Paused)
+            catch (Exception e)
             {
-                DownloadSchedulerSemaphoreSlim?.Wait();
-
-                try
-                {
-                    foreach (DownloadScheduler downloadSchedulerItem in DownloadSchedulerList)
-                    {
-                        if (string.Equals(downloadSchedulerItem.DownloadID, downloadProgress.DownloadID))
-                        {
-                            downloadSchedulerItem.DownloadProgressState = downloadProgress.DownloadProgressState;
-                            DownloadProgress?.Invoke(new()
-                            {
-                                DownloadID = downloadSchedulerItem.DownloadID,
-                                FileName = downloadSchedulerItem.FileName,
-                                FilePath = downloadSchedulerItem.FilePath,
-                                DownloadProgressState = downloadSchedulerItem.DownloadProgressState,
-                                CompletedSize = downloadSchedulerItem.CompletedSize,
-                                TotalSize = downloadSchedulerItem.TotalSize,
-                                DownloadSpeed = downloadSchedulerItem.DownloadSpeed,
-                            });
-                            return;
-                        }
-                    }
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DownloadSchedulerService), nameof(OnDownloadProgress), 3, e);
-                }
-                finally
-                {
-                    DownloadSchedulerSemaphoreSlim?.Release();
-                }
-            }
-            // 下载任务已失败
-            else if (downloadProgress.DownloadProgressState is DownloadProgressState.Failed)
-            {
-                DownloadSchedulerSemaphoreSlim?.Wait();
-
-                try
-                {
-                    foreach (DownloadScheduler downloadSchedulerItem in DownloadSchedulerList)
-                    {
-                        if (string.Equals(downloadSchedulerItem.DownloadID, downloadProgress.DownloadID))
-                        {
-                            downloadSchedulerItem.DownloadProgressState = downloadProgress.DownloadProgressState;
-                            downloadSchedulerItem.CompletedSize = 1;
-                            downloadProgress.TotalSize = 1;
-                            DownloadProgress?.Invoke(new()
-                            {
-                                DownloadID = downloadSchedulerItem.DownloadID,
-                                FileName = downloadSchedulerItem.FileName,
-                                FilePath = downloadSchedulerItem.FilePath,
-                                DownloadProgressState = downloadSchedulerItem.DownloadProgressState,
-                                CompletedSize = downloadSchedulerItem.CompletedSize,
-                                TotalSize = downloadSchedulerItem.TotalSize,
-                                DownloadSpeed = downloadSchedulerItem.DownloadSpeed,
-                            });
-                            DownloadSchedulerList.Remove(downloadSchedulerItem);
-                            return;
-                        }
-                    }
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DownloadSchedulerService), nameof(OnDownloadProgress), 4, e);
-                }
-                finally
-                {
-                    DownloadSchedulerSemaphoreSlim?.Release();
-                }
-            }
-            // 下载任务已完成
-            else if (downloadProgress.DownloadProgressState is DownloadProgressState.Finished)
-            {
-                DownloadSchedulerSemaphoreSlim?.Wait();
-
-                try
-                {
-                    foreach (DownloadScheduler downloadSchedulerItem in DownloadSchedulerList)
-                    {
-                        if (string.Equals(downloadSchedulerItem.DownloadID, downloadProgress.DownloadID))
-                        {
-                            downloadSchedulerItem.DownloadProgressState = downloadProgress.DownloadProgressState;
-                            downloadSchedulerItem.DownloadSpeed = downloadProgress.CompletedSize - downloadSchedulerItem.CompletedSize;
-                            downloadSchedulerItem.CompletedSize = downloadProgress.CompletedSize;
-                            downloadSchedulerItem.TotalSize = downloadProgress.TotalSize;
-                            DownloadProgress?.Invoke(new()
-                            {
-                                DownloadID = downloadSchedulerItem.DownloadID,
-                                FileName = downloadSchedulerItem.FileName,
-                                FilePath = downloadSchedulerItem.FilePath,
-                                DownloadProgressState = downloadSchedulerItem.DownloadProgressState,
-                                CompletedSize = downloadSchedulerItem.CompletedSize,
-                                TotalSize = downloadSchedulerItem.TotalSize,
-                                DownloadSpeed = downloadSchedulerItem.DownloadSpeed,
-                            });
-                            DownloadSchedulerList.Remove(downloadSchedulerItem);
-                            return;
-                        }
-                    }
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DownloadSchedulerService), nameof(OnDownloadProgress), 5, e);
-                }
-                finally
-                {
-                    DownloadSchedulerSemaphoreSlim?.Release();
-                }
-            }
-            // 下载任务已删除
-            else if (downloadProgress.DownloadProgressState is DownloadProgressState.Deleted)
-            {
-                DownloadSchedulerSemaphoreSlim?.Wait();
-
-                try
-                {
-                    foreach (DownloadScheduler downloadSchedulerItem in DownloadSchedulerList)
-                    {
-                        if (string.Equals(downloadSchedulerItem.DownloadID, downloadProgress.DownloadID))
-                        {
-                            downloadSchedulerItem.DownloadProgressState = downloadProgress.DownloadProgressState;
-                            DownloadProgress?.Invoke(new()
-                            {
-                                DownloadID = downloadSchedulerItem.DownloadID,
-                                FileName = downloadSchedulerItem.FileName,
-                                FilePath = downloadSchedulerItem.FilePath,
-                                DownloadProgressState = downloadSchedulerItem.DownloadProgressState,
-                                CompletedSize = downloadSchedulerItem.CompletedSize,
-                                TotalSize = downloadSchedulerItem.TotalSize,
-                                DownloadSpeed = downloadSchedulerItem.DownloadSpeed,
-                            });
-                            DownloadSchedulerList.Remove(downloadSchedulerItem);
-                            return;
-                        }
-                    }
-                }
-                catch (Exception e)
-                {
-                    LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DownloadSchedulerService), nameof(OnDownloadProgress), 6, e);
-                }
-                finally
-                {
-                    DownloadSchedulerSemaphoreSlim?.Release();
-                }
+                LogService.WriteLog(TraceEventType.Error, nameof(PowerToolbox), nameof(DownloadSchedulerService), nameof(OnDownloadProgress), 1, e);
             }
         }
+
+        private static readonly Queue<DownloadScheduler> notifications = new();
+        private static bool dispatching;
 
         /// <summary>
         /// 初始化后台下载调度器
@@ -317,8 +195,17 @@ namespace PowerToolbox.Services.Download
             {
                 isInitialized = false;
 
-                DownloadSchedulerSemaphoreSlim?.Dispose();
-                DownloadSchedulerSemaphoreSlim = null;
+                // 已在执行的回调和窗口关闭检查仍可能访问此锁，不能在回调释放前 Dispose。
+                DownloadSchedulerSemaphoreSlim.Wait();
+                try
+                {
+                    notifications.Clear();
+                    DownloadSchedulerList.Clear();
+                }
+                finally
+                {
+                    DownloadSchedulerSemaphoreSlim.Release();
+                }
 
                 // 注销下载服务
                 try

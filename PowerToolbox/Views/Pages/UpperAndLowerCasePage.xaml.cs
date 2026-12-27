@@ -441,7 +441,7 @@ namespace PowerToolbox.Views.Pages
                                 if (!string.IsNullOrEmpty(oldAndNewNameItem.OriginalFileName))
                                 {
                                     oldAndNewNameItem.NewFileName = oldAndNewNameItem.OriginalFileName.ToUpperInvariant();
-                                    oldAndNewNameItem.NewFilePath = oldAndNewNameItem.OriginalFilePath.Replace(oldAndNewNameItem.OriginalFileName, oldAndNewNameItem.NewFileName);
+                                    oldAndNewNameItem.UpdateNewFilePath();
                                 }
                             }
                         }
@@ -458,7 +458,7 @@ namespace PowerToolbox.Views.Pages
                                     string fileName = Path.GetFileNameWithoutExtension(oldAndNewNameItem.OriginalFileName).ToUpperInvariant();
                                     string extensionName = Path.GetExtension(oldAndNewNameItem.OriginalFileName);
                                     oldAndNewNameItem.NewFileName = fileName + extensionName;
-                                    oldAndNewNameItem.NewFilePath = oldAndNewNameItem.OriginalFilePath.Replace(oldAndNewNameItem.OriginalFileName, oldAndNewNameItem.NewFileName);
+                                    oldAndNewNameItem.UpdateNewFilePath();
                                 }
                             }
                         }
@@ -475,7 +475,7 @@ namespace PowerToolbox.Views.Pages
                                     string fileName = Path.GetFileNameWithoutExtension(oldAndNewNameItem.OriginalFileName);
                                     string extensionName = Path.GetExtension(oldAndNewNameItem.OriginalFileName).ToUpperInvariant();
                                     oldAndNewNameItem.NewFileName = fileName + extensionName;
-                                    oldAndNewNameItem.NewFilePath = oldAndNewNameItem.OriginalFilePath.Replace(oldAndNewNameItem.OriginalFileName, oldAndNewNameItem.NewFileName);
+                                    oldAndNewNameItem.UpdateNewFilePath();
                                 }
                             }
                         }
@@ -490,7 +490,7 @@ namespace PowerToolbox.Views.Pages
                                 if (!string.IsNullOrEmpty(oldAndNewNameItem.OriginalFileName))
                                 {
                                     oldAndNewNameItem.NewFileName = oldAndNewNameItem.OriginalFileName.Replace(" ", string.Empty);
-                                    oldAndNewNameItem.NewFilePath = oldAndNewNameItem.OriginalFilePath.Replace(oldAndNewNameItem.OriginalFileName, oldAndNewNameItem.NewFileName);
+                                    oldAndNewNameItem.UpdateNewFilePath();
                                 }
                             }
                         }
@@ -505,7 +505,7 @@ namespace PowerToolbox.Views.Pages
                                 if (!string.IsNullOrEmpty(oldAndNewNameItem.OriginalFileName))
                                 {
                                     oldAndNewNameItem.NewFileName = oldAndNewNameItem.OriginalFileName.ToLowerInvariant();
-                                    oldAndNewNameItem.NewFilePath = oldAndNewNameItem.OriginalFilePath.Replace(oldAndNewNameItem.OriginalFileName, oldAndNewNameItem.NewFileName);
+                                    oldAndNewNameItem.UpdateNewFilePath();
                                 }
                             }
                         }
@@ -522,7 +522,7 @@ namespace PowerToolbox.Views.Pages
                                     string fileName = Path.GetFileNameWithoutExtension(oldAndNewNameItem.OriginalFileName).ToLowerInvariant();
                                     string extensionName = Path.GetExtension(oldAndNewNameItem.OriginalFileName);
                                     oldAndNewNameItem.NewFileName = fileName + extensionName;
-                                    oldAndNewNameItem.NewFilePath = oldAndNewNameItem.OriginalFilePath.Replace(oldAndNewNameItem.OriginalFileName, oldAndNewNameItem.NewFileName);
+                                    oldAndNewNameItem.UpdateNewFilePath();
                                 }
                             }
                         }
@@ -539,7 +539,7 @@ namespace PowerToolbox.Views.Pages
                                     string fileName = Path.GetFileNameWithoutExtension(oldAndNewNameItem.OriginalFileName);
                                     string extensionName = Path.GetExtension(oldAndNewNameItem.OriginalFileName).ToLowerInvariant();
                                     oldAndNewNameItem.NewFileName = fileName + extensionName;
-                                    oldAndNewNameItem.NewFilePath = oldAndNewNameItem.OriginalFilePath.Replace(oldAndNewNameItem.OriginalFileName, oldAndNewNameItem.NewFileName);
+                                    oldAndNewNameItem.UpdateNewFilePath();
                                 }
                             }
                         }
@@ -554,7 +554,7 @@ namespace PowerToolbox.Views.Pages
                                 if (!string.IsNullOrEmpty(oldAndNewNameItem.OriginalFileName))
                                 {
                                     oldAndNewNameItem.NewFileName = oldAndNewNameItem.OriginalFileName.Replace(" ", "_");
-                                    oldAndNewNameItem.NewFilePath = oldAndNewNameItem.OriginalFilePath.Replace(oldAndNewNameItem.OriginalFileName, oldAndNewNameItem.NewFileName);
+                                    oldAndNewNameItem.UpdateNewFilePath();
                                 }
                             }
                         }
@@ -754,37 +754,19 @@ namespace PowerToolbox.Views.Pages
                     {
                         if (!string.IsNullOrEmpty(oldAndNewNameItem.OriginalFileName) && !string.IsNullOrEmpty(oldAndNewNameItem.OriginalFilePath))
                         {
-                            if ((new FileInfo(oldAndNewNameItem.OriginalFilePath).Attributes & System.IO.FileAttributes.Directory) is not 0)
+                            // 三个改名页面共用相同的路径规则。单个文件失败时继续处理剩余项。
+                            try
                             {
-                                try
-                                {
-                                    Directory.Move(oldAndNewNameItem.OriginalFilePath, oldAndNewNameItem.NewFilePath);
-                                }
-                                catch (Exception e)
-                                {
-                                    operationFailedList.Add(new()
-                                    {
-                                        FileName = oldAndNewNameItem.OriginalFileName,
-                                        FilePath = oldAndNewNameItem.OriginalFilePath,
-                                        Exception = e
-                                    });
-                                }
+                                oldAndNewNameItem.ApplyRename();
                             }
-                            else
+                            catch (Exception e)
                             {
-                                try
+                                operationFailedList.Add(new()
                                 {
-                                    File.Move(oldAndNewNameItem.OriginalFilePath, oldAndNewNameItem.NewFilePath);
-                                }
-                                catch (Exception e)
-                                {
-                                    operationFailedList.Add(new()
-                                    {
-                                        FileName = oldAndNewNameItem.OriginalFileName,
-                                        FilePath = oldAndNewNameItem.OriginalFilePath,
-                                        Exception = e
-                                    });
-                                }
+                                    FileName = oldAndNewNameItem.OriginalFileName,
+                                    FilePath = oldAndNewNameItem.OriginalFilePath,
+                                    Exception = e
+                                });
                             }
                         }
                     }

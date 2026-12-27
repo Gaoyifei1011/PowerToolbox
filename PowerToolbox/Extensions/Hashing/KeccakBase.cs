@@ -50,14 +50,7 @@ namespace PowerToolbox.Extensions.Hashing
             }
         }
 
-        public override byte[] Hash
-        {
-            get
-            {
-                return HashValue;
-            }
-        }
-
+        // 由 HashAlgorithm.Hash 返回摘要副本，避免调用方直接修改内部缓存。
         public override int HashSize
         {
             get
@@ -68,8 +61,11 @@ namespace PowerToolbox.Extensions.Hashing
 
         public override void Initialize()
         {
+            // 同一实例再次 ComputeHash 时必须清空上一条消息的内部状态。
+            // HashValue 由基类保存，不能在此清空，否则 TransformFinalBlock 后无法读取结果。
+            Array.Clear(state, 0, state.Length);
             buffLength = 0;
-            HashValue = null;
+            State = 0;
         }
 
         protected KeccakBase(int hashBitLength)
